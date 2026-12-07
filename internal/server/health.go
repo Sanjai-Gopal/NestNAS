@@ -22,7 +22,8 @@ import (
 )
 
 // Health monitor: live transfer speeds, drive usage/temperature/health, CPU, memory and battery.
-// Everything is read from the operating system (/proc and /sys on Linux) with no extra software.
+// Everything is read from the operating system with no extra software: /proc and /sys on Linux
+// (this file), system calls on Windows (health_windows.go, through the os* hooks).
 // Detailed SMART data additionally needs the smartctl program and permission to use it; without
 // it the monitor says so instead of guessing.
 
@@ -166,6 +167,9 @@ func readInt(p string) (int64, bool) {
 type diskStat struct{ rSect, wSect, ioMs uint64 }
 
 func readDiskStat(dev string) (diskStat, bool) {
+	if st, ok := osDiskStat(dev); ok {
+		return st, true
+	}
 	b, err := os.ReadFile("/proc/diskstats")
 	if err != nil {
 		return diskStat{}, false
@@ -184,6 +188,9 @@ func readDiskStat(dev string) (diskStat, bool) {
 
 // readCPU returns busy and total CPU time from the first line of /proc/stat.
 func readCPU() (busy, total uint64, ok bool) {
+	if b, t, ok := osCPU(); ok {
+		return b, t, true
+	}
 	b, err := os.ReadFile("/proc/stat")
 	if err != nil {
 		return 0, 0, false
@@ -249,6 +256,9 @@ func cpuTemp() (float64, bool) {
 }
 
 func meminfo() (total, avail uint64) {
+	if t, a, ok := osMem(); ok {
+		return t, a
+	}
 	b, _ := os.ReadFile("/proc/meminfo")
 	for _, line := range strings.Split(string(b), "\n") {
 		f := strings.Fields(line)
@@ -266,6 +276,9 @@ func meminfo() (total, avail uint64) {
 }
 
 func selfRSS() uint64 {
+	if n, ok := osRSS(); ok {
+		return n
+	}
 	b, _ := os.ReadFile("/proc/self/status")
 	for _, line := range strings.Split(string(b), "\n") {
 		if strings.HasPrefix(line, "VmRSS:") {
@@ -287,6 +300,9 @@ type batteryInfo struct {
 }
 
 func readBattery() batteryInfo {
+	if b, ok := osBattery(); ok {
+		return b
+	}
 	var b batteryInfo
 	bats, _ := filepath.Glob("/sys/class/power_supply/BAT*")
 	if len(bats) > 0 {
@@ -470,38 +486,12 @@ func (s *Server) driveInfo(now time.Time) driveReport {
 	}
 	d.Free, _ = diskFree(path)
 	d.Total, _ = diskTotal(path)
-	m, ok := mountOf(readMountTable(), path)
-	if !ok {
-		return d
-	}
-	d.FS = m.fs
-	for _, o := range strings.Split(m.opts, ",") {
-		if o == "ro" {
-			d.ReadOnly = true
-		}
-	}
-	dev := wholeDisk(m.src)
+	dev := describeDrive(path, &d)
 	if dev == "" {
 		return d
 	}
-	d.Device = dev
+	// temperature from the kernel (Linux), if the drive offers it
 	sys := "/sys/block/" + dev
-	d.Model = readTrim(sys + "/device/model")
-	rot, _ := readInt(sys + "/queue/rotational")
-	rem, _ := readInt(sys + "/removable")
-	d.Removable = rem == 1 || isRemovablePath(m.dir)
-	if p, err := filepath.EvalSymlinks(sys); err == nil {
-		d.USB = strings.Contains(p, "/usb")
-	}
-	switch {
-	case strings.HasPrefix(dev, "nvme"):
-		d.Kind = "NVMe SSD"
-	case rot == 1:
-		d.Kind = "HDD"
-	default:
-		d.Kind = "SSD"
-	}
-	// temperature from the kernel, if the drive offers it
 	if t, ok := firstTemp(sys + "/device/hwmon/hwmon*/temp1_input"); ok {
 		d.TempC = &t
 	} else if t, ok := firstTemp(sys + "/device/nvme*/hwmon*/temp1_input"); ok {
@@ -526,6 +516,57 @@ func (s *Server) driveInfo(now time.Time) driveReport {
 		d.TempNote = "This drive does not report its temperature to the computer. Installing smartmontools may enable it."
 	}
 	return d
+}
+
+// describeDrive fills in what the system tells about the drive holding path and returns
+// its disk name ("" if unknown).
+func describeDrive(path string, d *driveReport) string {
+	if osDescribeDrive(path, d) {
+		return d.Device
+	}
+	m, ok := mountOf(readMountTable(), path)
+	if !ok {
+		return ""
+	}
+	d.FS = m.fs
+	for _, o := range strings.Split(m.opts, ",") {
+		if o == "ro" {
+			d.ReadOnly = true
+		}
+	}
+	dev := wholeDisk(m.src)
+	if dev == "" {
+		return ""
+	}
+	d.Device = dev
+	sys := "/sys/block/" + dev
+	d.Model = readTrim(sys + "/device/model")
+	rot, _ := readInt(sys + "/queue/rotational")
+	rem, _ := readInt(sys + "/removable")
+	d.Removable = rem == 1 || isRemovablePath(m.dir)
+	if p, err := filepath.EvalSymlinks(sys); err == nil {
+		d.USB = strings.Contains(p, "/usb")
+	}
+	switch {
+	case strings.HasPrefix(dev, "nvme"):
+		d.Kind = "NVMe SSD"
+	case rot == 1:
+		d.Kind = "HDD"
+	default:
+		d.Kind = "SSD"
+	}
+	return dev
+}
+
+// driveDev names the disk holding path, for the I/O counters.
+func driveDev(path string) string {
+	if dev, ok := osDriveDev(path); ok {
+		return dev
+	}
+	if m, ok := mountOf(readMountTable(), path); ok {
+		return wholeDisk(m.src)
+	}
+	return ""
 }
 
 // healthAlerts turns the readings into plain-language warnings.
@@ -608,8 +649,8 @@ func (s *Server) sample() {
 			if sm.Out > s.mon.peakOut {
 				s.mon.peakOut = sm.Out
 			}
-			if m, ok := mountOf(readMountTable(), s.st.StoragePath()); ok && s.storageOK() {
-				if dev := wholeDisk(m.src); dev != "" {
+			if s.storageOK() {
+				if dev := driveDev(s.st.StoragePath()); dev != "" {
 					if st, ok := readDiskStat(dev); ok {
 						if s.mon.lastDev == dev {
 							sm.DiskR = float64(st.rSect-s.mon.lastDS.rSect) * 512 / dt
@@ -695,7 +736,9 @@ func (s *Server) monitorAPI(w http.ResponseWriter, r *http.Request, u config.Use
 	bat := readBattery()
 	load := strings.Fields(readTrim("/proc/loadavg"))
 	var up float64
-	if f := strings.Fields(readTrim("/proc/uptime")); len(f) > 0 {
+	if u, ok := osUptime(); ok {
+		up = u
+	} else if f := strings.Fields(readTrim("/proc/uptime")); len(f) > 0 {
 		up, _ = strconv.ParseFloat(f[0], 64)
 	}
 	alerts := healthAlerts(drive, cpuT, memPct, bat)

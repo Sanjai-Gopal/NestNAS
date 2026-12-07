@@ -132,6 +132,11 @@ func (s *Server) convertOne(p string, fi os.FileInfo, mode string) error {
 	if err := tmp.Sync(); err != nil {
 		return err
 	}
+	// Close both before the rename: Windows refuses to rename onto (or from) a file that is still open.
+	if err := tmp.Close(); err != nil {
+		return err
+	}
+	in.Close()
 	_ = os.Chmod(tn, fi.Mode().Perm())
 	_ = os.Chtimes(tn, time.Now(), fi.ModTime())
 	// Don't replace a file that changed while we were reading it (a newer upload wins).

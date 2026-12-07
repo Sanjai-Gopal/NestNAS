@@ -1170,7 +1170,7 @@ async function tabHealth() {
       ${sm && sm.available ? `<div class="trow"><div><b>Details</b><span>${[sm.power_on_hours != null ? `${sm.power_on_hours} hours powered on` : "", sm.reallocated != null ? `${sm.reallocated} reallocated sectors` : "", sm.pending != null ? `${sm.pending} pending sectors` : "", sm.percent_used != null ? `${sm.percent_used}% of SSD life used` : "", sm.media_errors != null ? `${sm.media_errors} media errors` : ""].filter(Boolean).join(" · ") || "No details reported"}</span></div></div>` : ""}
     </div>
     <div class="card">${cardHead("user", `This <em>computer</em>`)}
-      <div class="trow" style="border-top:0"><div><b>Processor</b><span>${sy.cpus} cores · load ${sy.load.slice(0, 3).join(" ")}</span></div><b>${sy.cpu_pct.toFixed(0)}%${sy.cpu_temp != null ? " · " + sy.cpu_temp.toFixed(0) + " °C" : ""}</b></div>
+      <div class="trow" style="border-top:0"><div><b>Processor</b><span>${sy.cpus} cores${sy.load.length ? " · load " + esc(sy.load.slice(0, 3).join(" ")) : ""}</span></div><b>${sy.cpu_pct.toFixed(0)}%${sy.cpu_temp != null ? " · " + sy.cpu_temp.toFixed(0) + " °C" : ""}</b></div>
       <div class="trow"><div style="flex:1"><b>Memory</b><span>${fmt(sy.mem_used)} of ${fmt(sy.mem_total)} · NestNAS uses ${fmt(sy.nestnas_rss)}</span>${gauge(sy.mem_pct, 80)}</div></div>
       <div class="trow"><div><b>Running for</b><span>Time since the computer started</span></div><b>${dur(sy.uptime)}</b></div>
       ${sy.battery.present ? `<div class="trow"><div><b>Battery</b><span>${sy.battery.on_ac ? "Plugged in" : "On battery: the NAS goes offline if it runs out"} · ${esc(sy.battery.status)}</span></div><b>${sy.battery.percent}%</b></div>` : ""}
