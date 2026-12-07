@@ -265,14 +265,12 @@ button.ghost.on{background:var(--tint);color:var(--accent);border-color:var(--ac
 .vmsg{color:#8da2b5}
 
 /* ---------- misc blocks ---------- */
-.steps{margin:6px 0 0;padding-left:20px}.steps li{margin:6px 0}
 .kv{display:grid;grid-template-columns:130px 1fr;gap:0 16px}
 .kv>*{padding:11px 0;border-bottom:1px solid var(--line)}
 .kv>b{font:500 12px var(--mono);letter-spacing:.06em;color:var(--mute);text-transform:uppercase}
 .kv>*:nth-last-child(-n+2){border-bottom:0}
 .bar{height:11px;background:var(--line);border-radius:11px;overflow:hidden}
 .bar>div{height:100%;background:linear-gradient(90deg,var(--ok),var(--accent));border-radius:11px;transition:width .4s}
-.appic{width:46px;height:46px;border-radius:14px;display:grid;place-items:center;font:400 24px var(--serif);background:var(--tint);color:var(--accent)}
 .users-add{max-width:560px}
 
 /* ---------- phones ---------- */
@@ -394,7 +392,6 @@ const ICONS = {
   cloud: '<path d="M7 18a4 4 0 01-.5-8A6 6 0 0118 9a4.5 4.5 0 01-.5 9H7z"/><path d="M12 17v-6M9.5 13.5L12 11l2.5 2.5"/>',
   wifi: '<path d="M5 12a10 10 0 0114 0M8 15a6 6 0 018 0"/><circle cx="12" cy="18.5" r="1.1"/>',
   shield: '<path d="M12 3l8 3v6c0 5-3.5 8-8 9-4.5-1-8-4-8-9V6l8-3z"/><path d="M9 12l2 2 4-4"/>',
-  apps: '<rect x="4" y="4" width="7" height="7" rx="2"/><rect x="13" y="4" width="7" height="7" rx="2"/><rect x="4" y="13" width="7" height="7" rx="2"/><rect x="13" y="13" width="7" height="7" rx="2"/>',
   users: '<circle cx="9" cy="8" r="3.2"/><path d="M3 20a6 6 0 0112 0M16 5a3 3 0 010 6M18 20a5 5 0 00-3-4.6"/>',
   user: '<circle cx="12" cy="8" r="4"/><path d="M4 21a8 8 0 0116 0"/>',
   more: '<circle cx="5" cy="12" r="1.6" fill="currentColor" stroke="none"/><circle cx="12" cy="12" r="1.6" fill="currentColor" stroke="none"/><circle cx="19" cy="12" r="1.6" fill="currentColor" stroke="none"/>',
@@ -407,6 +404,7 @@ const ICONS = {
   up: '<path d="M12 19V6M6 11l6-6 6 6"/>',
   x: '<path d="M6 6l12 12M18 6L6 18"/>',
   clock: '<circle cx="12" cy="12" r="9"/><path d="M12 7v5l3 2"/>',
+  info: '<circle cx="12" cy="12" r="9"/><path d="M12 11v5M12 8h.01"/>',
   pulse: '<path d="M3 12h4l3-8 4 16 3-8h4"/>',
   check: '<path d="M5 12l5 5 9-10"/>',
   calendar: '<rect x="3" y="5" width="18" height="16" rx="2.5"/><path d="M3 10h18M8 3v4M16 3v4"/>',
@@ -1491,13 +1489,50 @@ async function tabUsers() {
 }
 
 /* ---------------- Settings ---------------- */
+// ---------- About NestNAS and updates (Settings) ----------
+async function aboutCard() {
+  const c = $("about"); if (!c) return;
+  let a; try { a = await api("/api/about"); } catch (e) { c.innerHTML = `<p class="err">${esc(e.message)}</p>`; return; }
+  const link = (href, label) => `<a href="${esc(href)}" target="_blank" rel="noopener noreferrer"><button class="ghost">${ico("link")} ${label}</button></a>`;
+  c.innerHTML = `${cardHead("info", "About NestNAS", `<span class="pill">${esc(a.version)}</span>`)}
+    <div class="kv small">
+      <b>Version</b><span>${esc(a.version)}${a.release ? "" : ` <span class="mute">(development build)</span>`}</span>
+      <b>Computer</b><span>${esc(a.platform)}</span>
+      <b>Licence</b><span>${esc(a.license)}, free and open source</span>
+    </div>
+    <div class="toolbar">${link(a.repo, "Source code on GitHub")}${link(a.releases, "Release notes")}${link(a.issues, "Report a problem")}${link(a.website, "Website")}</div>
+    ${state.me.admin ? `<div class="trow" style="padding-top:14px"><div><b>Updates</b><span>Checking asks GitHub for the newest version. Nothing about you or your files is sent.</span></div><button id="upc" style="white-space:nowrap">${ico("restore")} Check for updates</button></div><div id="upr"></div>` : ""}`;
+  const b = $("upc"); if (b) b.onclick = guard(async () => { b.disabled = true; b.innerHTML = `${ico("restore")} Checking…`; try { showUpdate(await api("/api/update?fresh=1")); } finally { b.disabled = false; b.innerHTML = `${ico("restore")} Check for updates`; } });
+}
+function showUpdate(u) {
+  const r = $("upr"); if (!r) return;
+  if (!u.newer) { r.innerHTML = /development/.test(u.reason || "") ? `<p class="small">The newest release is <b>${esc(u.latest)}</b>. ${esc(u.reason)}</p><div class="toolbar"><a href="${esc(u.url)}" target="_blank" rel="noopener noreferrer"><button class="ghost">${ico("link")} View ${esc(u.latest)} on GitHub</button></a></div>` : `<p class="small" style="color:var(--ok)">${ico("check")} You have the newest version (${esc(u.current)}).</p>`; return; }
+  const notes = (u.notes || "").trim();
+  const warn = u.encrypted && !u.auto_unlock ? `<p class="small" style="color:var(--warn,#e0b050)">After the restart your files are locked until you enter the encryption passphrase again.</p>` : "";
+  r.innerHTML = `<div class="card" style="margin:12px 0 0;background:var(--tint)"><b>NestNAS ${esc(u.latest)} is available</b> <span class="mute small">(you have ${esc(u.current)}${u.published ? ", released " + fmtWhen(u.published) : ""})</span>
+    ${notes ? `<details style="margin-top:8px"><summary class="small">What's new</summary><div class="small" style="white-space:pre-wrap;max-height:240px;overflow:auto;margin-top:6px">${esc(notes.slice(0, 4000))}</div></details>` : ""}
+    ${u.can_install ? `<p class="small">Installing downloads the new version for this computer, checks it against the release's checksums, and restarts NestNAS (about a minute). Everyone will need to sign in again.</p>${warn}<div class="toolbar"><button id="upi">${ico("download")} Install ${esc(u.latest)} and restart</button><a href="${esc(u.url)}" target="_blank" rel="noopener noreferrer"><button class="ghost">${ico("link")} View on GitHub</button></a></div>`
+      : `<p class="small">${esc(u.reason || "")}</p><div class="toolbar"><a href="${esc(u.url)}" target="_blank" rel="noopener noreferrer"><button>${ico("download")} Download from GitHub</button></a></div>`}</div>`;
+  const i = $("upi"); if (i) i.onclick = guard(async () => {
+    if (!confirm(`Install NestNAS ${u.latest} and restart now?`)) return;
+    i.disabled = true; i.innerHTML = `${ico("download")} Downloading and checking…`;
+    await api("/api/update/install", { body: {} });
+    r.innerHTML = `<p class="small">${ico("restore")} Installed. NestNAS is restarting; this page reloads by itself.</p>`;
+    const t0 = Date.now();
+    const wait = async () => { try { const st = await fetch("/api/status", { cache: "no-store" }); if (st.ok && Date.now() - t0 > 3000) return location.reload(); } catch (e) {} if (Date.now() - t0 < 120000) setTimeout(wait, 1500); else r.innerHTML = `<p class="err">NestNAS didn't come back. Start it again on the computer it runs on.</p>`; };
+    setTimeout(wait, 2500);
+  });
+}
+
 async function tabAccount() {
   const m = $("main");
-  m.innerHTML = head("", "", "Settings", "", state.me.admin ? "Your password, and where NestNAS keeps everyone's files." : "Your password.") + `
+  m.innerHTML = head("", "", "Settings", "", state.me.admin ? "Your password, where NestNAS keeps everyone's files, and updates." : "Your password, and about NestNAS.") + `
   <div class="card" style="max-width:640px">${cardHead("key", `Change password`)}
     <label>Current password</label><input id="o" type="password" autocomplete="current-password"><label>New password (8+ characters)</label><input id="n" type="password" autocomplete="new-password">
     <div class="err" id="e"></div><button id="go">Change password</button></div>
-  ${state.me.admin ? `<div class="card" style="max-width:640px" id="stc"><p class="mute">Loading…</p></div>` : ""}`;
+  ${state.me.admin ? `<div class="card" style="max-width:640px" id="stc"><p class="mute">Loading…</p></div>` : ""}
+  <div class="card" style="max-width:640px" id="about"><p class="mute">Loading…</p></div>`;
+  aboutCard();
   $("go").onclick = async () => { try { await api("/api/password", { body: { old: $("o").value, new: $("n").value } }); toast("Password changed"); $("o").value = $("n").value = ""; $("e").textContent = ""; } catch (e) { $("e").textContent = e.message; } };
   if (state.me.admin) storageCard();
 }

@@ -8,6 +8,7 @@ import (
 	"os/signal"
 	"path/filepath"
 	"strconv"
+	"sync/atomic"
 	"syscall"
 
 	"github.com/Saransh-Jainbu/nestnas/internal/service"
@@ -15,6 +16,9 @@ import (
 )
 
 var version = "0.1.0-dev"
+
+// restarting is set while an update restarts the program, so main doesn't exit first.
+var restarting int32
 
 func main() {
 	cmd := "serve"
@@ -48,6 +52,20 @@ func serve(args []string) {
 	if err != nil {
 		fatal(err)
 	}
+	if exe, err := os.Executable(); err == nil {
+		if real, err := filepath.EvalSymlinks(exe); err == nil {
+			exe = real
+		}
+		// Settings can install a new release in place of this file, then restart into it.
+		in.EnableSelfUpdate(exe, func() {
+			atomic.StoreInt32(&restarting, 1)
+			fmt.Println("\n  Restarting into the new version...")
+			_ = in.Close()
+			if err := restartSelf(exe); err != nil {
+				fatal(fmt.Errorf("restart after update failed: %v (start NestNAS again)", err))
+			}
+		})
+	}
 	fmt.Println("\n  NestNAS is running!")
 	if !in.Configured() {
 		fmt.Println("  First time? Open the link below to finish setup.")
@@ -74,7 +92,11 @@ func serve(args []string) {
 		fmt.Println("\nBye!")
 		_ = in.Close()
 	}()
-	if err := in.Wait(); err != nil {
+	err = in.Wait()
+	if atomic.LoadInt32(&restarting) == 1 {
+		select {} // the update's restart replaces or ends this process
+	}
+	if err != nil {
 		fatal(err)
 	}
 }

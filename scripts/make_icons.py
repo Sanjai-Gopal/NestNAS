@@ -1,15 +1,15 @@
 #!/usr/bin/env python3
 """Regenerates every logo and icon file from one source picture (needs Pillow and numpy).
 
-    python3 assets/make_icons.py [source.png]
+    python3 scripts/make_icons.py [source.png]
 
 The source is the full logo (round mark above the "nestNas" word) in white on a dark
-background; by default assets/logo.png. With a different source it is first cropped and
-centered into assets/logo.png. Writes:
+background; by default assets/brand/logo.png. With a different source it is first cropped and
+centered into assets/brand/logo.png. Writes:
 
-  assets/logo.png          the full logo, cropped and centered on its dark background
-  assets/logo-mark.png     the round mark alone, white on transparent (1024 px)
-  assets/icon-1024.png     the app icon: the mark centered on a dark rounded tile
+  assets/brand/logo.png          the full logo, cropped and centered on its dark background
+  assets/brand/logo-mark.png     the round mark alone, white on transparent (1024 px)
+  assets/brand/icon-1024.png     the app icon: the mark centered on a dark rounded tile
   internal/web/icon.png, icon-512.png, mark.png, favicon.svg
   desktop/icon.png
   site/apple-touch-icon.png, site/logo-mark.png, site/favicon.svg
@@ -109,18 +109,18 @@ def save(img, rel):
 
 
 if __name__ == "__main__":
-    src = sys.argv[1] if len(sys.argv) > 1 else P("assets/logo.png")
-    if os.path.abspath(src) == os.path.abspath(P("assets/logo.png")):
+    src = sys.argv[1] if len(sys.argv) > 1 else P("assets/brand/logo.png")
+    if os.path.abspath(src) == os.path.abspath(P("assets/brand/logo.png")):
         logo = Image.open(src).convert("RGB")      # already cropped and centered
     else:
         logo = crop_logo(src)
         logo.thumbnail((1000, 1000), Image.LANCZOS)
-        save(logo, "assets/logo.png")
+        save(logo, "assets/brand/logo.png")
     mark = mark_alpha(logo)
-    save(mark.resize((1024, 1024), Image.LANCZOS), "assets/logo-mark.png")
+    save(mark.resize((1024, 1024), Image.LANCZOS), "assets/brand/logo-mark.png")
     save(mark.resize((256, 256), Image.LANCZOS), "internal/web/mark.png")
     save(mark.resize((256, 256), Image.LANCZOS), "site/logo-mark.png")
-    save(tile(mark, 1024), "assets/icon-1024.png")
+    save(tile(mark, 1024), "assets/brand/icon-1024.png")
     save(tile(mark, 256), "internal/web/icon.png")
     save(tile(mark, 512), "internal/web/icon-512.png")
     save(tile(mark, 256), "desktop/icon.png")

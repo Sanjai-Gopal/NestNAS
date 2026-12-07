@@ -21,4 +21,4 @@ This applies in every project space (the repository, its issues and discussions,
 
 Maintainers may edit or remove comments, issues and contributions that break this code, and may block people who do so repeatedly. To report a problem, contact the maintainer, [Saransh-Jainbu](https://github.com/Saransh-Jainbu), through the contact options on their GitHub profile. Reports are handled privately and in good faith.
 
-Security vulnerabilities are a different channel: see [SECURITY.md](SECURITY.md).
+Security vulnerabilities are a different channel: see [SECURITY.md](../SECURITY.md).

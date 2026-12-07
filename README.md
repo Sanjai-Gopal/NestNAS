@@ -1,4 +1,4 @@
-<p align="center"><img src="assets/logo.png" width="220" alt="NestNAS"></p>
+<p align="center"><img src="assets/brand/logo.png" width="220" alt="NestNAS"></p>
 
 <h1 align="center">NestNAS</h1>
 
@@ -24,7 +24,7 @@ One program. Nothing else to install. No subscription.</p>
   <a href="#roadmap">Roadmap</a>
 </p>
 
-<p align="center"><img src="assets/screens/files.png" alt="The NestNAS file manager: files grouped by date, with several selected" width="900"><br>
+<p align="center"><img src="assets/screenshots/files.png" alt="The NestNAS file manager: files grouped by date, with several selected" width="900"><br>
 <sub>Screenshots show the real dashboard with sample data.</sub></p>
 
 NestNAS is free, open-source **NAS software** for building a **self-hosted private cloud** from a laptop, an old PC or an external drive. It is a simple alternative to paid cloud storage subscriptions: a web file manager, encrypted storage, phone photo backup, a WebDAV network drive, photo search by content and face recognition, all in one Go program with no dependencies.
@@ -74,8 +74,8 @@ NestNAS is aimed at people who want a private cloud without becoming a system ad
 
 <table>
   <tr>
-    <td width="50%"><img src="assets/screens/health.png" alt="Health monitor with transfer speeds and drive status"></td>
-    <td width="50%"><img src="assets/screens/snapshots.png" alt="Snapshots page with daily snapshots turned on"></td>
+    <td width="50%"><img src="assets/screenshots/health.png" alt="Health monitor with transfer speeds and drive status"></td>
+    <td width="50%"><img src="assets/screenshots/snapshots.png" alt="Snapshots page with daily snapshots turned on"></td>
   </tr>
   <tr>
     <td align="center"><sub>Health: speeds, drive, temperature</sub></td>
@@ -94,6 +94,7 @@ NestNAS is aimed at people who want a private cloud without becoming a system ad
 | **External drives** | Choose a USB or external drive as storage; [unplug and replug freely](#using-an-external-drive) |
 | **Change the storage location** | Settings, Storage location: pick another folder or drive and NestNAS copies everything there, checks the copy, and switches over. The old copy is kept unless you ask to delete it |
 | **Network** | Shows the network the NAS is on (Wi-Fi name, its address, the router) and the other devices on it, including which ones are using NestNAS and who is signed in. *Look for devices* checks the whole home network; nothing leaves it |
+| **Updates** | Settings, About NestNAS: version, links to the source code, release notes and issue tracker, and **Check for updates**. Admins can install a new release in place: it is downloaded for this computer, checked against the release checksums, and NestNAS restarts. Nothing is checked unless you press the button |
 | **Remote access** | Guided Tailscale setup, no port forwarding |
 
 ## Install
@@ -206,7 +207,6 @@ The first pass over a library is slow (roughly one photo per second, using a sha
 - **Files:** every path is resolved inside the user's own folder, **including through symlinks** (`internal/fsx`). Users only see their own folder.
 - **In transit:** TLS 1.3 only (`internal/tlsutil`). NestNAS creates a private certificate authority that is **name-constrained to private network addresses**, so even if its key leaked it couldn't impersonate a public website. Certificates are re-issued automatically when the laptop's IP changes.
 - **At rest** (`internal/vault`): AES-256-GCM in 64 KiB authenticated chunks with a separate key per file; tampering, truncation and reordering are detected. The master key is wrapped by your passphrase (memory-hard **scrypt**, 64 MiB per guess) and by a one-time **recovery key**. After a restart an admin unlocks the storage, or opts in to auto-unlock, which keeps the key on the laptop's own disk. **File and folder names, sizes and dates are not hidden; contents are.**
-- **User websites** are served with `Content-Security-Policy: sandbox` so they can't reach the admin API.
 - Don't port-forward NestNAS to the internet; use Tailscale for access away from home.
 
 The cryptographic primitives that matter (PBKDF2, HKDF, scrypt) are checked against the official RFC test vectors and cross-checked with OpenSSL. See [SECURITY.md](SECURITY.md) for the threat model and how to report a vulnerability.
@@ -272,7 +272,7 @@ scripts/smoke.sh         end-to-end tests:  make smoke
 
 ## Contributing
 
-See [CONTRIBUTING.md](CONTRIBUTING.md). Security issues: [SECURITY.md](SECURITY.md). Working with AI coding agents: [AGENTS.md](AGENTS.md).
+See [CONTRIBUTING.md](.github/CONTRIBUTING.md). Security issues: [SECURITY.md](SECURITY.md). Working with AI coding agents: [AGENTS.md](AGENTS.md).
 
 `make test` and `make smoke` must pass (smoke runs twice: encryption off and on). Keep it beginner-friendly: every feature should work from the web UI with zero config files.
 

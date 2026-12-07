@@ -36,6 +36,7 @@ type Instance struct {
 	SetupPort int // 0 if the device-setup page is disabled
 	CAPrint   string
 	store     *config.Store
+	server    *server.Server
 	srvs      []*http.Server
 	done      chan error
 }
@@ -95,7 +96,7 @@ func Start(o Options) (*Instance, error) {
 	if err != nil {
 		return nil, err
 	}
-	in := &Instance{Port: o.Port, store: st, done: make(chan error, 2)}
+	in := &Instance{Port: o.Port, store: st, server: s, done: make(chan error, 2)}
 	serve := func(srv *http.Server, ln net.Listener) {
 		in.srvs = append(in.srvs, srv)
 		go func() {
@@ -142,6 +143,13 @@ func Start(o Options) (*Instance, error) {
 
 // Configured reports whether first-run setup has been completed.
 func (i *Instance) Configured() bool { return i.store.Configured() }
+
+// EnableSelfUpdate lets admins install a new release from Settings: exe is this program's
+// file, and restart must stop this instance and start the new program. Programs that are
+// updated another way (such as the desktop app's package) don't call it.
+func (i *Instance) EnableSelfUpdate(exe string, restart func()) {
+	i.server.EnableSelfUpdate(exe, restart)
+}
 
 // Wait blocks until the server stops.
 func (i *Instance) Wait() error { return <-i.done }

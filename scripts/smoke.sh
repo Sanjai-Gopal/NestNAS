@@ -255,6 +255,15 @@ chk "network: a scan needs POST" "$(code -b $J $B/api/network/scan)" 405
 chk "network: someone who is not an admin can't scan" "$(code -b $BJ -X POST -d '{}' $B/api/network/scan)" 403
 chk "network: a scan from another website is refused" "$(code -b $J -X POST -H 'Origin: http://evil.example' -d '{}' $B/api/network/scan)" 403
 chk "dashboard: has a Network tab" "$(curl -s $B/ | grep -c '\["network","Network",1,')" 1
+# --- About and updates (Settings). Checking contacts GitHub, so only access rules are tested here ---
+chk "about: everyone can see the version and project links" "$(curl -s -b $BJ $B/api/about | python3 -c "import sys,json;d=json.load(sys.stdin);print(bool(d['version']),d['repo'])")" "True https://github.com/Saransh-Jainbu/nestnas"
+chk "about: signed-out visitors can't" "$(code $B/api/about)" 401
+chk "update: someone who is not an admin can't check" "$(code -b $BJ $B/api/update)" 403
+chk "update: someone who is not an admin can't install" "$(code -b $BJ -X POST -d '{}' $B/api/update/install)" 403
+chk "update: install needs POST" "$(code -b $J $B/api/update/install)" 405
+chk "update: install from another website is refused" "$(code -b $J -X POST -H 'Origin: http://evil.example' -d '{}' $B/api/update/install)" 403
+chk "update: a development build refuses to replace itself" "$(code -b $J -X POST -d '{}' $B/api/update/install)" 400
+chk "dashboard: Settings has About and updates" "$(curl -s $B/ | grep -c 'function aboutCard\|/api/update/install')" 2
 chk "dashboard: no Docker apps tab" "$(curl -s $B/ | grep -c 'tabApps\|/api/apps')" 0
 chk "dashboard: no iCloud references" "$(curl -s $B/ | grep -ci icloud)" 0
 # --- device-setup port (plain HTTP, public certificate ONLY) ---

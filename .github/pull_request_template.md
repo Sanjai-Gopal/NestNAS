@@ -3,7 +3,7 @@
 ## How I tested
 - [ ] `make test`
 - [ ] `make smoke`
-- [ ] Manually tried it (say what: OS, browser, real Docker, real phone?)
+- [ ] Manually tried it (say what: OS, browser, real phone, other computers?)
 
 ## Not tested / caveats
 

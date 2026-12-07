@@ -2,9 +2,27 @@ package server
 
 import (
 	"net/http"
+	"strings"
 
 	"github.com/Saransh-Jainbu/nestnas/internal/web"
 )
+
+// Public static files: the self-hosted fonts and the app icons and manifest that let a phone
+// install the dashboard ("Add to Home Screen").
+
+// fonts serves the embedded typefaces at /fonts/<name>.woff2 (public, immutable, read-only).
+func (s *Server) fonts() http.Handler {
+	fs := http.StripPrefix("/fonts/", http.FileServer(http.FS(web.Fonts())))
+	return http.HandlerFunc(func(w http.ResponseWriter, r *http.Request) {
+		if !strings.HasSuffix(r.URL.Path, ".woff2") || r.Method != http.MethodGet && r.Method != http.MethodHead {
+			http.NotFound(w, r)
+			return
+		}
+		w.Header().Set("Content-Type", "font/woff2")
+		w.Header().Set("Cache-Control", "public, max-age=31536000, immutable")
+		fs.ServeHTTP(w, r)
+	})
+}
 
 // Public, static assets that let a phone install the dashboard as an app ("Add to Home Screen").
 

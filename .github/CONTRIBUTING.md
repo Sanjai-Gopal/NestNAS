@@ -19,7 +19,7 @@ Needs Go 1.18+. No other dependencies, and please keep it that way (see `AGENTS.
 2. Keep PRs focused. Include tests: unit tests for logic, a check in `scripts/smoke.sh` for new endpoints.
 3. `gofmt`, `go vet`, `make test`, `make smoke` must pass (CI runs them).
 4. User-visible change? Update `README.md`.
-5. Be honest in the PR description about what you could and could not test (real Docker, other OSes, real phones).
+5. Be honest in the PR description about what you could and could not test (other OSes, real phones, network drives).
 
 ## Good first areas
 

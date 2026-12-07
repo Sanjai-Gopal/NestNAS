@@ -98,7 +98,7 @@ func TestDeviceSetupServesOnlyPublicMaterial(t *testing.T) {
 		}
 	}
 	// nothing private is reachable from this plain-HTTP port
-	for _, secret := range []string{"/api/status", "/api/login", "/api/setup", "/api/setup/browse", "/dav/", "/s/abc", "/sites/x/", "/api/download?path=/x", "/index.html"} {
+	for _, secret := range []string{"/api/status", "/api/login", "/api/setup", "/api/setup/browse", "/dav/", "/s/abc", "/api/download?path=/x", "/index.html"} {
 		if r := get("GET", secret); r.Code != 404 {
 			t.Errorf("%s must not be reachable on the device-setup port (got %d)", secret, r.Code)
 		}
