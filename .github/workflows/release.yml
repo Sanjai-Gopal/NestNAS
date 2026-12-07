@@ -17,3 +17,15 @@ jobs:
       - run: cd dist && sha256sum nestnas-* > SHA256SUMS
       - env: { GH_TOKEN: "${{ secrets.GITHUB_TOKEN }}" }
         run: gh release create "$GITHUB_REF_NAME" dist/* --generate-notes
+  desktop:
+    needs: release
+    runs-on: ubuntu-22.04   # has webkit2gtk-4.0, which Wails 2.6 (Go 1.18 compatible) needs
+    steps:
+      - uses: actions/checkout@v4
+      - uses: actions/setup-go@v5
+        with: { go-version: "1.22" }
+      - run: sudo apt-get update && sudo apt-get install -y libgtk-3-dev libwebkit2gtk-4.0-dev
+      - run: ./desktop/package-deb.sh "${GITHUB_REF_NAME#v}"
+      - run: cd dist && for f in *.deb; do sha256sum "$f" > "$f.sha256"; done
+      - env: { GH_TOKEN: "${{ secrets.GITHUB_TOKEN }}" }
+        run: gh release upload "$GITHUB_REF_NAME" dist/*.deb dist/*.deb.sha256

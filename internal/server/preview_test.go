@@ -8,6 +8,7 @@ import (
 	"image/color"
 	"image/jpeg"
 	"image/png"
+	"strconv"
 	"strings"
 	"testing"
 )
@@ -135,7 +136,11 @@ func TestThumbRejectsNonImagesAndBombs(t *testing.T) {
 	b.Write(chunk)
 	crc := crc32IEEE(append([]byte("IHDR"), chunk...))
 	binary.Write(&b, binary.BigEndian, crc)
-	if _, err := makeThumb(bytes.NewReader(b.Bytes()), 100); err != errTooBig {
+	_, err := makeThumb(bytes.NewReader(b.Bytes()), 100)
+	if strconv.IntSize == 32 && err != nil {
+		return // on 32-bit systems the PNG reader itself refuses dimensions this large
+	}
+	if err != errTooBig {
 		t.Errorf("decompression bomb: got %v, want errTooBig", err)
 	}
 }

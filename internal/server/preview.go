@@ -132,7 +132,7 @@ func makeThumb(r io.ReadSeeker, maxDim int) ([]byte, error) {
 	if err != nil {
 		return nil, errNotImage
 	}
-	if cfg.Width <= 0 || cfg.Height <= 0 || cfg.Width*cfg.Height > maxPixels {
+	if cfg.Width <= 0 || cfg.Height <= 0 || int64(cfg.Width)*int64(cfg.Height) > maxPixels {
 		return nil, errTooBig
 	}
 	if _, err := r.Seek(0, io.SeekStart); err != nil {

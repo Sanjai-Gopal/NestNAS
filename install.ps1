@@ -8,10 +8,14 @@ $exe  = Join-Path $dir "nestnas.exe"
 $base = "https://github.com/$repo/releases/latest/download"
 $tmp  = Join-Path $env:TEMP "nestnas-install"
 New-Item -ItemType Directory -Force $tmp | Out-Null
-Write-Host "Downloading NestNAS..."
-Invoke-WebRequest "$base/nestnas-windows-amd64.exe" -OutFile "$tmp\nestnas.exe"
+# ARM64 Windows (e.g. Snapdragon laptops) gets the native ARM build; PowerShell running under
+# x64 emulation reports the real CPU in PROCESSOR_ARCHITEW6432.
+$arch = if ($env:PROCESSOR_ARCHITEW6432) { $env:PROCESSOR_ARCHITEW6432 } else { $env:PROCESSOR_ARCHITECTURE }
+$asset = if ($arch -eq "ARM64") { "nestnas-windows-arm64.exe" } else { "nestnas-windows-amd64.exe" }
+Write-Host "Downloading NestNAS ($asset)..."
+Invoke-WebRequest "$base/$asset" -OutFile "$tmp\nestnas.exe"
 Invoke-WebRequest "$base/SHA256SUMS" -OutFile "$tmp\SHA256SUMS"
-$want = ((Get-Content "$tmp\SHA256SUMS" | Where-Object { $_ -match "nestnas-windows-amd64.exe$" }) -split "\s+")[0]
+$want = ((Get-Content "$tmp\SHA256SUMS" | Where-Object { $_ -match "  $([regex]::Escape($asset))$" }) -split "\s+")[0]
 $got  = (Get-FileHash "$tmp\nestnas.exe" -Algorithm SHA256).Hash.ToLower()
 if (-not $want -or $got -ne $want.ToLower()) { throw "Checksum mismatch. Nothing was installed." }
 Copy-Item "$tmp\nestnas.exe" $exe -Force

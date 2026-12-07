@@ -24,7 +24,7 @@ if [ -n "${NESTNAS_BINARY:-}" ]; then
   cp "$NESTNAS_BINARY" "$DEST.new"
 else
   case "$(uname -s)" in Linux) os=linux ;; Darwin) os=macos ;; *) die "Unsupported OS: $(uname -s). On Windows use install.ps1." ;; esac
-  case "$(uname -m)" in x86_64|amd64) arch=amd64 ;; aarch64|arm64) arch=arm64 ;; *) die "Unsupported CPU: $(uname -m)" ;; esac
+  case "$(uname -m)" in x86_64|amd64) arch=amd64 ;; aarch64|arm64) arch=arm64 ;; armv6l|armv7l|armv8l) arch=arm ;; *) die "Unsupported CPU: $(uname -m)" ;; esac
   asset="nestnas-$os-$arch"
   if [ "$VERSION" = latest ]; then base="https://github.com/$REPO/releases/latest/download"
   else base="https://github.com/$REPO/releases/download/$VERSION"; fi

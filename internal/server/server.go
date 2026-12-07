@@ -37,6 +37,10 @@ type usageEntry struct {
 }
 
 type Server struct {
+	// mon must stay the first field: its 64-bit counters are updated atomically, and only the
+	// start of an allocated struct is 64-bit aligned on 32-bit ARM (e.g. older Raspberry Pis).
+	mon monitor
+
 	st      *config.Store
 	Version string
 	Port    int
@@ -49,7 +53,6 @@ type Server struct {
 	davCache     map[string]davEntry
 	vault        *vault.Vault
 	conv         converter
-	mon          monitor
 	smart        smartState
 	moving       int32 // 1 while the storage is being moved to a new location
 	activeWrites int32 // uploads in progress

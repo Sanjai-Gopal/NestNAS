@@ -109,6 +109,18 @@ irm https://raw.githubusercontent.com/Saransh-Jainbu/nestnas/main/install.ps1 | 
 
 **Or download** the single-file program for your system from the [latest release](https://github.com/Saransh-Jainbu/nestnas/releases/latest), then run `nestnas service install`. Linux builds are fully static, so they run on any distribution.
 
+| Your device | File |
+|---|---|
+| Windows PC (Intel or AMD) | `nestnas-windows-amd64.exe` |
+| Windows on ARM (Snapdragon laptops) | `nestnas-windows-arm64.exe` |
+| Mac with Apple silicon (M1 and later) | `nestnas-macos-arm64` |
+| Mac with Intel | `nestnas-macos-amd64` |
+| Linux PC or laptop | `nestnas-linux-amd64` (or the desktop app `nestnas_<version>_amd64.deb`) |
+| Raspberry Pi 3, 4, 5 (64-bit system), other ARM boards | `nestnas-linux-arm64` |
+| Raspberry Pi with a 32-bit system, Pi Zero, older ARM boards | `nestnas-linux-arm` |
+
+Phones and tablets don't run NestNAS; they use it: open the address in the browser and add it to the home screen.
+
 **Or build it** (Go 1.18 or newer):
 
 ```bash

@@ -28,8 +28,9 @@ Architecture: $(dpkg --print-architecture)
 Depends: libgtk-3-0, libwebkit2gtk-4.0-37
 Maintainer: NestNAS contributors <noreply@example.com>
 Description: Turn any laptop into your own NAS / personal cloud
- NestNAS gives you a web file manager, per-user quotas, share links,
- network drives and one-click apps, in a simple desktop app.
+ NestNAS gives you a web file manager, photo backup and search, per-user
+ quotas, share links, an encrypted network drive and snapshots, in a simple
+ desktop app.
 CTRL
 find "$ROOT" -type d -exec chmod 755 {} +   # mktemp is 0700; package dirs must be 0755
 dpkg-deb --build --root-owner-group "$ROOT" "../dist/nestnas_${VER}_$(dpkg --print-architecture).deb"
