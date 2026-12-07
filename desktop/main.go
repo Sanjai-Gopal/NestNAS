@@ -20,6 +20,8 @@ import (
 	"github.com/wailsapp/wails/v2/pkg/options"
 	"github.com/wailsapp/wails/v2/pkg/options/assetserver"
 	"github.com/wailsapp/wails/v2/pkg/options/linux"
+	"github.com/wailsapp/wails/v2/pkg/options/mac"
+	"github.com/wailsapp/wails/v2/pkg/options/windows"
 	"github.com/wailsapp/wails/v2/pkg/runtime"
 )
 
@@ -89,6 +91,10 @@ func main() {
 		Menu:             appMenu,
 		AssetServer:      &assetserver.Options{Handler: handler},
 		Linux:            &linux.Options{Icon: icon, ProgramName: "NestNAS"},
+		// The dashboard is dark only, so the frame is dark too, whatever the Windows setting.
+		Windows:    &windows.Options{Theme: windows.Dark, CustomTheme: darkFrame()},
+		Mac:        &mac.Options{Appearance: mac.NSAppearanceNameDarkAqua}, // Linux: see theme_linux.go
+		OnDomReady: func(context.Context) { windowLooks(icon) },            // Windows: icon and dark menu bar
 		OnStartup: func(c context.Context) {
 			ctx = c
 			go func() { // a second launch pings this socket; raise our window
@@ -104,4 +110,18 @@ func main() {
 		os.Exit(1)
 	}
 	_ = started
+}
+
+// darkFrame colours the Windows 11 title bar and border like the menu bar, in both the
+// light and dark Windows settings (Windows 10 uses the standard dark title bar).
+func darkFrame() *windows.ThemeSettings {
+	bg, text, dim := windows.RGB(10, 14, 19), windows.RGB(230, 233, 239), windows.RGB(140, 150, 165)
+	return &windows.ThemeSettings{
+		DarkModeTitleBar: bg, DarkModeTitleBarInactive: bg,
+		DarkModeTitleText: text, DarkModeTitleTextInactive: dim,
+		DarkModeBorder: bg, DarkModeBorderInactive: bg,
+		LightModeTitleBar: bg, LightModeTitleBarInactive: bg,
+		LightModeTitleText: text, LightModeTitleTextInactive: dim,
+		LightModeBorder: bg, LightModeBorderInactive: bg,
+	}
 }
