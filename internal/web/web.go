@@ -24,6 +24,11 @@ var Favicon []byte
 //go:embed icon-512.png
 var Icon512 []byte
 
+// Mark is the round logo mark, white on transparent, shown in the dashboard.
+//
+//go:embed mark.png
+var Mark []byte
+
 //go:embed fonts/*.woff2
 var fontFiles embed.FS
 

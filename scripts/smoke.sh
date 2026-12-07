@@ -243,6 +243,18 @@ chk "brand: 256px icon is a PNG" "$(curl -s $B/icon.png | head -c4 | od -An -c |
 chk "brand: manifest lists both icon sizes" "$(curl -s $B/manifest.webmanifest | python3 -c "import sys,json;print(len(json.load(sys.stdin)['icons']))")" 2
 chk "brand: dashboard links the favicon" "$(curl -s $B/ | grep -c 'rel="icon" href="/favicon.svg"')" 1
 chk "brand: dashboard uses the black and arctic-blue palette" "$(curl -s $B/ | grep -c -- '--accent:#6dc8ff')" 1
+chk "brand: logo mark is a PNG" "$(curl -s $B/mark.png | head -c4 | od -An -c | tr -d ' \n')" '211PNG'
+chk "brand: dashboard shows the logo mark" "$(curl -s $B/ | grep -c 'src="/mark.png"')" 1
+chk "brand: old gradient logo is gone" "$(curl -s $B/ | grep -c 'nn-o\|url(#nn-')" 0
+# --- Network tab ---
+chk "network: admins see this network" "$($C $B/api/network | python3 -c "import sys,json;d=json.load(sys.stdin);print(type(d['devices']).__name__,type(d['interfaces']).__name__,'can_scan' in d)")" "list list True"
+chk "network: this computer is listed first" "$($C $B/api/network | python3 -c "import sys,json;d=json.load(sys.stdin)['devices'];print(not d or d[0]['this'])")" True
+chk "network: someone who is not an admin can't see it" "$(code -b $BJ $B/api/network)" 403
+chk "network: signed-out visitors can't see it" "$(code $B/api/network)" 401
+chk "network: a scan needs POST" "$(code -b $J $B/api/network/scan)" 405
+chk "network: someone who is not an admin can't scan" "$(code -b $BJ -X POST -d '{}' $B/api/network/scan)" 403
+chk "network: a scan from another website is refused" "$(code -b $J -X POST -H 'Origin: http://evil.example' -d '{}' $B/api/network/scan)" 403
+chk "dashboard: has a Network tab" "$(curl -s $B/ | grep -c '\["network","Network",1,')" 1
 chk "dashboard: no Docker apps tab" "$(curl -s $B/ | grep -c 'tabApps\|/api/apps')" 0
 chk "dashboard: no iCloud references" "$(curl -s $B/ | grep -ci icloud)" 0
 # --- device-setup port (plain HTTP, public certificate ONLY) ---

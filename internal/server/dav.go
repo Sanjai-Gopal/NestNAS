@@ -111,6 +111,7 @@ func (s *Server) dav(h davHandler) http.HandlerFunc {
 			http.Error(w, "Login required", http.StatusUnauthorized)
 			return
 		}
+		s.noteClient(r, u.Name)
 		if s.locked() {
 			http.Error(w, lockedMsg, http.StatusLocked)
 			return

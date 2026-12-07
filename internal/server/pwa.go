@@ -31,3 +31,10 @@ func (s *Server) favicon(w http.ResponseWriter, r *http.Request) {
 	w.Header().Set("Cache-Control", "public, max-age=86400")
 	_, _ = w.Write(web.Favicon)
 }
+
+// mark serves the round logo mark (white on transparent) used inside the dashboard.
+func (s *Server) mark(w http.ResponseWriter, r *http.Request) {
+	w.Header().Set("Content-Type", "image/png")
+	w.Header().Set("Cache-Control", "public, max-age=86400")
+	_, _ = w.Write(web.Mark)
+}

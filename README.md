@@ -1,4 +1,4 @@
-<p align="center"><img src="assets/logo-mark.svg" width="104" alt="NestNAS logo"></p>
+<p align="center"><img src="assets/logo.png" width="220" alt="NestNAS"></p>
 
 <h1 align="center">NestNAS</h1>
 
@@ -93,6 +93,7 @@ NestNAS is aimed at people who want a private cloud without becoming a system ad
 | **Desktop app** | The same dashboard in its own window (Linux package) |
 | **External drives** | Choose a USB or external drive as storage; [unplug and replug freely](#using-an-external-drive) |
 | **Change the storage location** | Settings, Storage location: pick another folder or drive and NestNAS copies everything there, checks the copy, and switches over. The old copy is kept unless you ask to delete it |
+| **Network** | Shows the network the NAS is on (Wi-Fi name, its address, the router) and the other devices on it, including which ones are using NestNAS and who is signed in. *Look for devices* checks the whole home network; nothing leaves it |
 | **Remote access** | Guided Tailscale setup, no port forwarding |
 
 ## Install

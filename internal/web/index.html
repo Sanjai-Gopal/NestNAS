@@ -107,7 +107,7 @@ main>*:nth-child(2){animation-delay:.05s}main>*:nth-child(3){animation-delay:.1s
 /* ---------- top bar ---------- */
 .top{position:sticky;top:12px;z-index:40;max-width:1080px;width:calc(100% - 28px);margin:12px auto 0;display:flex;align-items:center;gap:10px;padding:8px 10px 8px 16px;border:1px solid var(--line);background:var(--glass);backdrop-filter:blur(18px) saturate(1.4);-webkit-backdrop-filter:blur(18px) saturate(1.4);border-radius:999px;box-shadow:var(--shadow)}
 .brand{display:flex;align-items:center;gap:9px;font:500 19px/1 var(--serif);letter-spacing:-.01em;cursor:default}
-.brand svg{width:27px;height:27px}
+.brand .nest{width:28px;height:28px}
 .top nav{display:flex;gap:2px;flex:1;justify-content:center;flex-wrap:nowrap}
 .nv{background:transparent;color:var(--mute);padding:9px 12px;border-radius:999px;font-size:13.5px;gap:8px;border:0}
 .nv:hover{background:rgba(127,127,127,.12);color:var(--text);transform:none;filter:none}
@@ -196,7 +196,7 @@ button.ghost.on{background:var(--tint);color:var(--accent);border-color:var(--ac
 .frow:hover .acts,.frow:focus-within .acts{opacity:1}
 .morerow{display:none}
 .empty{text-align:center;padding:54px 16px 40px;color:var(--mute)}
-.empty svg.nest{width:70px;height:70px;margin:0 auto}
+.empty .nest{width:64px;height:64px;margin:0 auto;opacity:.85;display:block}
 .empty b{display:block;font:400 26px var(--serif);letter-spacing:-.02em;color:var(--text);margin:16px 0 6px}
 [hidden]{display:none!important}
 .tiles{display:grid;grid-template-columns:repeat(auto-fit,minmax(200px,1fr));gap:14px;margin:14px 0}
@@ -219,7 +219,7 @@ button.ghost.on{background:var(--tint);color:var(--accent);border-color:var(--ac
 .auth{min-height:100vh;display:grid;place-items:center;padding:28px 16px}
 .auth-in{width:min(500px,100%)}
 .auth-brand{display:flex;align-items:center;justify-content:center;gap:12px;font:500 24px var(--serif);margin-bottom:22px}
-.auth-brand svg{width:40px;height:40px}
+.auth-brand .nest{width:44px;height:44px}
 .auth-card{padding:30px;box-shadow:var(--shadow)}
 .auth h1{font-size:clamp(2rem,6vw,2.8rem);margin-bottom:6px}
 .auth .eyebrow{margin-bottom:14px}
@@ -362,12 +362,7 @@ main>*{animation:none}
 </style>
 </head>
 <body>
-<svg width="0" height="0" style="position:absolute" aria-hidden="true" focusable="false"><defs>
-  <linearGradient id="nn-o" gradientUnits="userSpaceOnUse" x1="0" y1="30" x2="0" y2="53"><stop offset="0" stop-color="#5ec1ff"/><stop offset="1" stop-color="#1f6fff"/></linearGradient>
-  <linearGradient id="nn-m" gradientUnits="userSpaceOnUse" x1="0" y1="30" x2="0" y2="46"><stop offset="0" stop-color="#8fdcff"/><stop offset="1" stop-color="#3b95ff"/></linearGradient>
-  <linearGradient id="nn-i" gradientUnits="userSpaceOnUse" x1="0" y1="30" x2="0" y2="39"><stop offset="0" stop-color="#d9f4ff"/><stop offset="1" stop-color="#6dc8ff"/></linearGradient>
-  <linearGradient id="nn-g" gradientUnits="userSpaceOnUse" x1="0" y1="14" x2="0" y2="30"><stop offset="0" stop-color="#ffffff"/><stop offset="1" stop-color="#9fdcff"/></linearGradient>
-</defs></svg>
+
 <div id="app"></div>
 <script>
 "use strict";
@@ -422,7 +417,7 @@ const ICONS = {
   print: '<path d="M7 9V4h10v5M7 17H5a2 2 0 01-2-2v-4a2 2 0 012-2h14a2 2 0 012 2v4a2 2 0 01-2 2h-2"/><rect x="7" y="14" width="10" height="6" rx="1"/>'
 };
 const ico = (n, c = "") => `<svg class="ic ${c}" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.7" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true">${ICONS[n] || ""}</svg>`;
-const NEST = `<svg class="nest" viewBox="4 8 56 50" aria-hidden="true"><g fill="none" stroke-linecap="round" stroke-linejoin="round"><path d="M10 30a22 22 0 0 0 44 0" stroke="url(#nn-o)" stroke-width="4.4"/><path d="M17 30a15 15 0 0 0 30 0" stroke="url(#nn-m)" stroke-width="4.4"/><path d="M24 30a8 8 0 0 0 16 0" stroke="url(#nn-i)" stroke-width="4.4"/></g><path d="M32 14.5l7.5 7.5-7.5 7.5-7.5-7.5z" fill="url(#nn-g)" stroke="url(#nn-g)" stroke-width="2.2" stroke-linejoin="round"/></svg>`;
+const NEST = `<img class="nest" src="/mark.png" alt="" aria-hidden="true">`;
 const head = (n, eyebrow, title, em, sub) => `<div class="ph"><h1>${[title, em].filter(Boolean).join(" ")}</h1>${sub ? `<p class="lede">${sub}</p>` : ""}</div>`;
 const cardHead = (icon, title, pill) => `<div class="ch"><span class="ci">${ico(icon)}</span><h3>${title}</h3>${pill || ""}</div>`;
 
@@ -612,7 +607,7 @@ function pickFolder(start, onPick) {
 }
 
 /* ---------------- shell ---------------- */
-const TABS = [["files","Files",0,"folder"],["search","Search",0,"search"],["people","People",0,"smile"],["backup","Backup",0,"cloud"],["shares","Share links",0,"link"],["trash","Trash",0,"trash"],["snapshots","Snapshots",0,"clock"],["health","Health",1,"pulse"],["connect","Connect & security",1,"shield"],["users","Users",1,"users"],["account","Settings",0,"user"]];
+const TABS = [["files","Files",0,"folder"],["search","Search",0,"search"],["people","People",0,"smile"],["backup","Backup",0,"cloud"],["shares","Share links",0,"link"],["trash","Trash",0,"trash"],["snapshots","Snapshots",0,"clock"],["health","Health",1,"pulse"],["connect","Connect & security",1,"shield"],["network","Network",1,"wifi"],["users","Users",1,"users"],["account","Settings",0,"user"]];
 const PRIMARY = ["files", "backup", "trash"]; // shown in the phone bottom bar; the rest are under "More"
 let storageTimer = null;
 // While the drive is missing, check every few seconds and carry on automatically when it returns.
@@ -639,11 +634,11 @@ function viewShell() {
   $("out").onclick = async () => { await api("/api/logout", { body: {} }); state.me = null; boot(); };
   if (state.moving) { setTimeout(async () => { try { const st = await fetch("/api/status").then(r => r.json()); if (!st.moving) { state.moving = false; state.storageOk = st.storage_ok !== false; } } catch (e) {} if (state.me) viewShell(); }, 2000); }
   if ((state.moving || !state.storageOk) && state.tab !== "account" && ["files", "search", "people", "backup", "shares", "trash", "snapshots", "users"].includes(state.tab)) {
-    $("main").innerHTML = `<div class="card" style="max-width:560px;margin:24px auto"><div class="empty" style="padding:30px 0">${NEST}<b>Your storage drive isn't connected</b><span>Plug it back in and this page continues by itself. Settings, Security and Health still work meanwhile.</span></div></div>`;
+    $("main").innerHTML = `<div class="card" style="max-width:560px;margin:24px auto"><div class="empty" style="padding:30px 0">${NEST}<b>Your storage drive isn't connected</b><span>Plug it back in and this page continues by itself. Settings, Connect &amp; security, Network and Health still work meanwhile.</span></div></div>`;
     return;
   }
   if (state.locked && ["backup", "trash"].includes(state.tab)) return unlockPanel();
-  ({ files: tabFiles, search: tabSearch, people: tabPeople, shares: tabShares, backup: tabBackup, trash: tabTrash, snapshots: tabSnapshots, health: tabHealth, connect: tabConnect, users: tabUsers, account: tabAccount })[state.tab]();
+  ({ files: tabFiles, search: tabSearch, people: tabPeople, shares: tabShares, backup: tabBackup, trash: tabTrash, snapshots: tabSnapshots, health: tabHealth, connect: tabConnect, network: tabNetwork, users: tabUsers, account: tabAccount })[state.tab]();
 }
 
 /* A phone-style bottom sheet of big buttons (used for "More" and per-file actions). */
@@ -1326,6 +1321,44 @@ async function tabTrash() {
 }
 
 /* ---------------- Connect ---------------- */
+// ---------- Network: the network this NAS is on, and the devices on it ----------
+const agoText = sec => { const d = Math.max(0, Date.now() / 1000 - sec); return d < 90 ? "just now" : d < 3600 ? Math.round(d / 60) + " min ago" : d < 86400 ? Math.round(d / 3600) + " h ago" : fmtWhen(sec); };
+async function tabNetwork() {
+  const m = $("main"); const d = await api("/api/network");
+  if (state.tab !== "network") return;
+  const mn = d.main, kind = { wifi: "Wi-Fi", ethernet: "Ethernet (cable)", tailscale: "Tailscale", vpn: "VPN", other: "Network" };
+  const others = d.interfaces.filter(i => !mn || i.ip !== mn.ip);
+  const lan = d.devices.filter(x => !x.this);
+  const using = lan.filter(x => x.user).length;
+  const row = x => {
+    const tags = [x.this ? `<span class="pill ok">This NAS</span>` : "", x.gateway ? `<span class="pill">Router</span>` : "",
+      x.user ? `<span class="pill ok">Using NestNAS</span>` : ""].join("");
+    const what = x.this ? "This computer" : x.gateway ? "Your router" : x.name || (x.device ? x.device : "Unnamed device");
+    const sub = [x.ip, x.mac ? x.mac.toUpperCase() : "", x.name && (x.gateway || x.this) ? x.name : ""].filter(Boolean).map(esc).join(" · ");
+    const use = x.user ? `<span>${esc(x.user)}${x.device ? " on " + esc(x.device) : ""} · ${agoText(x.last_use)}</span>` : x.private_mac ? `<span class="mute">Private address: usually a phone, tablet or laptop</span>` : "";
+    return `<div class="trow"><div><b>${esc(what)} ${tags}</b><span class="mono small">${sub}</span>${use}</div></div>`;
+  };
+  m.innerHTML = head("", "", "Network", "", "The network this NAS is connected to, and the other devices on it.") + `
+  <div class="card">${cardHead("wifi", "Connected to", mn ? `<span class="pill ok">${esc(kind[mn.kind] || "Network")}</span>` : `<span class="pill bad">Not connected</span>`)}
+    ${mn ? `<div class="kv small">
+      ${mn.kind === "wifi" ? `<b>Wi-Fi network</b><span>${d.wifi ? esc(d.wifi) : `<span class="mute">Name not available</span>`}</span>` : ""}
+      <b>This NAS</b><span><code>${esc(mn.ip)}</code>${d.hostname ? ` · ${esc(d.hostname)}` : ""}</span>
+      <b>Router</b><span>${d.gateway ? `<code>${esc(d.gateway)}</code>` : `<span class="mute">Not found</span>`}</span>
+      <b>Network range</b><span><code>${esc(mn.cidr.replace(/\.\d+\//, ".0/"))}</code></span>
+      ${others.map(i => `<b>${esc(kind[i.kind] || "Other")}</b><span><code>${esc(i.ip)}</code>${i.kind === "tailscale" ? " · reachable from your other Tailscale devices" : ""}</span>`).join("")}
+    </div>` : `<p class="small">This computer isn't on a local network. Connect it to Wi-Fi or plug in a network cable.</p>`}
+  </div>
+  <div class="card">${cardHead("users", "Devices on this network", `<span class="pill">${lan.length} found${using ? ` · ${using} using NestNAS` : ""}</span>`)}
+    <p class="small mute">Devices this computer has recently talked to. Press <b>Look for devices</b> to check the whole network; devices that are switched off or asleep don't show. Names come from your router when it knows them.</p>
+    <div class="toolbar">${d.can_scan ? `<button id="nscan"${d.scanning ? " disabled" : ""}>${ico("search")} ${d.scanning ? "Looking…" : "Look for devices"}</button>` : ""}<button class="ghost" id="nref">${ico("restore")} Refresh</button>${d.scanned_at ? `<span class="mute small">Last checked ${agoText(d.scanned_at)}</span>` : ""}</div>
+    ${d.scanned_at && !d.scanning && lan.filter(x => !x.gateway).length === 0 ? `<p class="small" style="color:var(--warn,#e0b050)">Only the router answered. Hotel, college, office and guest Wi-Fi often keep devices from seeing each other; on such a network other devices can't reach this NAS either. Use Tailscale (Connect &amp; security) or a home network.</p>` : ""}
+    ${d.devices.map(row).join("") || `<div class="empty" style="padding:24px 0"><b>No devices found yet</b><span>Press Look for devices.</span></div>`}
+  </div>`;
+  $("nref").onclick = () => tabNetwork();
+  const sc = $("nscan"); if (sc) sc.onclick = guard(async () => { await api("/api/network/scan", { body: {} }); tabNetwork(); });
+  if (d.scanning) setTimeout(() => { if (state.tab === "network" && $("nscan")) tabNetwork(); }, 2000);
+}
+
 async function tabConnect() {
   const m = $("main"); const s = state.sys = await api("/api/system"); const t = s.tls, e = s.encryption, r = s.remote;
   const addr = s.urls[0] || "https://YOUR-IP:8443"; const base = addr; const hostport = base.replace(/^https?:\/\//, "");

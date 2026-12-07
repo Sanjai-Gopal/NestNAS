@@ -54,6 +54,7 @@ type Server struct {
 	moving       int32 // 1 while the storage is being moved to a new location
 	activeWrites int32 // uploads in progress
 	smove        storageMove
+	lan          netState // Network tab: recent NestNAS users by address, name cache, scans
 	convRunning  int32
 	thumbs       *thumbCache
 	thumbSem     chan struct{}
@@ -139,6 +140,8 @@ func New(st *config.Store, version string, port int) *Server {
 	m.HandleFunc("/api/storage/browse", s.adminOnly(s.storageBrowse))
 	m.HandleFunc("/api/storage/mkdir", s.adminOnly(s.storageMkdir))
 	m.HandleFunc("/api/storage/move", s.adminOnly(s.storageMoveStart))
+	m.HandleFunc("/api/network", s.adminOnly(s.network))
+	m.HandleFunc("/api/network/scan", s.adminOnly(s.networkScan))
 	m.HandleFunc("/api/shares", s.authed(s.listShares))
 	m.HandleFunc("/api/share", s.authed(s.createShare))
 	m.HandleFunc("/api/share/delete", s.authed(s.deleteShare))
@@ -148,6 +151,7 @@ func New(st *config.Store, version string, port int) *Server {
 	m.HandleFunc("/icon.png", s.icon)
 	m.HandleFunc("/icon-512.png", s.icon512)
 	m.HandleFunc("/favicon.svg", s.favicon)
+	m.HandleFunc("/mark.png", s.mark)
 	m.HandleFunc("/apple-touch-icon.png", s.icon)
 	m.HandleFunc("/ca.crt", s.serveCA)
 	m.HandleFunc("/ca.cer", s.serveCADER)
@@ -412,6 +416,7 @@ func (s *Server) authed(h userHandler) http.HandlerFunc {
 			jerr(w, 401, "login required")
 			return
 		}
+		s.noteClient(r, u.Name)
 		if s.isMoving() && !storageExempt(r.URL.Path) {
 			jerr(w, 503, storageMovingMsg)
 			return
