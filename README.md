@@ -12,7 +12,7 @@ A self-hosted Google Drive and Google Photos alternative in one small program.</
 
 <p align="center"><img src="assets/screenshots/files.png" alt="NestNAS photo gallery in the web dashboard" width="900"></p>
 
-NestNAS turns a laptop, an old PC or a Raspberry Pi into a home NAS. Your files and photos stay on your own drive, and every phone and computer in the house can reach them. There's no subscription and no cloud account, and you never edit a config file.
+NestNAS turns a laptop, an old PC or a Raspberry Pi into a home NAS. Your files and photos stay on your own drive, and every phone and computer in the house can reach them. Setup takes two minutes in the browser, and everything after that happens in the same web page.
 
 ## Features
 
@@ -51,7 +51,7 @@ Prefer a download? Get the file for your device from the [latest release](https:
 
 ## FAQ
 
-**Do I need Docker, a database or a server?** No. NestNAS is a single program with no dependencies, so any laptop or Raspberry Pi will do.
+**What do I need?** Any laptop, PC or Raspberry Pi, running Windows, macOS or Linux. NestNAS is a single program that installs with one line.
 
 **Do my photos leave my house?** No. Photo search and face recognition run on your computer. The only download is the optional AI model, once.
 
