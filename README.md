@@ -17,7 +17,7 @@ NestNAS turns a laptop, an old PC or a Raspberry Pi into a home NAS. Your files 
 ## Features
 
 - **Files, everywhere:** a web file manager that works on any phone or computer, plus a network drive for Finder, Explorer and Linux.
-- **Phone photo backup:** copy photos and videos over Wi-Fi. Backup skips what's already there and never overwrites.
+- **Image and video backup:** back up images and videos from any device over Wi-Fi. It skips what's already there and never overwrites.
 - **Photo search and people:** find photos by what's in them ("beach at sunset") and group them by face. All of it runs on your computer.
 - **Encrypted:** AES-256 on the drive with one switch, and HTTPS (TLS 1.3) on your network.
 - **Never lose a file:** trash, file versions and daily snapshots you can restore from.
