@@ -52,13 +52,24 @@ make build
 ./nestnas service install
 ```
 
-### Desktop app (Linux)
+### Desktop app
+
+**Linux:**
 
 ```bash
 sudo apt install ./nestnas_*_amd64.deb
 ```
 
 It shows the dashboard in its own window and attaches to the background service if one is running. It needs `libwebkit2gtk-4.0` (Ubuntu 22.04, Debian 12); on newer systems use the plain program and a browser.
+
+**Windows:** there is no download yet; build it from source (needs [Go](https://go.dev/dl/), and the WebView2 runtime that ships with Windows 10 and 11):
+
+```powershell
+cd desktop
+go build -tags production -ldflags "-s -w -H windowsgui" -o nestnas-desktop.exe .
+```
+
+The window keeps the dark look whatever the system theme, and is sharp on scaled displays.
 
 ### Autostart
 
@@ -146,10 +157,10 @@ The key-derivation code is checked against the official RFC test vectors and Ope
 ## Known limitations
 
 - **Early software:** no independent security audit yet, and the encryption format is NestNAS's own.
-- **Tested on Ubuntu Linux.** Windows, macOS and Raspberry Pi builds are published and the code is shared, but they haven't been run on real machines yet; the same goes for Tailscale and iPhone, Mac and Windows clients.
+- **Tested on Ubuntu Linux and Windows 11.** On Windows the unit tests and the full end-to-end test (with and without encryption) pass, and the program and desktop window were run. Not yet tried there: autostart (Task Scheduler), the installer script, updating in place, and mapping the network drive in File Explorer. The macOS and Raspberry Pi builds are published but haven't been run on real machines; the same goes for Tailscale and iPhone and Mac clients.
 - **Not a backup of the drive:** versions and snapshots live on the same drive. Keep a second copy of anything irreplaceable.
 - **Encryption** protects a stolen or unplugged drive and your Wi-Fi traffic, not an unlocked NAS with malware on it. Lose both the passphrase and the recovery key and the files are gone by design.
 - **Photos:** search and people read JPEG, PNG and GIF (not HEIC or WebP yet).
 - **Phones:** iPhone Safari can't upload in the background, so keep the Backup page open.
-- **Health:** most USB drives don't report temperature or SMART data; with `smartmontools` installed NestNAS can read them (usually needs root). macOS and Windows show fewer readings.
+- **Health:** most USB drives don't report temperature or SMART data; with `smartmontools` installed NestNAS can read them (usually needs root or administrator rights). Windows shows everything except the processor temperature, which Windows only gives to administrators. macOS shows fewer readings.
 - Each new device needs the certificate once; sessions end when NestNAS restarts; there is no "forgot password" yet.

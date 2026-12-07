@@ -27,7 +27,7 @@ Needs Go 1.18+. No other dependencies, and please keep it that way (see `AGENTS.
 - Public-CA HTTPS via Tailscale certificates (so devices don't need a certificate install)
 - Automatic phone backup (iOS Shortcuts with device passwords, or a native app)
 - Search, file versioning, sharing a folder between users
-- Windows / macOS parity (free-disk checks, real-device testing)
+- macOS parity (health readings, real-device testing); Windows autostart and installer testing; a Windows desktop download
 - Translations, UI polish and accessibility
 - Packaging: `.deb`, Homebrew, winget
 

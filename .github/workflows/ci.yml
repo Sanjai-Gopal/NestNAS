@@ -19,3 +19,16 @@ jobs:
       - run: make desktop
       - run: GOOS=windows go vet ./...
         working-directory: desktop
+  windows:
+    runs-on: windows-latest
+    defaults: { run: { shell: bash } }   # Git Bash
+    steps:
+      - uses: actions/checkout@v4
+      - uses: actions/setup-go@v5
+        with: { go-version: "1.22" }
+      - run: go vet ./... && go test ./...
+      - run: CGO_ENABLED=0 go build -o nestnas.exe .
+      - run: ./scripts/smoke.sh ./nestnas.exe
+      - run: SMOKE_ENCRYPT=1 ./scripts/smoke.sh ./nestnas.exe
+      - run: go vet . && go build -tags production -ldflags "-s -w -H windowsgui" -o nestnas-desktop.exe .
+        working-directory: desktop

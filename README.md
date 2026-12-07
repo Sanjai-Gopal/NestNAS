@@ -51,7 +51,7 @@ Prefer a download? Get the file for your device from the [latest release](https:
 
 ## FAQ
 
-**What do I need?** Any laptop, PC or Raspberry Pi, running Windows, macOS or Linux. NestNAS is a single program that installs with one line.
+**What do I need?** Any laptop, PC or Raspberry Pi, running Windows, macOS or Linux. NestNAS is a single program that installs with one line. It's tested on Ubuntu Linux and Windows 11; the macOS and Raspberry Pi builds haven't been tried on real machines yet.
 
 **Do my photos leave my house?** No. Photo search and face recognition run on your computer. The only download is the optional AI model, once.
 

@@ -23,6 +23,8 @@ for t in windows/amd64 darwin/amd64 linux/arm64; do GOOS=${t%/*} GOARCH=${t#*/} 
 (cd desktop && GOOS=windows go vet .)
 ```
 
+On Windows, run the same tests natively in Git Bash: `go vet ./... && go test ./...`, then `go build -o nestnas.exe . && ./scripts/smoke.sh ./nestnas.exe` (and again with `SMOKE_ENCRYPT=1`). `smoke.sh` detects Git Bash and handles the differences (paths, Schannel curl, ACLs instead of mode bits). CI runs this on `windows-latest`.
+
 ## Layout
 
 ```
@@ -111,7 +113,7 @@ New server code goes in the file whose prefix matches its area; start a new pref
 ## Health monitor (`health.go`)
 
 - `Server.Handler` wraps every request with byte counters (`countReader` for uploads, `countWriter` for downloads; `/api/monitor` itself is excluded). `countWriter` must keep `ReadFrom` and `Flush`, or large downloads lose the fast path and zip streaming breaks. A 1-second sampler keeps 120 samples of speeds, drive I/O and CPU.
-- Everything is read from `/proc` and `/sys` (no dependencies); failures degrade to "not available". Drive temperature comes from the kernel's hwmon if the drive offers it, otherwise from `smartctl -j` if installed. Never claim a reading you don't have; most USB drives report neither.
+- Everything is read from `/proc` and `/sys` on Linux, and from system calls on Windows (`health_windows.go`, behind the `os*` hooks in `health_other.go`); no dependencies, and failures degrade to "not available". Windows disks are named `pdN` (`smartctl` reads `/dev/pdN`). Drive temperature comes from the kernel's hwmon if the drive offers it, otherwise from `smartctl -j` if installed. Never claim a reading you don't have; most USB drives report neither.
 - `healthAlerts` holds the warning thresholds (drive full, hot, read-only, SMART failing, CPU hot, low battery); add a test in `health_test.go` when you change them.
 
 ## Unplugged drive: sign-in must still work
@@ -179,7 +181,9 @@ Tabs have addresses (`#files`, `#connect`, `#account`…), so reload and back/fo
 
 - Unit tests: `auth` (RFC PBKDF2/HKDF/scrypt vectors, OpenSSL cross-check), `vault` (round trip, tamper detection, keys), `tlsutil` (real handshake, name constraints), `fsx` (path jail incl. symlinks), `service` (generated unit/plist/task text), `server` (storage drive, previews, backup, CA profile, device setup).
 - `scripts/smoke.sh <binary>` is the integration test (needs `curl`, `python3`, `openssl`). Add a check for any new endpoint, especially authorization, quota and encryption behaviour.
-- **Not covered by automated tests (needs real devices):** systemd/launchd/Task Scheduler registration on other OSes, Tailscale, and iPhone/Mac/Windows clients. Say so explicitly when reporting; don't claim they work.
+- **Windows:** the unit tests and both smoke modes pass on Windows 11 (and in CI). File handles: Windows refuses to rename a file onto or from one that is still open, so close files before `os.Rename` (this broke the encryption switch on Windows once).
+- **Desktop app on Windows:** a plain `go build` embeds no manifest or icon, so `desktop/window_windows.go` declares DPI awareness and sets the window icon at startup, and `menubar_windows.go` paints the menu bar dark (`theme_linux.go` does the same through GTK). The `.exe` file itself still has the generic icon.
+- **Not covered by automated tests (needs real devices):** systemd/launchd/Task Scheduler registration, Tailscale, and iPhone/Mac/Windows clients (including File Explorer's WebDAV). Say so explicitly when reporting; don't claim they work.
 - Installing a real system service, or touching system config, while testing is out of bounds for agents: write unit tests or ask the user to run it.
 
 ## Definition of done

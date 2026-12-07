@@ -3,7 +3,28 @@
 set -u
 # SMOKE_ENCRYPT=1 runs the whole suite with at-rest encryption turned on (plus extra encryption checks).
 BIN=${1:-./nestnas}; PORT=${PORT:-18080}; TP=$((PORT+1)); SP=$((PORT+2)); ENC=${SMOKE_ENCRYPT:-0}
-T=$(mktemp -d); J="$T/jar"; B="http://127.0.0.1:$PORT"; PASS_PHRASE="correct horse battery staple"
+T=$(mktemp -d)
+# Windows (Git Bash): give the native binary and Python a C:/... path instead of /tmp/...
+WIN=0; case "$(uname -s)" in MINGW*|MSYS*|CYGWIN*) WIN=1; T=$(cygpath -m -l "$T");; esac   # -l: long names, not RUNNER~1
+if [ "$WIN" = 1 ]; then
+  export MSYS_NO_PATHCONV=1 MSYS2_ARG_CONV_EXCL='*'   # else Git Bash rewrites "path=/x" into "C:/Program Files/Git/x"
+  command -v python3 >/dev/null || python3(){ python "$@"; }   # Windows installs often only have "python"
+  curl(){                                             # Schannel cannot check revocation for a private CA,
+    local a=(); for x in "$@"; do [ "$x" = /dev/null ] && x=NUL; a+=("$x"); done   # and native curl has no /dev/null
+    command curl --ssl-no-revoke "${a[@]}"
+  }
+fi
+# file mode bits (e.g. 600) only exist on Unix. On Windows check the ACL instead: "600" means
+# no broad group (Everyone, Users, Authenticated Users) has any access to the file.
+mode(){
+  if [ "$WIN" = 1 ]; then
+    icacls "$(cygpath -w "$1")" | grep -qiE 'Everyone|BUILTIN\\Users|Authenticated Users' && echo shared || echo 600
+  elif [ "$(uname -s)" = Darwin ]; then stat -f %Lp "$1"   # BSD stat on macOS
+  else stat -c %a "$1"; fi
+}
+# Windows reports C:\x; compare paths with forward slashes
+slash(){ tr '\\' /; }
+J="$T/jar"; B="http://127.0.0.1:$PORT"; PASS_PHRASE="correct horse battery staple"
 start(){ NESTNAS_HOME="$T/home" "$BIN" serve --port $PORT --tls-port $TP --setup-port $SP --listen 127.0.0.1 >>"$T/log" 2>&1 & PID=$!; for i in $(seq 1 50); do curl -s -o /dev/null "$B/api/status" && break; sleep 0.2; done; }
 start
 trap 'kill $PID 2>/dev/null; wait $PID 2>/dev/null; rm -rf "$T"' EXIT
@@ -166,7 +187,7 @@ chk "thumb: fake image is refused, not crashed" "$(code -b $J "$B/api/thumb?path
 # --- HTTPS (TLS 1.3) ---
 CA="$T/home/tls/ca.crt"; S="https://127.0.0.1:$TP"
 chk "tls: local CA created" "$([ -s "$CA" ] && echo yes || echo no)" yes
-chk "tls: CA private key is owner-only" "$(stat -c %a "$T/home/tls/ca.key")" 600
+chk "tls: CA private key is owner-only" "$(mode "$T/home/tls/ca.key")" 600
 chk "tls: trusted client works" "$(curl -s --cacert $CA $S/api/status | grep -c setup_needed)" 1
 chk "tls: client without the CA is refused" "$(code $S/api/status)" 000
 chk "tls: TLS 1.2 is refused" "$(code --cacert $CA --tls-max 1.2 $S/api/status)" 000
@@ -186,7 +207,7 @@ import plistlib
 open('$T/from-profile.der','wb').write(plistlib.load(open('$T/p.mobileconfig','rb'))['PayloadContent'][0]['PayloadContent'])"
 chk "tls: certificate inside the profile is our CA" "$(openssl x509 -inform DER -in $T/from-profile.der -noout -subject | grep -c 'NestNAS Local CA')" 1
 chk "tls: profile certificate matches the served CA" "$(openssl x509 -inform DER -in $T/from-profile.der -noout -fingerprint -sha256)" "$(openssl x509 -in $CA -noout -fingerprint -sha256)"
-chk "tls: DER certificate download parses" "$(curl -s --cacert $CA $S/ca.cer | openssl x509 -inform DER -noout -subject | grep -c 'NestNAS Local CA')" 1
+chk "tls: DER certificate download parses" "$(curl -s --cacert $CA $S/ca.cer -o $T/ca.cer; openssl x509 -inform DER -in $T/ca.cer -noout -subject | grep -c 'NestNAS Local CA')" 1
 chk "tls: PEM certificate is served inline (iOS Safari)" "$(curl -sI --cacert $CA $S/ca.crt | grep -ci '^content-disposition')" 0
 chk "tls: profile never contains a private key" "$(grep -c 'PRIVATE' $T/p.mobileconfig)" 0
 chk "tls: CA download never contains a private key" "$(curl -s --cacert $CA $S/ca.crt | grep -c 'PRIVATE')" 0
@@ -350,7 +371,7 @@ if [ "$ENC" = 1 ]; then
   # optional auto-unlock
   chk "enc: auto-unlock needs the passphrase" "$(code -b $J -X POST -d '{"enable":true,"secret":"wrong wrong wrong"}' $B/api/vault/autounlock)" 403
   chk "enc: enable auto-unlock" "$(code -b $J -X POST -d '{"enable":true,"secret":"a brand new passphrase!"}' $B/api/vault/autounlock)" 200
-  chk "enc: auto-unlock key file is owner-only" "$(stat -c %a "$T/home/vault-auto.key")" 600
+  chk "enc: auto-unlock key file is owner-only" "$(mode "$T/home/vault-auto.key")" 600
   kill $PID; wait $PID 2>/dev/null; start
   $C -X POST -d '{"username":"admin","password":"password123"}' $B/api/login >/dev/null
   chk "enc: auto-unlock: restart comes back unlocked" "$($C "$B/api/download?path=/sec.txt")" TOP-SECRET-PLAINTEXT-MARKER-12345
@@ -544,7 +565,7 @@ chk "move: missing destination" "$(code -b $J -X POST -d '{"paths":["/mvsrc"],"t
 
 # --- changing the storage location ---
 echo "unrelated-file" > "$T/store/not-nestnas.txt"
-chk "storage: info for admins" "$($C $B/api/storage | python3 -c "import sys,json;d=json.load(sys.stdin);print(d['path']=='$T/store')")" True
+chk "storage: info for admins" "$($C $B/api/storage | python3 -c "import sys,json;d=json.load(sys.stdin);print(d['path'].replace(chr(92),'/')=='$T/store')")" True
 chk "storage: info needs an admin" "$(code $B/api/storage)" 401
 chk "storage: can't move into its own folder" "$(code -b $J -X POST -d "{\"path\":\"$T/store/inner\"}" $B/api/storage/move)" 400
 chk "storage: relative paths refused" "$(code -b $J -X POST -d '{"path":"newstore"}' $B/api/storage/move)" 400
@@ -553,7 +574,7 @@ chk "storage: browsing folders works for admins" "$($C -G --data-urlencode "path
 chk "storage: move to a new folder starts" "$(code -b $J -X POST -d "{\"path\":\"$T/store2\"}" $B/api/storage/move)" 200
 for i in $(seq 1 100); do [ "$($C $B/api/storage | python3 -c "import sys,json;m=json.load(sys.stdin)['move'];print(bool(m.get('finished')) or bool(m.get('error')))")" = True ] && break; sleep 0.2; done
 chk "storage: move finished without error" "$($C $B/api/storage | python3 -c "import sys,json;m=json.load(sys.stdin)['move'];print(m['finished'],m.get('error',''))")" "True "
-chk "storage: the new location is in use" "$($C $B/api/storage | python3 -c "import sys,json;print(json.load(sys.stdin)['path'])")" "$T/store2"
+chk "storage: the new location is in use" "$($C $B/api/storage | python3 -c "import sys,json;print(json.load(sys.stdin)['path'])" | slash)" "$T/store2"
 chk "storage: files still open after the move" "$($C "$B/api/download?path=/mvsrc/mvdst/a.txt")" already-there
 chk "storage: new uploads go to the new place" "$(echo moved-store > "$T/ms.txt"; $C -X PUT --data-binary @$T/ms.txt "$B/api/upload?path=/&name=after-move.txt" >/dev/null; [ -e "$T/store2/users/admin/after-move.txt" ] && echo yes)" yes
 chk "storage: the old copy is kept by default" "$([ -d "$T/store/users/admin" ] && echo kept)" kept
@@ -566,7 +587,7 @@ chk "storage: old NestNAS data deleted after a verified move" "$([ -e "$T/store2
 chk "storage: everything is in the newest place" "$($C "$B/api/download?path=/after-move.txt")" moved-store
 rm -rf "$T/store"; $C -X POST -d "{\"path\":\"$T/store\",\"delete_old\":true}" $B/api/storage/move >/dev/null
 for i in $(seq 1 100); do [ "$($C $B/api/storage | python3 -c "import sys,json;m=json.load(sys.stdin)['move'];print(bool(m.get('finished')) or bool(m.get('error')))")" = True ] && break; sleep 0.2; done
-chk "storage: and back to the original place" "$($C $B/api/storage | python3 -c "import sys,json;print(json.load(sys.stdin)['path'])")$($C "$B/api/download?path=/after-move.txt")" "$T/storemoved-store"
+chk "storage: and back to the original place" "$($C $B/api/storage | python3 -c "import sys,json;print(json.load(sys.stdin)['path'])" | slash)$($C "$B/api/download?path=/after-move.txt")" "$T/storemoved-store"
 
 # --- health monitor ---
 chk "monitor: needs a login" "$(code $B/api/monitor)" 401
