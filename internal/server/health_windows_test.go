@@ -36,8 +36,12 @@ func TestWindowsHealthReaders(t *testing.T) {
 	if !strings.HasPrefix(d.Device, "pd") {
 		t.Fatalf("device = %q, want pdN", d.Device)
 	}
-	if d.Kind == "" {
-		t.Error("drive kind (SSD/HDD/NVMe) not found")
+	// d.Kind may stay empty: virtual disks (e.g. CI machines) don't say whether they are SSD or
+	// HDD, and NestNAS doesn't guess. When it is set, it must be one of the known kinds.
+	switch d.Kind {
+	case "", "SSD", "HDD", "NVMe SSD", "Memory card":
+	default:
+		t.Errorf("unexpected drive kind %q", d.Kind)
 	}
 	if dev, _ := osDriveDev(dir); dev != d.Device {
 		t.Errorf("osDriveDev = %q, describe said %q", dev, d.Device)
