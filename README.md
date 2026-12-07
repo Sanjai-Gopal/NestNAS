@@ -1,7 +1,7 @@
 <p align="center"><img src="assets/brand/logo.png" width="200" alt="NestNAS"></p>
 
 <p align="center"><b>Your own private cloud, on a laptop you already have.</b><br>
-A self-hosted Google Drive and Google Photos alternative in one small program.</p>
+Your own self-hosted drive for files, images and videos, in one small program.</p>
 
 <p align="center">
   <a href="https://github.com/Saransh-Jainbu/nestnas/releases/latest"><img alt="Latest release" src="https://img.shields.io/github/v/release/Saransh-Jainbu/nestnas?color=6dc8ff&labelColor=05080c"></a>
