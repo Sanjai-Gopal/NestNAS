@@ -41,29 +41,32 @@ type Server struct {
 	Version string
 	Port    int
 
-	mu          sync.Mutex
-	sessions    map[string]session
-	fails       map[string][]time.Time // ip -> recent failed logins
-	usage       map[string]usageEntry
-	davKey      []byte
-	davCache    map[string]davEntry
-	vault       *vault.Vault
-	conv        converter
-	mon         monitor
-	smart       smartState
-	convRunning int32
-	thumbs      *thumbCache
-	thumbSem    chan struct{}
-	home        string     // NestNAS settings folder (auto-unlock key lives here)
-	autoAt      time.Time  // last auto-unlock attempt
-	TLSPort     int        // 0 = HTTPS disabled
-	SetupPort   int        // 0 = device-setup page disabled
-	caPEM       []byte     // public CA certificate served at /ca.crt
-	caPrint     string     // its SHA-256 fingerprint
-	idMu        sync.Mutex // serialises stamping a storage identity
-	okPath      string     // storage path whose identity marker was verified recently
-	okAt        time.Time  // when it was verified
-	relocAt     time.Time  // last time we scanned for the drive at a new location
+	mu           sync.Mutex
+	sessions     map[string]session
+	fails        map[string][]time.Time // ip -> recent failed logins
+	usage        map[string]usageEntry
+	davKey       []byte
+	davCache     map[string]davEntry
+	vault        *vault.Vault
+	conv         converter
+	mon          monitor
+	smart        smartState
+	moving       int32 // 1 while the storage is being moved to a new location
+	activeWrites int32 // uploads in progress
+	smove        storageMove
+	convRunning  int32
+	thumbs       *thumbCache
+	thumbSem     chan struct{}
+	home         string     // NestNAS settings folder (auto-unlock key lives here)
+	autoAt       time.Time  // last auto-unlock attempt
+	TLSPort      int        // 0 = HTTPS disabled
+	SetupPort    int        // 0 = device-setup page disabled
+	caPEM        []byte     // public CA certificate served at /ca.crt
+	caPrint      string     // its SHA-256 fingerprint
+	idMu         sync.Mutex // serialises stamping a storage identity
+	okPath       string     // storage path whose identity marker was verified recently
+	okAt         time.Time  // when it was verified
+	relocAt      time.Time  // last time we scanned for the drive at a new location
 
 	Mux *http.ServeMux
 }
@@ -81,7 +84,6 @@ func New(st *config.Store, version string, port int) *Server {
 	go s.smartLoop()
 
 	m.HandleFunc("/", s.index)
-	m.HandleFunc("/sites/", s.site)
 	m.HandleFunc("/s/", s.publicShare)
 	m.HandleFunc("/dav", s.davRoutes())
 	m.HandleFunc("/dav/", s.davRoutes())
@@ -132,6 +134,11 @@ func New(st *config.Store, version string, port int) *Server {
 	m.HandleFunc("/api/mkdir", s.authed(s.mkdir))
 	m.HandleFunc("/api/delete", s.authed(s.remove))
 	m.HandleFunc("/api/rename", s.authed(s.rename))
+	m.HandleFunc("/api/move", s.authed(s.moveItems))
+	m.HandleFunc("/api/storage", s.adminOnly(s.storageInfo))
+	m.HandleFunc("/api/storage/browse", s.adminOnly(s.storageBrowse))
+	m.HandleFunc("/api/storage/mkdir", s.adminOnly(s.storageMkdir))
+	m.HandleFunc("/api/storage/move", s.adminOnly(s.storageMoveStart))
 	m.HandleFunc("/api/shares", s.authed(s.listShares))
 	m.HandleFunc("/api/share", s.authed(s.createShare))
 	m.HandleFunc("/api/share/delete", s.authed(s.deleteShare))
@@ -156,9 +163,6 @@ func New(st *config.Store, version string, port int) *Server {
 	m.HandleFunc("/api/users/add", s.adminOnly(s.addUser))
 	m.HandleFunc("/api/users/delete", s.adminOnly(s.deleteUser))
 	m.HandleFunc("/api/users/quota", s.adminOnly(s.setQuota))
-	m.HandleFunc("/api/apps", s.adminOnly(s.apps))
-	m.HandleFunc("/api/apps/install", s.adminOnly(s.appInstall))
-	m.HandleFunc("/api/apps/remove", s.adminOnly(s.appRemove))
 	return s
 }
 
@@ -233,6 +237,9 @@ var placesFn = listPlaces
 // NestNAS would quietly fill the laptop's disk (or serve a different drive's files). If the
 // drive was mounted somewhere else this time, it is found again by its identity marker.
 func (s *Server) storageOK() bool {
+	if s.isMoving() {
+		return false // paused while the storage moves; never go looking for it meanwhile
+	}
 	if s.driveHere(s.st.StoragePath()) {
 		return true
 	}
@@ -405,6 +412,10 @@ func (s *Server) authed(h userHandler) http.HandlerFunc {
 			jerr(w, 401, "login required")
 			return
 		}
+		if s.isMoving() && !storageExempt(r.URL.Path) {
+			jerr(w, 503, storageMovingMsg)
+			return
+		}
 		if !s.storageOK() && !storageExempt(r.URL.Path) {
 			jerr(w, 503, storageGoneMsg)
 			return
@@ -456,8 +467,8 @@ func (s *Server) index(w http.ResponseWriter, r *http.Request) {
 func (s *Server) status(w http.ResponseWriter, r *http.Request) {
 	_, logged := s.currentUser(r)
 	jsonOut(w, 200, map[string]interface{}{"setup_needed": !s.st.Configured(), "logged_in": logged, "version": s.Version,
-		"storage_ok": !s.st.Configured() || s.storageOK(),
-		"encrypted":  s.encrypted(), "locked": s.st.Configured() && s.storageOK() && s.locked(), "tls": s.TLSPort > 0})
+		"storage_ok": !s.st.Configured() || s.storageOK(), "moving": s.isMoving(),
+		"encrypted": s.encrypted(), "locked": s.st.Configured() && s.storageOK() && s.locked(), "tls": s.TLSPort > 0})
 }
 
 func (s *Server) setup(w http.ResponseWriter, r *http.Request) {

@@ -4,7 +4,7 @@ Guidance for contributors, human or AI, working on NestNAS.
 
 ## What this is
 
-NestNAS turns any laptop into a private cloud: web file manager, previews and gallery, phone backup, per-user quotas, trash, share links, built-in WebDAV drive, optional at-rest encryption, HTTPS with its own CA, Tailscale remote access, one-click Docker apps, static sites. **Goal: a non-technical person can install and use it with zero config files.** Single Go program, stdlib only (core), MIT licensed.
+NestNAS turns any laptop into a private cloud: web file manager, previews and gallery, phone backup, per-user quotas, trash, share links, built-in WebDAV drive, optional at-rest encryption, HTTPS with its own CA, Tailscale remote access, versions and snapshots, smart photo search and people, a health monitor. **Goal: a non-technical person can install and use it with zero config files.** Single Go program, stdlib only (core), MIT licensed.
 
 ## Commands
 
@@ -34,7 +34,7 @@ internal/auth           password hashing; hand-written PBKDF2, HKDF, scrypt (RFC
 internal/vault          at-rest file encryption (format NNE1) and key management
 internal/tlsutil        private CA (name-constrained) and TLS 1.3 server config
 internal/fsx            symlink-safe path jail (Resolve), DirSize, ValidName
-internal/server         HTTP API, sessions, files, WebDAV, previews, backup, trash, apps, device setup
+internal/server         HTTP API, sessions, files, WebDAV, previews, backup, trash, move, storage location, device setup
 internal/service        autostart: systemd user unit / launchd / Task Scheduler
 internal/web            index.html (the whole UI, one file) + icon, embedded with go:embed
 ```
@@ -59,7 +59,7 @@ internal/web            index.html (the whole UI, one file) + icon, embedded wit
 2. **Passwords** only via `auth.Hash`/`auth.Verify`; compare in constant time. Login is rate-limited per IP; unknown users burn equal hash time.
 3. **CSRF:** all non-GET requests have their `Origin` checked against `Host` in `Server.Handler`, and cookies are `HttpOnly; SameSite=Strict` (+ `Secure` over TLS). New mutating endpoints must be POST/PUT (never GET) and go through the same mux.
 4. **Authorization:** wrap handlers in `s.authed` or `s.adminOnly`. Users may only touch their own folder and their own shares. The last admin cannot be deleted.
-5. **User-uploaded sites** (`/sites/<user>/`) are served with `Content-Security-Policy: sandbox` so they can never call the admin API. Downloads and share links use `Content-Disposition: attachment`.
+5. Downloads and share links use `Content-Disposition: attachment`. There is no public website hosting (it was removed: it served user files without a login).
 6. **Quota** is enforced at upload using a fresh disk scan plus a `LimitReader`; the free-disk check keeps a reserve.
 7. **Never bind plain HTTP to a non-loopback address** (see Encryption below). Don't suggest port-forwarding NestNAS to the internet.
 
@@ -68,7 +68,7 @@ internal/web            index.html (the whole UI, one file) + icon, embedded wit
 - **All file-content I/O must go through `s.openContent` / `s.newContentWriter` / `s.plainSize`** (never `os.Open` + `ServeContent`, never `io.Copy` straight into the temp file). Sizes shown to users are plaintext sizes. When adding an endpoint that reads or writes content, add it to `smoke.sh` and run **both modes**.
 - **Encryption is a switch** (`convert.go`, `/api/vault/convert`): turning it on/off converts existing files in the background (temp file + rename, skips files that changed meanwhile, resumable). Both forms are always readable because every file is recognised by its own header (`vault.IsEncrypted`), so `plainSize(path, fi)` sniffs per file. While decrypting, `newContentWriter` writes plain (`Converting()=="decrypt"`). Turning it on enables auto-unlock by default so the app opens files without prompting. Don't assume "encrypted() means every file has a header".
 - Vault format "NNE1": per-file key = HKDF(master, fileSalt); nonce = chunk counter; AAD = header + last-chunk flag. Never reuse a (key, nonce); never write chunk data without the AAD. The master key lives only in memory (`vault.Lock()` zeroes it) and in the passphrase/recovery wraps in `<storage>/.nestnas-vault`. The auto-unlock key file `<home>/vault-auto.key` exists only if the owner opted in.
-- `lockExempt()` (vaultapi.go) lists API paths allowed while locked; everything touching content returns 423. WebDAV, share links and sites check `locked()` too.
+- `lockExempt()` (vaultapi.go) lists API paths allowed while locked; everything touching content returns 423. WebDAV and share links check `locked()` too.
 - KDFs are hand-written in `internal/auth/kdf.go` and verified against RFC vectors and OpenSSL; don't change them without re-running those tests.
 - `app.Start` serves plain HTTP **only on 127.0.0.1** (behind `localOnly`, which rejects non-local Host headers), HTTPS (TLS 1.3 only) on the LAN port, and a **device-setup** listener (plain HTTP, default 8081) that serves **only** public CA material (`/`, `/NestNAS.mobileconfig`, `/ca.crt`, `/ca.cer`). Never add another route to `SetupHandler`; it must never reach the API, files, WebDAV or the CA private key (guarded by tests). It exists because iOS won't install a profile fetched over an untrusted HTTPS connection.
 - The local CA is name-constrained to private ranges; keep `ca.key` mode 0600 and never serve it.
@@ -100,6 +100,16 @@ internal/web            index.html (the whole UI, one file) + icon, embedded wit
 - Face grouping is greedy (`assignNew`, similarity to a person's average, `assignSim`); user edits (names, merge, "not this person", hide) are authoritative and stored in `people.json`.
 - The smoke tests for these need the models and sample photos locally (`SMOKE_SMART`/`SMOKE_PHOTOS`, `SMOKE_FACES`/`SMOKE_FACE_PHOTOS`); without them those sections are skipped.
 
+## Moving files and the storage location (`move.go`, `storage.go`)
+
+- `/api/move` renames inside one user's folder: never overwrite (a taken name gets " (2)"), refuse moving a folder into itself, and carry share links (`MoveSharePaths`) and file versions (`moveVersionHistory`) along.
+- Changing the storage location copies **only NestNAS's own entries** (`users`, `.nestnas-id`, `.nestnas-vault`), never other files in the same folder, keeps hard links where the drive allows (`fileKey`), verifies file count and bytes, then switches the config. While it runs `isMoving()` makes `storageOK()` false (without the relocation scan) and file API calls answer 503 with `storageMovingMsg`; uploads are counted in `activeWrites` and the move waits for them. The old copy is deleted only when asked, and only those entries.
+- Removed on purpose (don't bring back without a real need and tests): one-click Docker apps (untested, and Vaultwarden needs HTTPS) and public `/sites/` hosting.
+
+## Dashboard tabs
+
+Tabs have addresses (`#files`, `#connect`, `#account`…), so reload and back/forward work; `#security` still opens Connect & security. The look is deliberately plain: one typeface (Geist), no serif or italic display type, no grain or glow effects.
+
 ## Storage drive safety
 
 `storageOK()` (server.go) checks `<storage>/users` exists **freshly on every request** and that `<storage>/.nestnas-id` matches `config.StorageID` (marker read cached 2s). If not, `tryRelocate` scans `placesFn()` drives for `<mount>/<StorageSub>/.nestnas-id` and updates the storage path, so a drive replugged at a different mount point resumes by itself. `authed`, WebDAV, share links and sites return 503 when storage is missing. **Never use `MkdirAll` on a path that includes the storage root** (`userRoot` and `mkdirChain` use per-component `os.Mkdir`), or a just-unplugged drive's empty mount point would be silently recreated on the internal disk. Tests: `storage_test.go` and the "drive gone / back / wrong drive" smoke checks. Drive discovery for the setup picker is `places.go`.
@@ -117,7 +127,7 @@ internal/web            index.html (the whole UI, one file) + icon, embedded wit
 - **JSON:** return empty slices as `[]` (initialise with `[]T{}`), never nil, or the UI gets `null` and crashes (this has bitten twice).
 - **UI:** all dynamic text goes through `esc()`; no `innerHTML` with unescaped data. State-changing buttons are wrapped in `guard()` to surface errors as toasts.
 - **Config changes** go through `config.Store` methods (they lock and save atomically); never mutate the struct directly.
-- **Long operations** (Docker image pulls, thumbnails) must not block unrelated requests; thumbnails are limited to 3 concurrent.
+- **Long operations** (indexing, storage moves, thumbnails) must not block unrelated requests; thumbnails are limited to 3 concurrent.
 - If you run NestNAS as a service pointing at the binary in your checkout, don't delete or overwrite that binary carelessly: rebuild (`go build -o nestnas .`) and run `./nestnas service install` (it restarts the service). A restart locks encrypted storage again.
 - Avoid `pkill -f <name>` in agent shell commands: the pattern can match your own shell. Kill by PID.
 - Format with `gofmt`; `go vet ./...` must be clean.
@@ -126,7 +136,7 @@ internal/web            index.html (the whole UI, one file) + icon, embedded wit
 
 - Unit tests: `auth` (RFC PBKDF2/HKDF/scrypt vectors, OpenSSL cross-check), `vault` (round trip, tamper detection, keys), `tlsutil` (real handshake, name constraints), `fsx` (path jail incl. symlinks), `service` (generated unit/plist/task text), `server` (storage drive, previews, backup, CA profile, device setup).
 - `scripts/smoke.sh <binary>` is the integration test (needs `curl`, `python3`, `openssl`). Add a check for any new endpoint, especially authorization, quota and encryption behaviour.
-- **Not covered by automated tests (needs real devices):** real Docker app installs, systemd/launchd/Task Scheduler registration on other OSes, Tailscale, and iPhone/Mac/Windows clients. Say so explicitly when reporting; don't claim they work.
+- **Not covered by automated tests (needs real devices):** systemd/launchd/Task Scheduler registration on other OSes, Tailscale, and iPhone/Mac/Windows clients. Say so explicitly when reporting; don't claim they work.
 - Installing a real system service, or touching system config, while testing is out of bounds for agents: write unit tests or ask the user to run it.
 
 ## Definition of done

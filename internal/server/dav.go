@@ -24,6 +24,7 @@ import (
 	"path"
 	"path/filepath"
 	"strings"
+	"sync/atomic"
 	"time"
 
 	"github.com/Saransh-Jainbu/nestnas/internal/auth"
@@ -300,6 +301,12 @@ func (s *Server) davPut(w http.ResponseWriter, r *http.Request, u config.User, r
 	}
 	if free, ok := diskFree(root); ok && r.ContentLength > 0 && free < uint64(r.ContentLength)+uint64(config.GB/20) {
 		http.Error(w, "The laptop's disk is nearly full", http.StatusInsufficientStorage)
+		return
+	}
+	atomic.AddInt32(&s.activeWrites, 1)
+	defer atomic.AddInt32(&s.activeWrites, -1)
+	if s.isMoving() {
+		http.Error(w, storageMovingMsg, http.StatusServiceUnavailable)
 		return
 	}
 	tmp, err := os.CreateTemp(filepath.Dir(abs), ".dav-*.part")

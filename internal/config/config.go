@@ -7,6 +7,7 @@ import (
 	"os"
 	"path/filepath"
 	"regexp"
+	"strings"
 	"sync"
 	"time"
 
@@ -369,6 +370,27 @@ func (s *Store) SharesFor(user string) []Share {
 		}
 	}
 	return out
+}
+
+// MoveSharePaths keeps share links working after a file or folder is moved from one path to another.
+func (s *Store) MoveSharePaths(user, from, to string) error {
+	s.mu.Lock()
+	defer s.mu.Unlock()
+	changed := false
+	for i, sh := range s.c.Shares {
+		if sh.User != user {
+			continue
+		}
+		if sh.Path == from {
+			s.c.Shares[i].Path, changed = to, true
+		} else if strings.HasPrefix(sh.Path, from+"/") {
+			s.c.Shares[i].Path, changed = to+sh.Path[len(from):], true
+		}
+	}
+	if !changed {
+		return nil
+	}
+	return s.save()
 }
 
 func (s *Store) DeleteShare(user, token string) error {

@@ -2,7 +2,19 @@
 
 package server
 
-import "syscall"
+import (
+	"os"
+	"syscall"
+)
+
+// fileKey identifies a file on disk (device and inode), so hard links can be kept when copying.
+func fileKey(fi os.FileInfo) ([2]uint64, bool) {
+	st, ok := fi.Sys().(*syscall.Stat_t)
+	if !ok || st.Nlink < 2 {
+		return [2]uint64{}, false
+	}
+	return [2]uint64{uint64(st.Dev), uint64(st.Ino)}, true
+}
 
 // diskFree returns free bytes on the filesystem holding path.
 func diskFree(path string) (uint64, bool) {

@@ -146,7 +146,6 @@ func (s *Server) system(w http.ResponseWriter, r *http.Request, u config.User) {
 		"disk_total":   total,
 		"allotted":     allotted,
 		"remote":       remoteStatus(),
-		"docker":       dockerStatus(),
 	})
 }
 

@@ -18,7 +18,6 @@ NestNAS is designed for a **home LAN or a private overlay network (Tailscale)**.
 - User-hosted websites are sandboxed with a CSP so they cannot reach the admin API.
 - Share links are unguessable (128-bit) bearer tokens: anyone holding the link can download that file until it expires or is revoked.
 - WebDAV (`/dav/`) uses HTTP Basic authentication, which is safe here because it is only offered over HTTPS to other devices.
-- Apps run as Docker containers with the Docker daemon's normal privileges; only install apps you trust.
 
 ## In scope
 

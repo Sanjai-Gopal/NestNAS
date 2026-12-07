@@ -13,14 +13,9 @@
 <meta name="theme-color" content="#05080c">
 <link rel="icon" href="/favicon.svg" type="image/svg+xml">
 <link rel="icon" href="/icon.png" sizes="256x256" type="image/png">
-<link rel="preload" href="/fonts/fraunces.woff2" as="font" type="font/woff2" crossorigin>
 <link rel="preload" href="/fonts/geist.woff2" as="font" type="font/woff2" crossorigin>
 <style>
-/* Self-hosted typefaces (SIL Open Font License), embedded in the program: no third-party requests. */
-@font-face{font-family:"Fraunces";src:url(/fonts/fraunces.woff2) format("woff2");font-weight:100 900;font-style:normal;font-display:swap}
-@font-face{font-family:"Fraunces";src:url(/fonts/fraunces-italic.woff2) format("woff2");font-weight:100 900;font-style:italic;font-display:swap}
-@font-face{font-family:"Instrument Serif";src:url(/fonts/instrument-serif.woff2) format("woff2");font-weight:400;font-style:normal;font-display:swap}
-@font-face{font-family:"Instrument Serif";src:url(/fonts/instrument-serif-italic.woff2) format("woff2");font-weight:400;font-style:italic;font-display:swap}
+/* One self-hosted typeface, Geist (SIL Open Font License), embedded in the program: no third-party requests. */
 @font-face{font-family:"Geist";src:url(/fonts/geist.woff2) format("woff2");font-weight:100 900;font-style:normal;font-display:swap}
 @font-face{font-family:"Geist Mono";src:url(/fonts/geist-mono.woff2) format("woff2");font-weight:100 900;font-style:normal;font-display:swap}
 
@@ -30,7 +25,7 @@
   --accent:#6dc8ff;--ink:#03121c;--tint:rgba(109,200,255,.13);--ok:#6fe3c1;--bad:#ff7a8a;--peach:#8fb4ff;--teal:#7fe6d9;--terra:#ff8fa3;
   --glass:rgba(8,12,18,.76);--navbg:rgba(8,12,18,.96);--shadow:0 24px 60px rgba(0,0,0,.6);--grain:.04;
   --orb1:rgba(109,200,255,.13);--orb2:rgba(70,110,255,.08);--orb3:rgba(60,220,200,.06);
-  --serif:"Fraunces",Georgia,serif;--ital:"Instrument Serif","Fraunces",Georgia,serif;--sans:"Geist",system-ui,-apple-system,"Segoe UI",Roboto,sans-serif;--mono:"Geist Mono",ui-monospace,SFMono-Regular,Menlo,monospace;
+  --serif:var(--sans);--ital:var(--sans);--sans:"Geist",system-ui,-apple-system,"Segoe UI",Roboto,sans-serif;--mono:"Geist Mono",ui-monospace,SFMono-Regular,Menlo,monospace;
   --ease:cubic-bezier(.2,.8,.2,1);
 }
 *,*::before,*::after{box-sizing:border-box}
@@ -277,9 +272,6 @@ button.ghost.on{background:var(--tint);color:var(--accent);border-color:var(--ac
 .kv>*:nth-last-child(-n+2){border-bottom:0}
 .bar{height:11px;background:var(--line);border-radius:11px;overflow:hidden}
 .bar>div{height:100%;background:linear-gradient(90deg,var(--ok),var(--accent));border-radius:11px;transition:width .4s}
-.apps{display:grid;grid-template-columns:repeat(auto-fill,minmax(270px,1fr));gap:16px}
-.apps .card{margin:0;display:flex;flex-direction:column}
-.apps .card .toolbar{margin-top:auto;padding-top:14px}
 .appic{width:46px;height:46px;border-radius:14px;display:grid;place-items:center;font:400 24px var(--serif);background:var(--tint);color:var(--accent)}
 .users-add{max-width:560px}
 
@@ -331,6 +323,42 @@ button.ghost.on{background:var(--tint);color:var(--accent);border-color:var(--ac
 @media (prefers-reduced-motion:reduce){
   *,*::before,*::after{animation-duration:.001ms!important;animation-iteration-count:1!important;transition-duration:.001ms!important}
 }
+
+/* ---------- product look: one typeface, plain headings, quiet surfaces ---------- */
+body::before,body::after,.card::before{display:none}
+em{font:inherit;color:inherit}
+.mono,.crumbs,.ftx small,.fsz,.fdt,.vc{font-family:var(--sans);font-variant-numeric:tabular-nums}
+label{font:500 13px/1.3 var(--sans);letter-spacing:0;text-transform:none;color:var(--mute)}
+.pill{font:600 12px/1.5 var(--sans);letter-spacing:0;text-transform:none;padding:2px 10px}
+.chip{font:500 12px/1.2 var(--sans)}
+th,.fhead,.k,.tile .k,.kv>b{font:500 12.5px/1.3 var(--sans);letter-spacing:0;text-transform:none;color:var(--dim)}
+.kv>b{color:var(--mute)}
+.avatar{font:600 13px var(--sans)}
+.eyebrow{display:none}
+.ph{margin:0 0 22px}
+.ph h1,.auth h1{font:650 26px/1.25 var(--sans);letter-spacing:-.015em;font-variation-settings:normal}
+.lede{margin-top:6px}
+.ch h3{font:600 16px/1.3 var(--sans);letter-spacing:0}
+.ch .ci{width:34px;height:34px;border-radius:9px}
+.brand,.auth-brand{font-family:var(--sans);font-weight:650;letter-spacing:-.01em}
+.brand{font-size:18px}
+.ring b{font:600 22px/1 var(--sans);letter-spacing:-.01em}
+.big b{font:650 30px/1.1 var(--sans);letter-spacing:-.02em;font-variation-settings:normal}
+.empty b{font:600 18px/1.3 var(--sans);letter-spacing:0}
+.tile .v{font:650 24px/1.2 var(--sans)}
+.sheet-t{font:600 17px/1.3 var(--sans)}
+.vtitle{font:600 15px var(--sans)}
+.card{border-radius:14px;transition:none}
+.card:hover{border-color:var(--line)}
+button{border-radius:10px;transition:background .15s,border-color .15s,filter .15s}
+button:hover{transform:none}
+input,select{border-radius:10px}
+.nv{border-radius:8px}
+.ib{border-radius:8px}
+.keybox,pre{border-radius:10px}
+main>*{animation:none}
+*{scrollbar-color:var(--line) transparent}
+@media (min-width:901px){.nv{border-radius:8px}}
 </style>
 </head>
 <body>
@@ -395,7 +423,7 @@ const ICONS = {
 };
 const ico = (n, c = "") => `<svg class="ic ${c}" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.7" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true">${ICONS[n] || ""}</svg>`;
 const NEST = `<svg class="nest" viewBox="4 8 56 50" aria-hidden="true"><g fill="none" stroke-linecap="round" stroke-linejoin="round"><path d="M10 30a22 22 0 0 0 44 0" stroke="url(#nn-o)" stroke-width="4.4"/><path d="M17 30a15 15 0 0 0 30 0" stroke="url(#nn-m)" stroke-width="4.4"/><path d="M24 30a8 8 0 0 0 16 0" stroke="url(#nn-i)" stroke-width="4.4"/></g><path d="M32 14.5l7.5 7.5-7.5 7.5-7.5-7.5z" fill="url(#nn-g)" stroke="url(#nn-g)" stroke-width="2.2" stroke-linejoin="round"/></svg>`;
-const head = (n, eyebrow, title, em, sub) => `<div class="ph"><div class="eyebrow mono">( ${n} ) ${eyebrow}</div><h1>${title ? title + " " : ""}<em>${em}</em></h1>${sub ? `<p class="lede">${sub}</p>` : ""}</div>`;
+const head = (n, eyebrow, title, em, sub) => `<div class="ph"><h1>${[title, em].filter(Boolean).join(" ")}</h1>${sub ? `<p class="lede">${sub}</p>` : ""}</div>`;
 const cardHead = (icon, title, pill) => `<div class="ch"><span class="ci">${ico(icon)}</span><h3>${title}</h3>${pill || ""}</div>`;
 
 async function api(path, opts = {}) {
@@ -405,7 +433,8 @@ async function api(path, opts = {}) {
   let j = {}; try { j = await r.json(); } catch (e) {}
   if (r.status === 401 && state.me) { state.me = null; boot(); throw new Error("Please log in again"); }
   if (r.status === 423 && state.me && !state.lockedShown) { boot(); throw new Error("Storage is locked"); }
-  if (r.status === 503 && state.me && state.storageOk) { state.storageOk = false; viewShell(); } // drive unplugged: show the banner
+  if (r.status === 503 && state.me && /being moved/.test(j.error || "") && !state.moving) { state.moving = true; viewShell(); }
+  else if (r.status === 503 && state.me && state.storageOk && !state.moving) { state.storageOk = false; viewShell(); } // drive unplugged: show the banner
   if (!r.ok) throw new Error(j.error || ("Error " + r.status));
   return j;
 }
@@ -419,8 +448,18 @@ document.addEventListener("pointermove", e => {
   const r = c.getBoundingClientRect(); c.style.setProperty("--mx", (e.clientX - r.left) + "px"); c.style.setProperty("--my", (e.clientY - r.top) + "px");
 }, { passive: true });
 
+const tabIds = () => TABS.map(t => t[0]);
+function tabFromHash() {
+  let h = location.hash.replace(/^#/, "");
+  if (h === "security") h = "connect";
+  return tabIds().includes(h) ? h : "";
+}
+window.addEventListener("hashchange", () => { const t = tabFromHash(); if (t && t !== state.tab && state.me) { state.tab = t; state.person = null; viewShell(); } });
+
 async function boot() {
   const st = await api("/api/status");
+  const ht = tabFromHash(); if (ht) state.tab = ht;
+  state.moving = !!st.moving;
   if (st.setup_needed) return viewSetup();
   state.storageOk = st.storage_ok !== false; state.encrypted = !!st.encrypted; state.tls = !!st.tls;
   if (!st.logged_in) return viewLogin();
@@ -573,7 +612,7 @@ function pickFolder(start, onPick) {
 }
 
 /* ---------------- shell ---------------- */
-const TABS = [["files","Files",0,"folder"],["search","Search",0,"search"],["people","People",0,"smile"],["backup","Backup",0,"cloud"],["shares","Share links",0,"link"],["trash","Trash",0,"trash"],["snapshots","Snapshots",0,"clock"],["health","Health",1,"pulse"],["connect","Connect",1,"wifi"],["security","Security",1,"shield"],["apps","Apps",1,"apps"],["users","Users",1,"users"],["account","Account",0,"user"]];
+const TABS = [["files","Files",0,"folder"],["search","Search",0,"search"],["people","People",0,"smile"],["backup","Backup",0,"cloud"],["shares","Share links",0,"link"],["trash","Trash",0,"trash"],["snapshots","Snapshots",0,"clock"],["health","Health",1,"pulse"],["connect","Connect & security",1,"shield"],["users","Users",1,"users"],["account","Settings",0,"user"]];
 const PRIMARY = ["files", "backup", "trash"]; // shown in the phone bottom bar; the rest are under "More"
 let storageTimer = null;
 // While the drive is missing, check every few seconds and carry on automatically when it returns.
@@ -587,21 +626,24 @@ function watchStorage() {
 
 function viewShell() {
   watchStorage();
+  if (location.hash !== "#" + state.tab) history.replaceState(null, "", "#" + state.tab);
   const tabs = TABS.filter(t => !t[2] || state.me.admin);
   $app.innerHTML = `<header class="top"><div class="brand">${NEST}<span>NestNAS</span></div>
     <nav aria-label="Sections">${tabs.map(t => `<button class="nv ${PRIMARY.includes(t[0]) ? "pri" : "sec"} ${state.tab === t[0] ? "on" : ""}" data-t="${t[0]}" title="${t[1]}"><span class="ti">${ico(t[3])}</span><span class="tl">${t[1]}</span></button>`).join("")}<button class="nv morebtn ${PRIMARY.includes(state.tab) ? "" : "on"}" id="more"><span class="ti">${ico("more")}</span><span class="tl">More</span></button></nav>
     <div class="who"><span class="avatar">${esc(state.me.name.slice(0, 1))}</span><span class="nm">${esc(state.me.name)}</span><button class="ib" id="out" title="Log out" aria-label="Log out">${ico("logout")}</button></div></header>
-    ${state.storageOk ? "" : `<div class="card" style="border-color:var(--bad);color:var(--bad);max-width:1040px;margin:16px auto 0;padding:16px 20px">${ico("drive")} Your storage drive isn't connected. Plug it back in and this page continues by itself. Nothing is being saved to this computer's own disk in the meantime.</div>`}
+    ${state.moving ? `<div class="card" style="border-color:var(--accent);max-width:1040px;margin:16px auto 0;padding:16px 20px">${ico("drive")} Your storage is being moved to a new location. Files are paused until it finishes; this page carries on by itself.</div>` : ""}
+    ${state.storageOk || state.moving ? "" : `<div class="card" style="border-color:var(--bad);color:var(--bad);max-width:1040px;margin:16px auto 0;padding:16px 20px">${ico("drive")} Your storage drive isn't connected. Plug it back in and this page continues by itself. Nothing is being saved to this computer's own disk in the meantime.</div>`}
     <main id="main"></main>`;
   document.querySelectorAll(".nv[data-t]").forEach(b => b.onclick = () => { state.tab = b.dataset.t; state.person = null; viewShell(); });
   $("more").onclick = () => sheet("More", tabs.filter(t => !PRIMARY.includes(t[0])).map(t => ({ icon: t[3], label: t[1], run: () => { state.tab = t[0]; state.person = null; viewShell(); } })));
   $("out").onclick = async () => { await api("/api/logout", { body: {} }); state.me = null; boot(); };
-  if (!state.storageOk && ["files", "search", "people", "backup", "shares", "trash", "snapshots", "users", "apps"].includes(state.tab)) {
+  if (state.moving) { setTimeout(async () => { try { const st = await fetch("/api/status").then(r => r.json()); if (!st.moving) { state.moving = false; state.storageOk = st.storage_ok !== false; } } catch (e) {} if (state.me) viewShell(); }, 2000); }
+  if ((state.moving || !state.storageOk) && state.tab !== "account" && ["files", "search", "people", "backup", "shares", "trash", "snapshots", "users"].includes(state.tab)) {
     $("main").innerHTML = `<div class="card" style="max-width:560px;margin:24px auto"><div class="empty" style="padding:30px 0">${NEST}<b>Your storage drive isn't connected</b><span>Plug it back in and this page continues by itself. Settings, Security and Health still work meanwhile.</span></div></div>`;
     return;
   }
   if (state.locked && ["backup", "trash"].includes(state.tab)) return unlockPanel();
-  ({ files: tabFiles, search: tabSearch, people: tabPeople, shares: tabShares, backup: tabBackup, trash: tabTrash, snapshots: tabSnapshots, health: tabHealth, connect: tabConnect, security: tabSecurity, apps: tabApps, users: tabUsers, account: tabAccount })[state.tab]();
+  ({ files: tabFiles, search: tabSearch, people: tabPeople, shares: tabShares, backup: tabBackup, trash: tabTrash, snapshots: tabSnapshots, health: tabHealth, connect: tabConnect, users: tabUsers, account: tabAccount })[state.tab]();
 }
 
 /* A phone-style bottom sheet of big buttons (used for "More" and per-file actions). */
@@ -643,7 +685,7 @@ async function tabFiles() {
         <div class="chips">${state.encrypted ? `<span class="chip">${ico("lock")} Encrypted</span>` : ""}${state.tls ? `<span class="chip">${ico("shield")} HTTPS</span>` : ""}<span class="chip dim">${fmt(Math.max(0, quota - used))} free</span></div></div>
     </div>
     ${state.locked ? `<div class="card" style="border-color:var(--accent);padding:16px 20px;display:flex;gap:12px;align-items:center;justify-content:space-between;flex-wrap:wrap"><span>${ico("lock")} Files are locked. Names are visible, but opening, previewing and uploading need your passphrase.</span><button id="ul" class="ghost">Unlock</button></div>` : ""}
-    <div class="card files" id="fcard"><div class="selbar" id="selbar" hidden><button class="ib" id="sx" aria-label="Clear selection">${ico("x")}</button><b id="sc"></b><span style="flex:1"></span><button class="ghost" id="sa">Select all</button><button class="ghost" id="sd">${ico("download")} Download</button><button class="danger" id="sr">${ico("trash")} Move to trash</button></div><div class="toolbar" style="margin-top:0"><div class="crumbs" id="crumbs"></div>
+    <div class="card files" id="fcard"><div class="selbar" id="selbar" hidden><button class="ib" id="sx" aria-label="Clear selection">${ico("x")}</button><b id="sc"></b><span style="flex:1"></span><button class="ghost" id="sa">Select all</button><button class="ghost" id="sd">${ico("download")} Download</button><button class="ghost" id="smv">${ico("folder")} Move to…</button><button class="danger" id="sr">${ico("trash")} Move to trash</button></div><div class="toolbar" style="margin-top:0"><div class="crumbs" id="crumbs"></div>
       <span class="seg"><button id="vl" title="List view" aria-label="List view">${ico("list")}</button><button id="vg" title="Photo gallery" aria-label="Photo gallery">${ico("gridview")}</button></span>
       <button class="ghost ${state.group ? "on" : ""}" id="grp" title="Group by date" aria-pressed="${state.group}">${ico("calendar")} By date</button><button class="ghost" id="mk">${ico("plus")} New folder</button><button id="up">${ico("upload")} Upload</button><input type="file" id="file" multiple hidden></div>
     <div class="drop" id="drop">${ico("upload")} Drop files here to upload</div><div id="prog"></div>
@@ -720,6 +762,7 @@ async function tabFiles() {
     if (paths.length === 1 && !order.find(i => key(i) === paths[0]).dir) location.href = "/api/download?path=" + encodeURIComponent(paths[0]);
     else { const f = document.createElement("form"); f.method = "POST"; f.action = "/api/zipmany"; f.style.display = "none"; paths.forEach(p => { const i = document.createElement("input"); i.type = "hidden"; i.name = "path"; i.value = p; f.appendChild(i); }); document.body.appendChild(f); f.submit(); f.remove(); }
   };
+  $("smv").onclick = () => moveDialog([...state.sel]);
   $("sr").onclick = guard(async () => {
     const paths = [...state.sel]; if (!paths.length || !confirm(`Move ${paths.length} item${paths.length > 1 ? "s" : ""} to the trash? You can restore them later.`)) return;
     let failed = 0; for (const p of paths) { try { await api("/api/delete", { body: { path: p } }); } catch (e) { failed++; } }
@@ -753,7 +796,7 @@ async function tabFiles() {
     const tile = hasThumb(it) ? `<span class="ft"><img loading="lazy" alt="" src="${thumb(it, 96)}"></span>` : `<span class="ft k-${kind}">${ico(kind)}</span>`;
     row.innerHTML = `<div class="fn" tabindex="0" role="button">${chkHTML(it)}${tile}<div class="ftx"><b>${esc(it.name)}</b><small>${it.dir ? "Folder" : fmt(it.size)} · ${when.toLocaleDateString()}</small></div></div>
       <span class="fsz">${it.dir ? "" : fmt(it.size)}</span><span class="fdt">${when.toLocaleDateString(undefined, { year: "numeric", month: "short", day: "numeric" })}</span>
-      <div class="acts">${canView ? `<button class="ib" data-a="view" title="View" aria-label="View">${ico("eye")}</button>` : ""}${it.dir ? `<button class="ib" data-a="zip" title="Download as zip" aria-label="Download as zip">${ico("archive")}</button>` : `<button class="ib" data-a="dl" title="Download" aria-label="Download">${ico("download")}</button><button class="ib" data-a="ver" title="Version history" aria-label="Version history">${ico("clock")}</button><button class="ib" data-a="sh" title="Share link" aria-label="Share link">${ico("link")}</button>`}<button class="ib" data-a="rn" title="Rename" aria-label="Rename">${ico("edit")}</button><button class="ib bad" data-a="rm" title="Move to trash" aria-label="Move to trash">${ico("trash")}</button><button class="ib morerow" aria-label="Actions for ${esc(it.name)}">${ico("more")}</button></div>`;
+      <div class="acts">${canView ? `<button class="ib" data-a="view" title="View" aria-label="View">${ico("eye")}</button>` : ""}${it.dir ? `<button class="ib" data-a="zip" title="Download as zip" aria-label="Download as zip">${ico("archive")}</button>` : `<button class="ib" data-a="dl" title="Download" aria-label="Download">${ico("download")}</button><button class="ib" data-a="ver" title="Version history" aria-label="Version history">${ico("clock")}</button><button class="ib" data-a="sh" title="Share link" aria-label="Share link">${ico("link")}</button>`}<button class="ib" data-a="mv" title="Move to another folder" aria-label="Move to another folder">${ico("folder")}</button><button class="ib" data-a="rn" title="Rename" aria-label="Rename">${ico("edit")}</button><button class="ib bad" data-a="rm" title="Move to trash" aria-label="Move to trash">${ico("trash")}</button><button class="ib morerow" aria-label="Actions for ${esc(it.name)}">${ico("more")}</button></div>`;
     const th = row.querySelector(".ft img"); if (th) th.onerror = () => { const t = th.parentElement; t.classList.add("k-" + kind); t.innerHTML = ico(kind); };
     const fn = row.querySelector(".fn"); fn.onclick = ev => clickIt(it, ev); fn.onkeydown = e => { if (e.key === "Enter") clickIt(it, e); else if (e.key === " ") { e.preventDefault(); toggle(it, e.shiftKey); } };
     const act = guard(async (a) => {
@@ -761,6 +804,7 @@ async function tabFiles() {
       if (a === "zip") location.href = "/api/zip?path=" + encodeURIComponent(full);
       if (a === "dl") location.href = "/api/download?path=" + encodeURIComponent(full);
       if (a === "ver") versionsDialog(full, it.name);
+      if (a === "mv") moveDialog([full]);
       if (a === "rn") { const n = prompt("New name", it.name); if (n && n !== it.name) { await api("/api/rename", { body: { path: full, name: n } }); tabFiles(); } }
       if (a === "rm") { if (confirm(`Move "${it.name}" to the trash? You can restore it later.`)) { await api("/api/delete", { body: { path: full } }); tabFiles(); } }
       if (a === "sh") { const h = prompt("Link expires after how many hours? (0 = never)", "24"); if (h === null) return; const r = await api("/api/share", { body: { path: full, hours: +h || 0 } }); const link = location.origin + r.url; try { await navigator.clipboard.writeText(link); toast("Link copied: " + link); } catch (e) { prompt("Copy this link:", link); } }
@@ -773,12 +817,47 @@ async function tabFiles() {
       if (it.dir) items.push({ icon: "archive", label: "Download as zip", run: () => act("zip") });
       else { items.push({ icon: "download", label: "Download", run: () => act("dl") }); items.push({ icon: "link", label: "Share link", run: () => act("sh") }); items.push({ icon: "clock", label: "Version history", run: () => act("ver") }); }
       items.push({ icon: "edit", label: "Rename", run: () => act("rn") });
+      items.push({ icon: "folder", label: "Move to…", run: () => act("mv") });
       items.push({ icon: "trash", label: "Move to trash", danger: true, run: () => act("rm") });
       sheet(it.name, items);
     };
     rows.appendChild(row); wire(row, it);
   }); });
   refreshSel();
+}
+
+// Pick a folder and move files or folders there. Names that are taken get a number; nothing is overwritten.
+function moveDialog(paths) {
+  if (!paths.length) return;
+  let cur = "";
+  const ov = modal(`<div class="sheet-t">Move ${paths.length === 1 ? "“" + esc(paths[0].split("/").pop()) + "”" : paths.length + " items"} to…</div>
+    <div class="crumbs" id="md-path" style="padding:6px 2px"></div>
+    <div id="md-list" style="max-height:45vh;overflow:auto;margin:6px 0;border:1px solid var(--line);border-radius:10px"></div>
+    <div class="err" id="md-err"></div>
+    <div class="toolbar"><button id="md-go">Move here</button><button class="ghost" id="md-new">${ico("plus")} New folder</button><button class="ghost" id="md-x">Cancel</button></div>`);
+  $("md-x").onclick = () => ov.remove();
+  const inside = p => paths.some(x => p === x || p.startsWith(x + "/"));
+  const load = guard(async p => {
+    cur = p; const d = await api("/api/list?path=" + encodeURIComponent(p));
+    $("md-path").textContent = "Home" + (p || "");
+    const dirs = d.items.filter(i => i.dir);
+    $("md-list").innerHTML = (p ? `<div class="trow" data-up="1" style="cursor:pointer;border-top:0;padding:10px 12px"><div><b>.. up</b></div></div>` : "") +
+      (dirs.map(i => { const fp = p + "/" + i.name, no = inside(fp); return `<div class="trow" ${no ? "" : `data-d="${esc(i.name)}"`} style="padding:10px 12px;${no ? "opacity:.4" : "cursor:pointer"}"><div><b style="display:flex;gap:8px;align-items:center">${ico("folder")} ${esc(i.name)}</b></div></div>`; }).join("") || `<p class="small mute" style="padding:10px 12px">No folders here. Create one, or move here.</p>`);
+    const up = $("md-list").querySelector("[data-up]"); if (up) up.onclick = () => load(p.slice(0, p.lastIndexOf("/")));
+    $("md-list").querySelectorAll("[data-d]").forEach(x => x.onclick = () => load(p + "/" + x.dataset.d));
+    $("md-go").disabled = inside(p) || paths.every(x => x.slice(0, x.lastIndexOf("/")) === p);
+  });
+  $("md-new").onclick = guard(async () => { const n = prompt("Folder name"); if (!n) return; await api("/api/mkdir", { body: { path: cur + "/" + n } }); load(cur + "/" + n); });
+  $("md-go").onclick = async () => {
+    $("md-go").disabled = true;
+    try {
+      const r = await api("/api/move", { body: { paths, to: cur || "/" } });
+      ov.remove(); state.sel.clear();
+      toast(`Moved ${r.moved}${r.renamed.length ? `, ${r.renamed.length} renamed because the name was taken` : ""}${r.failed.length ? `, ${r.failed.length} could not be moved` : ""}`);
+      if (state.tab === "files") tabFiles();
+    } catch (e) { $("md-err").textContent = e.message; $("md-go").disabled = false; }
+  };
+  load(state.path);
 }
 
 // Group files like Google Drive/Photos: folders first, then by how recently they changed.
@@ -985,7 +1064,7 @@ async function tabBackup() {
 /* ---------------- Share links ---------------- */
 async function tabShares() {
   const m = $("main"); const d = await api("/api/shares");
-  m.innerHTML = head("03", "Sharing", "Share", "links", "Anyone with a link can download that file without logging in. Create links from the Files tab.") + `
+  m.innerHTML = head("03", "Sharing", "Share", "links", "Anyone with a link can download that file without logging in, from your network or through Tailscale. Create links from the Files tab.") + `
   <div class="card"><div class="tscroll"><table><thead><tr><th>File</th><th>Expires</th><th></th></tr></thead><tbody>${d.shares.map(s => `<tr><td><span class="ttl">${ico("link")}<span>${esc(s.path)}</span></span></td><td class="mute mono small">${s.expires ? new Date(s.expires * 1000).toLocaleString() : "never"}</td>
   <td class="actions"><button class="ghost" data-c="${s.token}">${ico("copy")} Copy link</button><button class="danger" data-d="${s.token}">Revoke</button></td></tr>`).join("") || `<tr><td colspan="3"><div class="empty" style="padding:30px 0">${NEST}<b>No active links</b><span>Share a file from the Files tab and it appears here.</span></div></td></tr>`}</tbody></table></div></div>`;
   m.querySelectorAll("[data-c]").forEach(b => b.onclick = async () => { const l = location.origin + "/s/" + b.dataset.c; try { await navigator.clipboard.writeText(l); toast("Copied"); } catch (e) { prompt("Copy:", l); } });
@@ -1248,28 +1327,76 @@ async function tabTrash() {
 
 /* ---------------- Connect ---------------- */
 async function tabConnect() {
-  const m = $("main"); const s = state.sys = await api("/api/system"); state.me = await api("/api/me");
-  const base = s.urls[0] || "http://YOUR-IP:8080"; const hostport = base.replace(/^http:\/\//, "").replace(/^https:\/\//, "");
-  const r = s.remote;
-  m.innerHTML = head("05", "Network", "Connect", "devices", "Ways to reach your NAS from other devices.") + `
-  <div class="card">${cardHead("wifi", `Local <em>network</em>`)}<p class="mute small">Open any of these on a phone or another computer on the same network. They are encrypted (HTTPS); on a new device install the certificate first (<b>Security</b> tab).</p>
-    ${s.urls.map(u => `<div style="margin:6px 0"><code>${esc(u)}</code></div>`).join("") || "<div class='mute'>No network detected.</div>"}</div>
-  <div class="card">${cardHead("drive", `Network <em>drive</em>`, `<span class="pill ok">Built in</span>`)}
-    <p class="small">Mount your NAS like a normal drive. Sign in with your <b>NestNAS username and password</b>; you only see your own folder.</p>
+  const m = $("main"); const s = state.sys = await api("/api/system"); const t = s.tls, e = s.encryption, r = s.remote;
+  const addr = s.urls[0] || "https://YOUR-IP:8443"; const base = addr; const hostport = base.replace(/^https?:\/\//, "");
+  m.innerHTML = head("", "", "Connect & security", "", "How your phones and computers reach this NAS, and how your files are protected.") + `
+  <div class="card">${cardHead("wifi", `Addresses`)}<p class="mute small">Open one of these on a phone or computer connected to the same network. A new device needs the certificate once (below).</p>
+    ${s.urls.map(u => `<div class="trow" style="border-top:0;padding:6px 0"><code>${esc(u)}</code><button class="ghost" data-copy="${esc(u)}">${ico("copy")} Copy</button></div>`).join("") || "<div class='mute'>No network detected. Connect this computer to Wi-Fi or Ethernet.</div>"}</div>
+  <div class="card">${cardHead("shield", `Add a phone or computer`, `<span class="pill ${t.enabled ? "ok" : "bad"}">${t.enabled ? "TLS 1.3 on" : "Off"}</span>`)}
+    <p class="small">Everything between your other devices and this computer is encrypted (TLS 1.3, ECDSA P-256). Plain HTTP only works on this computer itself, where it never touches the network.</p>
+    ${t.enabled ? `    ${t.setup_urls && t.setup_urls.length ? `<p class="small"><b>Recommended:</b> on the new phone or computer, open this in its browser (on your own Wi-Fi) and follow the page: <code>${esc(t.setup_urls[0])}</code><br><span class="mute">It only offers the public certificate; nothing else on your NAS is reachable there.</span></p>` : ""}
+    <p class="small"><b>One-time step per device:</b> install NestNAS's certificate so the device trusts it. It is limited to private network addresses, so it can never be used to impersonate a public website.</p>
+    <div class="toolbar"><a href="/NestNAS.mobileconfig"><button>${ico("download")} iPhone / iPad / Mac profile</button></a><a href="/ca.crt"><button class="ghost">Certificate (.crt)</button></a><a href="/ca.cer"><button class="ghost">Binary (.cer)</button></a></div>
+    <p class="mute small" style="margin-top:14px">Check on the new device that the fingerprint matches before trusting:</p>
+    <pre style="font-size:12px;white-space:pre-wrap;word-break:break-all">${esc(t.fingerprint)}</pre>
+    <details><summary class="small">How to install it</summary><div class="kv small" style="margin-top:8px">
+      <b>iPhone / iPad</b><span>In <b>Safari</b> (not Chrome or another app) open <code>${esc((t.setup_urls && t.setup_urls[0]) || addr)}</code> and tap <i>Download the NestNAS profile</i>. Tap <i>Allow</i> → Settings → <i>Profile Downloaded</i> → Install (it says "Not Signed"; that's normal). Then Settings → General → About → <i>Certificate Trust Settings</i> → turn on <i>NestNAS Local CA</i>.</span>
+      <b>Mac</b><span>Double-click the file → Keychain Access opens → double-click the certificate → Trust → <i>Always Trust</i>.</span>
+      <b>Windows</b><span>Double-click the file → Install Certificate → Local Machine → place in <i>Trusted Root Certification Authorities</i>.</span>
+      <b>Android</b><span>Settings → Security → Encryption &amp; credentials → Install a certificate → <i>CA certificate</i>.</span>
+      <b>Linux</b><span><code>sudo cp NestNAS-CA.crt /usr/local/share/ca-certificates/ &amp;&amp; sudo update-ca-certificates</code> (Firefox keeps its own list: Settings → Certificates).</span>
+    </div></details>` : `<p class="small mute">Start NestNAS without <code>--tls-port -1</code> to turn HTTPS on.</p>`}</div>
+  <div class="card">${cardHead("drive", `Network drive`)}
+    <p class="small">Open your files in Finder, File Explorer or a Linux file manager. Sign in with your NestNAS username and password; you only see your own folder.</p>
     <pre>${esc(base)}/dav/</pre>
     <div class="kv small">
-      <b>iPhone / iPad</b><span><b style="font:inherit;color:var(--text)">Apple's Files app can't use WebDAV.</b> Instead: <b>(1)</b> use NestNAS in Safari and tap Share → <i>Add to Home Screen</i> (it then opens like an app, and uploads straight from your Photos); or <b>(2)</b> install a free WebDAV app such as <i>Documents by Readdle</i> → Add connection → WebDAV → this address, with your NestNAS username and password.</span>
-      <b>Android</b><span>Open NestNAS in Chrome → ⋮ → <i>Add to Home screen</i>. Or use a WebDAV app (e.g. Solid Explorer, CX File Explorer) with this address.</span>
-      <b>Mac</b><span>Finder → Go → <i>Connect to Server…</i> (⌘K) → paste the address</span>
-      <b>Linux</b><span>Files → <i>Other Locations</i> → paste <code>${s.tls.enabled ? "davs" : "dav"}://${esc(hostport)}/dav/</code></span>
-      <b>Windows</b><span>This PC → <i>Map network drive</i> → paste the address. Windows needs the NestNAS certificate installed first (Security tab); over HTTPS it then works normally.</span>
+      <b>Mac</b><span>Finder → Go → <i>Connect to Server…</i> (⌘K) → paste the address. Install the certificate first.</span>
+      <b>Windows</b><span>This PC → <i>Map network drive</i> → paste the address, after installing the certificate. Windows limits network-drive files to 50 MB unless you raise <code>FileSizeLimitInBytes</code> under <code>HKLM\\SYSTEM\\CurrentControlSet\\Services\\WebClient\\Parameters</code> (for example to 4294967295) and restart the WebClient service. For large files, use the web app.</span>
+      <b>Linux</b><span>Files → <i>Other Locations</i> → <code>${t.enabled ? "davs" : "dav"}://${esc(hostport)}/dav/</code></span>
+      <b>iPhone / iPad</b><span>The Files app can't open WebDAV drives. Use NestNAS in Safari (Share → <i>Add to Home Screen</i>), or a WebDAV app such as Documents by Readdle with this address.</span>
+      <b>Android</b><span>Open NestNAS in Chrome → ⋮ → <i>Add to Home screen</i>, or use a WebDAV file manager with this address.</span>
     </div>
+    <p class="mute small">Tested with the Linux (GNOME) client. Mac and Windows follow their standard WebDAV support.</p>
   </div>
-  <div class="card">${cardHead("link", `Remote <em>access</em>`, `<span class="pill ${r.connected ? "ok" : "bad"}">${r.connected ? "Connected" : r.installed ? "Not signed in" : "Not installed"}</span>`)}
-    ${r.connected ? `<p>Reach your NAS anywhere at <code>https://${esc(r.IP || r.ip)}:${esc(s.tls.port)}</code> from any device signed in to your Tailscale account.</p>` :
-    `<p class="mute small">Uses free Tailscale: a private encrypted link, no router settings or port-forwarding. Your NAS is never exposed to the open internet.</p><pre>${esc(r.hint)}</pre>`}</div>
-  <div class="card">${cardHead("drive", `Disk <em>usage</em>`)}<p class="small mute">Files live in <code>${esc(s.storage_path)}</code>. Disk: ${fmt(s.disk_free)} free of ${fmt(s.disk_total)}. Space promised to users: ${fmt(s.allotted)}.
-    ${s.allotted > s.disk_free && s.disk_free ? "<br><b style='color:var(--bad)'>Warning:</b> user allowances add up to more than the free disk space." : ""}</p></div>`;
+  <div class="card">${cardHead("link", `Away from home`, `<span class="pill ${r.connected ? "ok" : "bad"}">${r.connected ? "Connected" : r.installed ? "Not signed in" : "Not set up"}</span>`)}
+    ${r.connected ? `<p class="small">From any device signed in to your Tailscale account, open <code>https://${esc(r.ip)}:${esc(t.port)}</code>.</p>` :
+    `<p class="small">Use Tailscale (free) to reach your NAS from anywhere without opening your router. Your NAS is never exposed to the internet. Install it on this computer and on your phone, sign in with the same account, then reload this page.</p><pre>${esc(r.hint)}</pre>`}</div>
+  <div class="card" id="encCard">${cardHead("lock", `File encryption`, `<span class="pill ${e.convert.running ? "ok" : e.enabled ? (e.locked ? "bad" : "ok") : "bad"}">${e.convert.running ? (e.convert.mode === "decrypt" ? "Decrypting" : "Encrypting") : e.enabled ? (e.locked ? "On · locked" : "On") : "Off"}</span>`)}
+    <div class="trow" style="border-top:0;padding-top:4px"><div><b>Encrypt my files</b><span>${e.enabled ? "Every file is stored encrypted on the drive. Turn off to decrypt everything back into ordinary files." : "Turn on to encrypt every file on the drive. You can still view and upload files in NestNAS as usual."}</span></div><button class="sw ${e.enabled ? "on" : ""}" id="enc" role="switch" aria-checked="${!!e.enabled}" aria-label="Encrypt my files"${e.convert.running ? " disabled" : ""}></button></div>
+    <div id="cv"></div>
+    ${e.enabled ? `<p class="small">Files are encrypted with AES-256-GCM before they are written to the drive, each with its own key. The key is protected by your passphrase (memory-hard scrypt) and a recovery key. Tampering with a file on disk is detected.</p>
+      <p class="small mute">Not hidden: file and folder <i>names</i>, sizes and dates. File <i>contents</i> are encrypted.</p>
+      ${e.locked ? `<div class="trow"><div><b>Files are locked</b><span>Enter your passphrase to open files in NestNAS.</span></div><button class="ghost" id="lk">${ico("lock")} Unlock</button></div>` : ""}
+      <div class="trow"><div><b>Open files without asking after a restart</b><span>${e.auto_unlock ? "On: the key is kept on this computer's disk, so NestNAS opens your files by itself. This protects a stolen drive, but not a stolen laptop." : "Off: after each restart you enter the passphrase. This is the strongest setting."}</span></div><button class="sw ${e.auto_unlock ? "on" : ""}" id="au" role="switch" aria-checked="${!!e.auto_unlock}" aria-label="Open files without asking after a restart"></button></div>
+      <div class="toolbar"><button class="ghost" id="cpw">${ico("key")} Change passphrase</button></div>
+      <p class="mute small">With encryption on, apps that read your files directly (such as Jellyfin's media library) can't be used; the web app and WebDAV work normally.</p>`
+    : `<p class="small mute">With encryption off, files are stored as ordinary files that anyone with the drive can read. Turning it on converts the files already stored, in the background.</p>`}</div>`;
+  m.querySelectorAll("[data-copy]").forEach(b => b.onclick = async () => { try { await navigator.clipboard.writeText(b.dataset.copy); toast("Copied"); } catch (er) { prompt("Copy this address:", b.dataset.copy); } });
+  const lk = $("lk"); if (lk) lk.onclick = guard(async () => {
+    const p = prompt("Enter your passphrase or recovery key"); if (!p) return;
+    await api("/api/vault/unlock", { body: { secret: p } }); toast("Files unlocked"); boot();
+  });
+  // Progress of turning encryption on or off.
+  const cv = $("cv"), c = e.convert;
+  if (cv && (c.running || e.pending)) {
+    const pct = c.total ? Math.round(100 * c.done / c.total) : 0;
+    cv.innerHTML = c.running
+      ? `<div class="small" style="padding:6px 0 12px">${c.mode === "decrypt" ? "Decrypting" : "Encrypting"} your files: ${c.done} of ${c.total}. You can keep using NestNAS meanwhile.<div class="bar" style="margin-top:8px"><div style="width:${pct}%"></div></div></div>`
+      : `<div class="small" style="padding:6px 0 12px">${esc(c.error || "The " + e.pending + "ion of your files was interrupted.")} <button class="ghost" id="rs">Resume</button></div>`;
+    const rs = $("rs"); if (rs) rs.onclick = guard(async () => { await api("/api/vault/convert", { body: { mode: "resume" } }); tabConnect(); });
+    if (c.running) setTimeout(() => { if (state.tab === "connect" && $("cv")) tabConnect(); }, 1500);
+  }
+  const enc = $("enc"); if (enc) enc.onclick = () => e.enabled ? disableEncryption() : enableEncryption();
+  const cpw = $("cpw"); if (cpw) cpw.onclick = guard(async () => {
+    const o = prompt("Current passphrase"); if (!o) return; const n = prompt("New passphrase (12+ characters)"); if (!n) return;
+    if (prompt("Type the new passphrase again") !== n) { toast("They didn't match"); return; }
+    await api("/api/vault/passphrase", { body: { old: o, new: n } }); toast("Passphrase changed. Your recovery key still works.");
+  });
+  const au = $("au"); if (au) au.onclick = guard(async () => {
+    if (e.auto_unlock) { await api("/api/vault/autounlock", { body: { enable: false } }); toast("Auto-unlock is off"); }
+    else { const p = prompt("Enter your passphrase to turn on auto-unlock.\nAnyone with physical access to this laptop could then read your files."); if (!p) return; await api("/api/vault/autounlock", { body: { enable: true, secret: p } }); toast("Auto-unlock is on"); }
+    tabConnect();
+  });
 }
 
 /* ---------------- Security ---------------- */
@@ -1292,7 +1419,7 @@ function enableEncryption() {
   $("mo").onclick = async () => {
     if ($("p1").value !== $("p2").value) { $("me").textContent = "The passphrases don't match"; return; }
     $("mo").disabled = true;
-    try { const r = await api("/api/vault/convert", { body: { mode: "encrypt", passphrase: $("p1").value } }); ov.remove(); state.tab = "security"; state.encrypted = true; viewRecovery(r.recovery_key); }
+    try { const r = await api("/api/vault/convert", { body: { mode: "encrypt", passphrase: $("p1").value } }); ov.remove(); state.tab = "connect"; state.encrypted = true; viewRecovery(r.recovery_key); }
     catch (er) { $("me").textContent = er.message; $("mo").disabled = false; }
   };
 }
@@ -1306,87 +1433,15 @@ function disableEncryption() {
   $("mc").onclick = () => ov.remove(); $("p1").focus();
   $("mo").onclick = async () => {
     $("mo").disabled = true;
-    try { await api("/api/vault/convert", { body: { mode: "decrypt", passphrase: $("p1").value } }); ov.remove(); state.encrypted = false; tabSecurity(); }
+    try { await api("/api/vault/convert", { body: { mode: "decrypt", passphrase: $("p1").value } }); ov.remove(); state.encrypted = false; tabConnect(); }
     catch (er) { $("me").textContent = er.message; $("mo").disabled = false; }
   };
 }
 
-async function tabSecurity() {
-  const m = $("main"); const s = await api("/api/system"); const t = s.tls, e = s.encryption;
-  const addr = (s.urls[0] || "https://YOUR-IP:8443");
-  m.innerHTML = head("06", "Encryption", "", "Security", "Encryption in transit and at rest.") + `
-  <div class="card">${cardHead("shield", `In transit: <em>HTTPS</em>`, `<span class="pill ${t.enabled ? "ok" : "bad"}">${t.enabled ? "TLS 1.3 on" : "Off"}</span>`)}
-    <p class="small">Everything between your other devices and this computer is encrypted (TLS 1.3, ECDSA P-256). Plain HTTP only works on this computer itself, where it never touches the network.</p>
-    ${t.enabled ? `<p class="small">Address for other devices: <code>${esc(addr)}</code></p>
-    ${t.setup_urls && t.setup_urls.length ? `<p class="small"><b>Recommended:</b> on the new phone or computer, open this in its browser (on your own Wi-Fi) and follow the page: <code>${esc(t.setup_urls[0])}</code><br><span class="mute">It only offers the public certificate; nothing else on your NAS is reachable there.</span></p>` : ""}
-    <p class="small"><b>One-time step per device:</b> install NestNAS's certificate so the device trusts it. It is limited to private network addresses, so it can never be used to impersonate a public website.</p>
-    <div class="toolbar"><a href="/NestNAS.mobileconfig"><button>${ico("download")} iPhone / iPad / Mac profile</button></a><a href="/ca.crt"><button class="ghost">Certificate (.crt)</button></a><a href="/ca.cer"><button class="ghost">Binary (.cer)</button></a></div>
-    <p class="mute small" style="margin-top:14px">Check on the new device that the fingerprint matches before trusting:</p>
-    <pre style="font-size:12px;white-space:pre-wrap;word-break:break-all">${esc(t.fingerprint)}</pre>
-    <details><summary class="small">How to install it</summary><div class="kv small" style="margin-top:8px">
-      <b>iPhone / iPad</b><span>In <b>Safari</b> (not Chrome or another app) open <code>${esc((t.setup_urls && t.setup_urls[0]) || addr)}</code> and tap <i>Download the NestNAS profile</i>. Tap <i>Allow</i> → Settings → <i>Profile Downloaded</i> → Install (it says "Not Signed"; that's normal). Then Settings → General → About → <i>Certificate Trust Settings</i> → turn on <i>NestNAS Local CA</i>.</span>
-      <b>Mac</b><span>Double-click the file → Keychain Access opens → double-click the certificate → Trust → <i>Always Trust</i>.</span>
-      <b>Windows</b><span>Double-click the file → Install Certificate → Local Machine → place in <i>Trusted Root Certification Authorities</i>.</span>
-      <b>Android</b><span>Settings → Security → Encryption &amp; credentials → Install a certificate → <i>CA certificate</i>.</span>
-      <b>Linux</b><span><code>sudo cp NestNAS-CA.crt /usr/local/share/ca-certificates/ &amp;&amp; sudo update-ca-certificates</code> (Firefox keeps its own list: Settings → Certificates).</span>
-    </div></details>` : `<p class="small mute">Start NestNAS without <code>--tls-port -1</code> to turn HTTPS on.</p>`}</div>
-  <div class="card" id="encCard">${cardHead("lock", `At rest: <em>file encryption</em>`, `<span class="pill ${e.convert.running ? "ok" : e.enabled ? (e.locked ? "bad" : "ok") : "bad"}">${e.convert.running ? (e.convert.mode === "decrypt" ? "Decrypting" : "Encrypting") : e.enabled ? (e.locked ? "On · locked" : "On") : "Off"}</span>`)}
-    <div class="trow" style="border-top:0;padding-top:4px"><div><b>Encrypt my files</b><span>${e.enabled ? "Every file is stored encrypted on the drive. Turn off to decrypt everything back into ordinary files." : "Turn on to encrypt every file on the drive. You can still view and upload files in NestNAS as usual."}</span></div><button class="sw ${e.enabled ? "on" : ""}" id="enc" role="switch" aria-checked="${!!e.enabled}" aria-label="Encrypt my files"${e.convert.running ? " disabled" : ""}></button></div>
-    <div id="cv"></div>
-    ${e.enabled ? `<p class="small">Files are encrypted with AES-256-GCM before they are written to the drive, each with its own key. The key is protected by your passphrase (memory-hard scrypt) and a recovery key. Tampering with a file on disk is detected.</p>
-      <p class="small mute">Not hidden: file and folder <i>names</i>, sizes and dates. File <i>contents</i> are encrypted.</p>
-      ${e.locked ? `<div class="trow"><div><b>Files are locked</b><span>Enter your passphrase to open files in NestNAS.</span></div><button class="ghost" id="lk">${ico("lock")} Unlock</button></div>` : ""}
-      <div class="trow"><div><b>Open files without asking after a restart</b><span>${e.auto_unlock ? "On: the key is kept on this computer's disk, so NestNAS opens your files by itself. This protects a stolen drive, but not a stolen laptop." : "Off: after each restart you enter the passphrase. This is the strongest setting."}</span></div><button class="sw ${e.auto_unlock ? "on" : ""}" id="au" role="switch" aria-checked="${!!e.auto_unlock}" aria-label="Open files without asking after a restart"></button></div>
-      <div class="toolbar"><button class="ghost" id="cpw">${ico("key")} Change passphrase</button></div>
-      <p class="mute small">With encryption on, apps that read your files directly (such as Jellyfin's media library) can't be used; the web app and WebDAV work normally.</p>`
-    : `<p class="small mute">With encryption off, files are stored as ordinary files that anyone with the drive can read. Turning it on converts the files already stored, in the background.</p>`}</div>`;
-  const lk = $("lk"); if (lk) lk.onclick = guard(async () => {
-    const p = prompt("Enter your passphrase or recovery key"); if (!p) return;
-    await api("/api/vault/unlock", { body: { secret: p } }); toast("Files unlocked"); boot();
-  });
-  // Progress of turning encryption on or off.
-  const cv = $("cv"), c = e.convert;
-  if (cv && (c.running || e.pending)) {
-    const pct = c.total ? Math.round(100 * c.done / c.total) : 0;
-    cv.innerHTML = c.running
-      ? `<div class="small" style="padding:6px 0 12px">${c.mode === "decrypt" ? "Decrypting" : "Encrypting"} your files: ${c.done} of ${c.total}. You can keep using NestNAS meanwhile.<div class="bar" style="margin-top:8px"><div style="width:${pct}%"></div></div></div>`
-      : `<div class="small" style="padding:6px 0 12px">${esc(c.error || "The " + e.pending + "ion of your files was interrupted.")} <button class="ghost" id="rs">Resume</button></div>`;
-    const rs = $("rs"); if (rs) rs.onclick = guard(async () => { await api("/api/vault/convert", { body: { mode: "resume" } }); tabSecurity(); });
-    if (c.running) setTimeout(() => { if (state.tab === "security" && $("cv")) tabSecurity(); }, 1500);
-  }
-  const enc = $("enc"); if (enc) enc.onclick = () => e.enabled ? disableEncryption() : enableEncryption();
-  const cpw = $("cpw"); if (cpw) cpw.onclick = guard(async () => {
-    const o = prompt("Current passphrase"); if (!o) return; const n = prompt("New passphrase (12+ characters)"); if (!n) return;
-    if (prompt("Type the new passphrase again") !== n) { toast("They didn't match"); return; }
-    await api("/api/vault/passphrase", { body: { old: o, new: n } }); toast("Passphrase changed. Your recovery key still works.");
-  });
-  const au = $("au"); if (au) au.onclick = guard(async () => {
-    if (e.auto_unlock) { await api("/api/vault/autounlock", { body: { enable: false } }); toast("Auto-unlock is off"); }
-    else { const p = prompt("Enter your passphrase to turn on auto-unlock.\nAnyone with physical access to this laptop could then read your files."); if (!p) return; await api("/api/vault/autounlock", { body: { enable: true, secret: p } }); toast("Auto-unlock is on"); }
-    tabSecurity();
-  });
-}
-
-/* ---------------- Apps ---------------- */
-async function tabApps() {
-  const m = $("main"); const d = await api("/api/apps");
-  if (!d.docker.running) {
-    m.innerHTML = head("07", "Extensions", "", "Apps", "Install optional applications that run alongside your files.") + `<div class="card">${cardHead("apps", `Docker <em>required</em>`)}<p class="mute">${d.docker.installed ? esc(d.docker.hint) : "Docker lets NestNAS install apps like Jellyfin with one click. Install it with:"}</p>${d.docker.installed ? "" : `<pre>${esc(d.docker.hint)}</pre>`}</div>`; return;
-  }
-  const host = location.hostname;
-  m.innerHTML = head("07", "Extensions", "", "Apps") + `<div class="apps">${d.apps.map(a => `<div class="card"><div class="ch"><span class="appic">${esc(a.Name.slice(0, 1))}</span><h3>${esc(a.Name)}</h3>${a.State ? `<span class="pill ${a.State === "running" ? "ok" : "bad"}">${esc(a.State)}</span>` : ""}</div>
-    <p class="mute small">${esc(a.Desc)}</p>
-    <div class="toolbar">${a.State ? `<a href="http://${esc(host)}:${esc(a.Ports[0])}" target="_blank" rel="noopener"><button>Open</button></a> <button class="danger" data-rm="${a.ID}">Remove</button>`
-              : `<button data-in="${a.ID}">Install</button>`}</div></div>`).join("")}</div>
-    <p class="mute small" style="margin-top:16px">Removing an app keeps its data in <code>apps/</code> inside your storage folder.</p>`;
-  m.querySelectorAll("[data-in]").forEach(b => b.onclick = guard(async () => { b.disabled = true; b.textContent = "Installing… (first time downloads the app)"; try { await api("/api/apps/install", { body: { id: b.dataset.in } }); } finally { tabApps(); } }));
-  m.querySelectorAll("[data-rm]").forEach(b => b.onclick = guard(async () => { if (confirm("Remove this app? Its data is kept.")) { await api("/api/apps/remove", { body: { id: b.dataset.rm } }); tabApps(); } }));
-}
-
 /* ---------------- People ---------------- */
 async function tabUsers() {
-  const m = $("main"); const d = await api("/api/users");
-  m.innerHTML = head("08", "Administration", "", "Users", "Each person has a private folder and a storage limit.") + `<div class="card">
+  const m = $("main"); const d = await api("/api/users"); let sys = {}; try { sys = await api("/api/system"); } catch (e) {}
+  m.innerHTML = head("08", "Administration", "", "Users", "Each person has a private folder and a storage limit.") + (sys.allotted > sys.disk_free && sys.disk_free ? `<div class="card" style="border-color:var(--bad)"><p class="small" style="color:var(--bad)">Allowances add up to ${fmt(sys.allotted)}, but the drive has only ${fmt(sys.disk_free)} free.</p></div>` : "") + `<div class="card">
   <div class="tscroll"><table><thead><tr><th>Person</th><th>Used</th><th>Allowance (GB)</th><th></th></tr></thead><tbody>${d.users.map(u => `<tr><td><span class="ttl"><span class="avatar">${esc(u.name.slice(0, 1))}</span>${esc(u.name)} ${u.admin ? '<span class="pill">admin</span>' : ""}</span></td><td class="mute mono small">${fmt(u.used)}</td>
     <td><input type="number" min="1" step="1" value="${Math.round(u.quota / GB * 10) / 10}" data-q="${esc(u.name)}" style="width:100px;padding:8px 12px"></td>
     <td class="actions">${u.name === state.me.name ? "" : `<button class="danger" data-d="${esc(u.name)}">Delete</button>`}</td></tr>`).join("")}</tbody></table></div></div>
@@ -1402,13 +1457,66 @@ async function tabUsers() {
   $("add").onclick = async () => { try { await api("/api/users/add", { body: { name: $("nu").value, password: $("np").value, quota_gb: +$("nq").value, admin: $("na").checked } }); tabUsers(); } catch (e) { $("e").textContent = e.message; } };
 }
 
-/* ---------------- Account ---------------- */
-function tabAccount() {
-  $("main").innerHTML = head("09", "Settings", "", "Account") + `<div class="card" style="max-width:520px">${cardHead("key", `Change <em>password</em>`)}
-  <label>Current password</label><input id="o" type="password"><label>New password (8+)</label><input id="n" type="password">
-  <div class="err" id="e"></div><button id="go">Change password</button></div>
-  <div class="card" style="max-width:520px">${cardHead("link", `Public <em>website</em>`)}<p class="mute small">Put files in a folder named <code>site</code> in your Files and visit <code>/sites/${esc(state.me.name)}/</code>.</p></div>`;
+/* ---------------- Settings ---------------- */
+async function tabAccount() {
+  const m = $("main");
+  m.innerHTML = head("", "", "Settings", "", state.me.admin ? "Your password, and where NestNAS keeps everyone's files." : "Your password.") + `
+  <div class="card" style="max-width:640px">${cardHead("key", `Change password`)}
+    <label>Current password</label><input id="o" type="password" autocomplete="current-password"><label>New password (8+ characters)</label><input id="n" type="password" autocomplete="new-password">
+    <div class="err" id="e"></div><button id="go">Change password</button></div>
+  ${state.me.admin ? `<div class="card" style="max-width:640px" id="stc"><p class="mute">Loading…</p></div>` : ""}`;
   $("go").onclick = async () => { try { await api("/api/password", { body: { old: $("o").value, new: $("n").value } }); toast("Password changed"); $("o").value = $("n").value = ""; $("e").textContent = ""; } catch (e) { $("e").textContent = e.message; } };
+  if (state.me.admin) storageCard();
+}
+
+// Where the files live, and moving them somewhere else (another drive, for example).
+async function storageCard() {
+  const el = $("stc"); if (!el || state.tab !== "account") return;
+  let d; try { d = await api("/api/storage"); } catch (e) { el.innerHTML = `<p class="mute">${esc(e.message)}</p>`; return; }
+  const mv = d.move;
+  el.innerHTML = cardHead("drive", `Storage location`, mv.running ? `<span class="pill ok">Moving</span>` : "") + `
+    <div class="trow" style="border-top:0"><div><b style="word-break:break-all">${esc(d.path)}</b><span>${fmt(d.used)} of files · ${fmt(d.free)} free on this drive</span></div></div>
+    ${mv.running ? `<p class="small">Copying to <code>${esc(mv.to)}</code>: ${fmt(mv.done)} of ${fmt(mv.total)}. Files are paused until it finishes.</p><div class="bar"><div style="width:${mv.total ? Math.round(100 * mv.done / mv.total) : 0}%"></div></div>`
+      : mv.error ? `<p class="small" style="color:var(--bad)">The last move did not complete: ${esc(mv.error)} Nothing was changed.</p>`
+      : mv.finished ? `<p class="small" style="color:var(--ok)">Moved from <code>${esc(mv.from)}</code>.${mv.old_kept ? " The old copy is still there; delete it yourself once you have checked everything." : ""}</p>` : ""}
+    <p class="mute small">Moving copies every user's files, versions, snapshots and search data to the new folder, checks the copy, then switches over. Files can't be opened while it runs.</p>
+    <div class="toolbar"><button class="ghost" id="mvst" ${mv.running ? "disabled" : ""}>${ico("drive")} Change location…</button></div>`;
+  const b = $("mvst"); if (b) b.onclick = () => pickStorage(d);
+  if (mv.running) setTimeout(storageCard, 1500);
+}
+
+function pickStorage(cur) {
+  let path = "";
+  const ov = modal(`<div class="sheet-t">Choose a new storage folder</div>
+    <p class="small mute">Pick an empty folder, or create one. An external drive works; it can be unplugged and plugged back in later.</p>
+    <div id="sp-places" class="toolbar" style="margin-top:0"></div>
+    <div class="crumbs" id="sp-path" style="padding:8px 2px;word-break:break-all"></div><div id="sp-info" class="small mute"></div>
+    <div id="sp-list" style="max-height:40vh;overflow:auto;margin:8px 0;border:1px solid var(--line);border-radius:10px"></div>
+    <div class="toolbar" style="margin-top:0"><button class="ghost" id="sp-new">${ico("plus")} New folder</button></div>
+    <label class="ck" style="display:flex;gap:10px;align-items:center;margin-top:14px"><input type="checkbox" id="sp-del"> Delete the old copy after the copy has been checked</label>
+    <div class="err" id="sp-err"></div>
+    <div class="toolbar"><button id="sp-go">Move storage here</button><button class="ghost" id="sp-x">Cancel</button></div>`);
+  $("sp-x").onclick = () => ov.remove();
+  const load = guard(async p => {
+    const d = await api("/api/storage/browse" + (p ? "?path=" + encodeURIComponent(p) : ""));
+    path = d.path;
+    $("sp-path").textContent = d.path;
+    $("sp-info").textContent = `${fmt(d.free)} free of ${fmt(d.total)}${d.fs ? " · " + d.fs : ""}${d.note ? " · " + d.note : ""}${d.writable ? "" : " · not writable"}`;
+    $("sp-places").innerHTML = d.places.map((pl, i) => `<button class="ghost" data-pl="${i}">${ico("drive")} ${esc(pl.name)}</button>`).join("");
+    $("sp-places").querySelectorAll("[data-pl]").forEach(x => x.onclick = () => load(d.places[+x.dataset.pl].path));
+    $("sp-list").innerHTML = (d.parent ? `<div class="trow" data-up="1" style="cursor:pointer;border-top:0;padding:10px 12px"><div><b>.. up</b></div></div>` : "") +
+      (d.dirs.map(x => `<div class="trow" data-d="${esc(x.name)}" style="cursor:pointer;padding:10px 12px"><div><b style="display:flex;gap:8px;align-items:center">${ico("folder")} ${esc(x.name)}</b></div></div>`).join("") || `<p class="small mute" style="padding:10px 12px">No folders here.</p>`);
+    const up = $("sp-list").querySelector("[data-up]"); if (up) up.onclick = () => load(d.parent);
+    $("sp-list").querySelectorAll("[data-d]").forEach(x => x.onclick = () => load(d.path.replace(/\/$/, "") + "/" + x.dataset.d));
+  });
+  $("sp-new").onclick = guard(async () => { const n = prompt("Folder name", "NestNAS"); if (!n) return; await api("/api/storage/mkdir", { body: { path, name: n } }); load(path.replace(/\/$/, "") + "/" + n); });
+  $("sp-go").onclick = async () => {
+    if (!confirm(`Move all storage to:\n${path}\n\nFiles are paused until the copy is finished and checked.`)) return;
+    $("sp-go").disabled = true;
+    try { await api("/api/storage/move", { body: { path, delete_old: $("sp-del").checked } }); ov.remove(); toast("Moving storage…"); storageCard(); }
+    catch (e) { $("sp-err").textContent = e.message; $("sp-go").disabled = false; }
+  };
+  load("");
 }
 
 boot();

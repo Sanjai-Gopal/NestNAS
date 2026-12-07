@@ -37,6 +37,11 @@ func (s *Server) browse(w http.ResponseWriter, r *http.Request) {
 	if !s.setupOnlyLocal(w, r) {
 		return
 	}
+	browseListing(w, r)
+}
+
+// browseListing lists the folders at ?path= with free space, so a storage location can be chosen.
+func browseListing(w http.ResponseWriter, r *http.Request) {
 	home, _ := os.UserHomeDir()
 	p := r.URL.Query().Get("path")
 	if p == "" || !filepath.IsAbs(p) {
@@ -80,6 +85,10 @@ func (s *Server) browseMkdir(w http.ResponseWriter, r *http.Request) {
 	if !s.setupOnlyLocal(w, r) {
 		return
 	}
+	browseMkdirIn(w, r)
+}
+
+func browseMkdirIn(w http.ResponseWriter, r *http.Request) {
 	var d struct{ Path, Name string }
 	if r.Method != http.MethodPost || !readJSON(w, r, &d) {
 		return

@@ -52,7 +52,8 @@ NestNAS is aimed at people who want a private cloud without becoming a system ad
 | | |
 |---|---|
 | **Web file manager** | Drag-and-drop upload with progress, resumable download, folders, rename, zip a whole folder |
-| **Select several** | Tick files (shift-click for a range, a heading's box for a whole group), then download them as one zip or move them to the trash |
+| **Select several** | Tick files (shift-click for a range, a heading's box for a whole group), then download them as one zip, move them to another folder, or move them to the trash |
+| **Move between folders** | Move files and folders anywhere in your space. A name that is already taken gets a number, nothing is overwritten, and share links and file versions follow |
 | **Group by date** | Like Google Drive and Photos: Today, Yesterday, Previous 7 days, then by month |
 | **Preview and gallery** | Photos, videos, audio, PDFs and text open inside NestNAS, with a full-screen viewer, swipe or arrow keys, and video seeking |
 | **Search** | By file name and by words inside text files; with smart photo search, by what a photo shows |
@@ -91,9 +92,8 @@ NestNAS is aimed at people who want a private cloud without becoming a system ad
 | **Mobile-friendly** | Bottom tab bar, tap-friendly lists, installable on a phone's Home Screen |
 | **Desktop app** | The same dashboard in its own window (Linux package) |
 | **External drives** | Choose a USB or external drive as storage; [unplug and replug freely](#using-an-external-drive) |
+| **Change the storage location** | Settings, Storage location: pick another folder or drive and NestNAS copies everything there, checks the copy, and switches over. The old copy is kept unless you ask to delete it |
 | **Remote access** | Guided Tailscale setup, no port forwarding |
-| **App hosting** | One-click Jellyfin, Vaultwarden, Syncthing and Uptime Kuma through Docker |
-| **Static websites** | Put files in a `site` folder and they are served at `/sites/<username>/` |
 
 ## Install
 
@@ -149,7 +149,7 @@ It runs as your normal user, no root needed: a systemd user unit (Linux), a Laun
 
 ## Setting up a phone
 
-1. On the phone (same Wi-Fi), open `http://<laptop-ip>:8081` in **Safari** and install the certificate profile it offers. On iPhone and iPad, then turn it on under *Settings, General, About, Certificate Trust Settings*. The **Security** tab has steps for Android, Windows, Mac and Linux too, and the certificate fingerprint to compare.
+1. On the phone (same Wi-Fi), open `http://<laptop-ip>:8081` in **Safari** and install the certificate profile it offers. On iPhone and iPad, then turn it on under *Settings, General, About, Certificate Trust Settings*. The **Connect & security** tab has steps for Android, Windows, Mac and Linux too, and the certificate fingerprint to compare.
 2. Open `https://<laptop-ip>:8443`, log in, then Share, **Add to Home Screen** to use it like an app.
 3. Use the **Backup** tab to copy your photos and videos to the NAS.
 
@@ -159,7 +159,7 @@ Apple's **Files app does not support WebDAV** (it only speaks `smb://`), so on a
 
 ## FAQ
 
-**Does it need Docker or a database?** No. The core is one program with no database and no dependencies. Docker is only needed for the optional one-click apps.
+**Does it need Docker or a database?** No. It is one program with no database and no dependencies.
 
 **Does it send my photos anywhere?** No. Photo search and face recognition run on your computer. The only network use is the one-time download of the optional AI models.
 
@@ -206,13 +206,14 @@ Pick it in the setup page: **Choose folder…** lists your drives with free spac
 
 - **Drive removed:** NestNAS pauses and shows a warning, and you can still sign in to see what's wrong. It never falls back to your laptop's own disk, and it refuses any *other* drive that appears at the same place.
 - **Drive plugged back in:** it resumes by itself within seconds, even if your computer mounts it somewhere different this time.
-- A file mid-upload when the drive is pulled fails and must be re-sent. Docker apps keep data on the drive too, so restart them after replugging.
+- A file mid-upload when the drive is pulled fails and must be re-sent.
 
 ### Network drive (WebDAV) notes
 
 - Address: `https://<ip>:8443/dav/` with your NestNAS username and password. Install the NestNAS certificate on the device first.
 - Tested against GNOME's real WebDAV client (mount, list, create, copy in and out, read back). macOS Finder and Windows are expected to work but **haven't been tested on real devices yet**.
 - Deleting over WebDAV goes to the trash. Locks are accepted but not enforced (enough for Finder to write).
+- Windows' built-in client refuses files over 50 MB by default. Raise `FileSizeLimitInBytes` under `HKLM\SYSTEM\CurrentControlSet\Services\WebClient\Parameters` (for example to 4294967295) and restart the WebClient service, or use the web app for big files.
 
 ## Known limitations
 
@@ -223,7 +224,7 @@ Pick it in the setup page: **Choose folder…** lists your drives with free spac
 - **Phones:** iOS Safari can't upload in the background, so phone backup needs the page open with the screen on. Truly automatic backup would need a native app.
 - **Certificates:** each new device needs a one-time certificate install; there is no public-CA (Let's Encrypt or Tailscale) option yet.
 - **Platforms:** developed and tested on Ubuntu Linux. Windows and macOS builds compile and the logic is shared, but they haven't been run for real. Free-disk checks aren't implemented on Windows.
-- **Not yet verified on real hardware:** real Docker app installs, Tailscale setup, service registration on other operating systems, and iPhone, Mac and Windows clients.
+- **Not yet verified on real hardware:** Tailscale setup, service registration on other operating systems, and iPhone, Mac and Windows clients.
 - Sessions are in memory (a restart means logging in again), and there is no "forgot password" flow yet.
 
 ## Project layout

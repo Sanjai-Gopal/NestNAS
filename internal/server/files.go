@@ -9,6 +9,7 @@ import (
 	"sort"
 	"strconv"
 	"strings"
+	"sync/atomic"
 	"time"
 
 	"github.com/Saransh-Jainbu/nestnas/internal/config"
@@ -149,6 +150,12 @@ func (s *Server) upload(w http.ResponseWriter, r *http.Request, u config.User) {
 			return
 		}
 		dest = uniqueName(dest) // same name, different content: keep both
+	}
+	atomic.AddInt32(&s.activeWrites, 1)
+	defer atomic.AddInt32(&s.activeWrites, -1)
+	if s.isMoving() {
+		jerr(w, 503, storageMovingMsg)
+		return
 	}
 	tmp, err := os.CreateTemp(folder, "."+"upload-*.part")
 	if err != nil {
@@ -316,52 +323,4 @@ func (s *Server) publicShare(w http.ResponseWriter, r *http.Request) {
 		return
 	}
 	s.serveAttachment(w, r, abs)
-}
-
-// site serves each user's public website: /sites/<user>/... -> users/<user>/site/...
-func (s *Server) site(w http.ResponseWriter, r *http.Request) {
-	if !s.storageOK() {
-		http.Error(w, storageGoneMsg, http.StatusServiceUnavailable)
-		return
-	}
-	if s.locked() {
-		http.Error(w, lockedMsg, http.StatusLocked)
-		return
-	}
-	rest := strings.TrimPrefix(r.URL.Path, "/sites/")
-	name, rel, _ := strings.Cut(rest, "/")
-	if _, ok := s.st.User(name); !ok {
-		http.NotFound(w, r)
-		return
-	}
-	if rel == "" && !strings.HasSuffix(r.URL.Path, "/") {
-		http.Redirect(w, r, r.URL.Path+"/", http.StatusMovedPermanently)
-		return
-	}
-	siteRoot := filepath.Join(s.st.StoragePath(), "users", name, "site")
-	if _, err := os.Stat(siteRoot); err != nil {
-		http.NotFound(w, r)
-		return
-	}
-	abs, err := fsx.Resolve(siteRoot, rel)
-	if err != nil {
-		http.NotFound(w, r)
-		return
-	}
-	if fi, err := os.Stat(abs); err == nil && fi.IsDir() {
-		abs = filepath.Join(abs, "index.html")
-	}
-	rs, fi, done, err := s.openContent(abs)
-	if err != nil {
-		if os.IsNotExist(err) {
-			http.NotFound(w, r)
-		} else {
-			contentErr(w, err)
-		}
-		return
-	}
-	defer done()
-	// Sandbox: user-uploaded pages get an opaque origin so they can never reach the admin API.
-	w.Header().Set("Content-Security-Policy", "sandbox allow-scripts allow-forms allow-popups")
-	http.ServeContent(w, r, fi.Name(), fi.ModTime(), rs)
 }

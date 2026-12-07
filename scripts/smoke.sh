@@ -42,10 +42,7 @@ chk "bob cannot see admin files" "$(curl -s -b $BJ "$B/api/list?path=/docs" | gr
 chk "bob not admin" "$(code -b $BJ $B/api/users)" 403
 chk "bad login" "$(code -X POST -d '{"username":"bob","password":"nope"}' $B/api/login)" 401
 mkdir -p "$T/store/users/admin/site"; echo '<h1>hi</h1>' > "$T/store/users/admin/site/index.html"
-chk "static site" "$(curl -s $B/sites/admin/)" '<h1>hi</h1>'
-chk "site CSP sandbox" "$(curl -sI $B/sites/admin/ | grep -ci 'content-security-policy: sandbox')" 1
 chk "system info" "$(code -b $J $B/api/system)" 200
-chk "apps list" "$(code -b $J $B/api/apps)" 200
 chk "last admin protected" "$(code -b $J -X POST -d '{"name":"admin"}' $B/api/users/delete)" 400
 # --- trash & zip ---
 echo "zipme" > "$T/z.txt"
@@ -225,10 +222,11 @@ chk "pwa: manifest declares standalone display and an icon" "$(curl -s $B/manife
 chk "pwa: icon is a PNG" "$(curl -s $B/apple-touch-icon.png | head -c4 | od -An -c | tr -d ' \n')" '211PNG'
 chk "pwa: dashboard links the manifest and touch icon" "$(curl -s $B/ | grep -c 'rel="manifest"\|rel="apple-touch-icon"')" 2
 # --- embedded fonts and a self-contained dashboard ---
-chk "fonts: served from the program itself" "$(code $B/fonts/fraunces.woff2)" 200
-chk "fonts: correct content type" "$(curl -sI $B/fonts/fraunces.woff2 | grep -ci '^content-type: font/woff2')" 1
+chk "fonts: served from the program itself" "$(code $B/fonts/geist.woff2)" 200
+chk "fonts: correct content type" "$(curl -sI $B/fonts/geist.woff2 | grep -ci '^content-type: font/woff2')" 1
 chk "fonts: cached for a year" "$(curl -sI $B/fonts/geist.woff2 | grep -ci 'cache-control: public, max-age=31536000, immutable')" 1
-chk "fonts: all six files present" "$(for f in fraunces fraunces-italic instrument-serif instrument-serif-italic geist geist-mono; do curl -s -o /dev/null -w '%{http_code}\n' $B/fonts/$f.woff2; done | grep -c 200)" 6
+chk "fonts: the two typefaces are present" "$(for f in geist geist-mono; do curl -s -o /dev/null -w '%{http_code}' $B/fonts/$f.woff2; done)" 200200
+chk "fonts: the decorative serif fonts are gone" "$(code $B/fonts/fraunces.woff2)" 404
 chk "fonts: a real woff2 file" "$(curl -s $B/fonts/geist.woff2 | head -c4)" wOF2
 chk "fonts: missing file -> 404" "$(code $B/fonts/nope.woff2)" 404
 chk "fonts: only .woff2 is served" "$(code $B/fonts/geist.woff2.txt)" 404
@@ -236,7 +234,7 @@ chk "fonts: no directory listing" "$(code $B/fonts/)" 404
 chk "fonts: traversal cannot reach other files" "$(code -L --path-as-is "$B/fonts/../index.html")" 404
 chk "dashboard: CSP allows data: images (grain) and nothing external" "$(curl -sI $B/ | grep -i '^content-security-policy' | grep -c "img-src 'self' data:")" 1
 chk "dashboard: loads nothing from other websites" "$(curl -s $B/ | grep -cE '<(link|script|img|iframe|source)[^>]*(src|href)="https?://|url\(https?://|@import')" 0
-chk "dashboard: fonts are referenced locally" "$(curl -s $B/ | grep -c 'url(/fonts/')" 6
+chk "dashboard: fonts are referenced locally" "$(curl -s $B/ | grep -c 'url(/fonts/')" 2
 # --- brand assets ---
 chk "brand: favicon is an SVG" "$(curl -sI $B/favicon.svg | grep -ci '^content-type: image/svg+xml')" 1
 chk "brand: favicon contains the logo" "$(curl -s $B/favicon.svg | grep -c 'aria-label="NestNAS"')" 1
@@ -245,6 +243,7 @@ chk "brand: 256px icon is a PNG" "$(curl -s $B/icon.png | head -c4 | od -An -c |
 chk "brand: manifest lists both icon sizes" "$(curl -s $B/manifest.webmanifest | python3 -c "import sys,json;print(len(json.load(sys.stdin)['icons']))")" 2
 chk "brand: dashboard links the favicon" "$(curl -s $B/ | grep -c 'rel="icon" href="/favicon.svg"')" 1
 chk "brand: dashboard uses the black and arctic-blue palette" "$(curl -s $B/ | grep -c -- '--accent:#6dc8ff')" 1
+chk "dashboard: no Docker apps tab" "$(curl -s $B/ | grep -c 'tabApps\|/api/apps')" 0
 chk "dashboard: no iCloud references" "$(curl -s $B/ | grep -ci icloud)" 0
 # --- device-setup port (plain HTTP, public certificate ONLY) ---
 D8="http://127.0.0.1:$SP"
@@ -253,7 +252,7 @@ chk "setup port: iPhone profile downloads over plain HTTP" "$(code $D8/NestNAS.m
 curl -s $D8/NestNAS.mobileconfig -o "$T/p2.mobileconfig"
 chk "setup port: that profile is a valid Apple plist" "$(python3 -c "import plistlib;print(plistlib.load(open('$T/p2.mobileconfig','rb'))['PayloadContent'][0]['PayloadType'])")" com.apple.security.root
 chk "setup port: certificate downloads" "$(curl -s $D8/ca.crt | grep -c 'BEGIN CERTIFICATE')" 1
-for path in /api/status /api/login /api/setup/browse /dav/ /s/abc /sites/admin/ /index.html "/api/download?path=/pic.png"; do
+for path in /api/status /api/login /api/setup/browse /dav/ /s/abc /index.html "/api/download?path=/pic.png"; do
   chk "setup port: $path is NOT reachable" "$(code "$D8$path")" 404
 done
 chk "setup port: cannot write (POST refused)" "$(code -X POST -d '{}' $D8/api/login)" 405
@@ -500,6 +499,53 @@ if [ -n "${SMOKE_FACES:-}" ] && [ -d "${SMOKE_FACE_PHOTOS:-/nonexistent}" ]; the
   chk "people: faces folder and models are removed" "$([ -e "$T/store/users/admin/.search/faces" ] || [ -e "$T/home/models/faces" ] && echo present || echo gone)" gone
   for f in einstein1 einstein2 turing curie solvay; do $C -X POST -d "{\"path\":\"/$f.jpg\"}" $B/api/delete >/dev/null; done; $C -X POST -d '{}' $B/api/trash/empty >/dev/null
 fi
+
+# --- moving files between folders ---
+$C -X POST -d '{"path":"/mvsrc"}' $B/api/mkdir >/dev/null; $C -X POST -d '{"path":"/mvdst"}' $B/api/mkdir >/dev/null
+printf 'move-me-1' > "$T/mv1"; $C -X PUT --data-binary @$T/mv1 "$B/api/upload?path=/mvsrc&name=a.txt" >/dev/null
+printf 'move-me-2' > "$T/mv2"; $C -X PUT --data-binary @$T/mv2 "$B/api/upload?path=/mvsrc&name=a.txt" >/dev/null
+printf 'already-there' > "$T/mv3"; $C -X PUT --data-binary @$T/mv3 "$B/api/upload?path=/mvdst&name=a.txt" >/dev/null
+MSH=$($C -X POST -d '{"path":"/mvsrc/a.txt","hours":1}' $B/api/share | sed 's/.*"url":"\([^"]*\)".*/\1/')
+R=$($C -X POST -d '{"paths":["/mvsrc/a.txt"],"to":"/mvdst"}' $B/api/move)
+chk "move: a file moves to another folder" "$(echo "$R" | grep -c '"moved":1')" 1
+chk "move: a name that is taken gets a number, nothing is overwritten" "$($C -G --data-urlencode 'path=/mvdst/a (2).txt' $B/api/download)$($C "$B/api/download?path=/mvdst/a.txt")" move-me-2already-there
+chk "move: the original is gone" "$(code -b $J "$B/api/download?path=/mvsrc/a.txt")" 404
+chk "move: its share link still works" "$(curl -s $B$MSH)" move-me-2
+chk "move: its version history came along" "$($C -G --data-urlencode 'path=/mvdst/a (2).txt' $B/api/versions | grep -c '"id"')" 1
+chk "move: a folder can't go inside itself" "$($C -X POST -d '{"paths":["/mvdst"],"to":"/mvdst"}' $B/api/move | grep -c 'into itself')" 1
+$C -X POST -d '{"path":"/mvdst/inner"}' $B/api/mkdir >/dev/null
+chk "move: nor inside its own subfolder" "$($C -X POST -d '{"paths":["/mvdst"],"to":"/mvdst/inner"}' $B/api/move | grep -c 'into itself')" 1
+chk "move: a whole folder moves" "$($C -X POST -d '{"paths":["/mvdst"],"to":"/mvsrc"}' $B/api/move | grep -c '"moved":1')$($C "$B/api/download?path=/mvsrc/mvdst/a.txt")" 1already-there
+chk "move: hidden folders can't be targets" "$(code -b $J -X POST -d '{"paths":["/mvsrc"],"to":"/.trash"}' $B/api/move)" 400
+chk "move: path escape refused" "$($C -X POST -d '{"paths":["/../../etc/passwd"],"to":"/mvsrc"}' $B/api/move | grep -c '"moved":0')" 1
+chk "move: needs a login" "$(code -X POST -d '{"paths":["/x"],"to":"/"}' $B/api/move)" 401
+chk "move: missing destination" "$(code -b $J -X POST -d '{"paths":["/mvsrc"],"to":"/nope"}' $B/api/move)" 404
+
+# --- changing the storage location ---
+echo "unrelated-file" > "$T/store/not-nestnas.txt"
+chk "storage: info for admins" "$($C $B/api/storage | python3 -c "import sys,json;d=json.load(sys.stdin);print(d['path']=='$T/store')")" True
+chk "storage: info needs an admin" "$(code $B/api/storage)" 401
+chk "storage: can't move into its own folder" "$(code -b $J -X POST -d "{\"path\":\"$T/store/inner\"}" $B/api/storage/move)" 400
+chk "storage: relative paths refused" "$(code -b $J -X POST -d '{"path":"newstore"}' $B/api/storage/move)" 400
+chk "storage: parent must exist" "$(code -b $J -X POST -d "{\"path\":\"$T/no/such/place\"}" $B/api/storage/move)" 400
+chk "storage: browsing folders works for admins" "$($C -G --data-urlencode "path=$T" $B/api/storage/browse | grep -c '"writable":true')" 1
+chk "storage: move to a new folder starts" "$(code -b $J -X POST -d "{\"path\":\"$T/store2\"}" $B/api/storage/move)" 200
+for i in $(seq 1 100); do [ "$($C $B/api/storage | python3 -c "import sys,json;m=json.load(sys.stdin)['move'];print(bool(m.get('finished')) or bool(m.get('error')))")" = True ] && break; sleep 0.2; done
+chk "storage: move finished without error" "$($C $B/api/storage | python3 -c "import sys,json;m=json.load(sys.stdin)['move'];print(m['finished'],m.get('error',''))")" "True "
+chk "storage: the new location is in use" "$($C $B/api/storage | python3 -c "import sys,json;print(json.load(sys.stdin)['path'])")" "$T/store2"
+chk "storage: files still open after the move" "$($C "$B/api/download?path=/mvsrc/mvdst/a.txt")" already-there
+chk "storage: new uploads go to the new place" "$(echo moved-store > "$T/ms.txt"; $C -X PUT --data-binary @$T/ms.txt "$B/api/upload?path=/&name=after-move.txt" >/dev/null; [ -e "$T/store2/users/admin/after-move.txt" ] && echo yes)" yes
+chk "storage: the old copy is kept by default" "$([ -d "$T/store/users/admin" ] && echo kept)" kept
+chk "storage: unrelated files were not copied" "$([ -e "$T/store2/not-nestnas.txt" ] && echo copied || echo left)" left
+chk "storage: the identity marker moved along" "$([ -s "$T/store2/.nestnas-id" ] && echo yes)" yes
+chk "storage: a folder that already holds NestNAS data is refused" "$(code -b $J -X POST -d "{\"path\":\"$T/store\"}" $B/api/storage/move)" 400
+rm -rf "$T/store3"; chk "storage: move back with deleting the old copy" "$(code -b $J -X POST -d "{\"path\":\"$T/store3\",\"delete_old\":true}" $B/api/storage/move)" 200
+for i in $(seq 1 100); do [ "$($C $B/api/storage | python3 -c "import sys,json;m=json.load(sys.stdin)['move'];print(bool(m.get('finished')) or bool(m.get('error')))")" = True ] && break; sleep 0.2; done
+chk "storage: old NestNAS data deleted after a verified move" "$([ -e "$T/store2/users" ] && echo present || echo gone)" gone
+chk "storage: everything is in the newest place" "$($C "$B/api/download?path=/after-move.txt")" moved-store
+rm -rf "$T/store"; $C -X POST -d "{\"path\":\"$T/store\",\"delete_old\":true}" $B/api/storage/move >/dev/null
+for i in $(seq 1 100); do [ "$($C $B/api/storage | python3 -c "import sys,json;m=json.load(sys.stdin)['move'];print(bool(m.get('finished')) or bool(m.get('error')))")" = True ] && break; sleep 0.2; done
+chk "storage: and back to the original place" "$($C $B/api/storage | python3 -c "import sys,json;print(json.load(sys.stdin)['path'])")$($C "$B/api/download?path=/after-move.txt")" "$T/storemoved-store"
 
 # --- health monitor ---
 chk "monitor: needs a login" "$(code $B/api/monitor)" 401
