@@ -59,6 +59,7 @@ internal/
   service/              autostart: systemd user unit / launchd / Task Scheduler
   web/                  index.html (the whole UI, one file), icons and fonts, embedded
 scripts/                smoke.sh (end-to-end tests), make_icons.py (all logo files)
+docs/GUIDE.md           the user guide (install per device, phones, WebDAV, drives, security, limits)
 assets/brand/           logo source and generated logo files, social preview
 assets/screenshots/     README screenshots
 site/                   the website (nestnas.vercel.app), deployed by Vercel from main
@@ -183,4 +184,4 @@ Tabs have addresses (`#files`, `#connect`, `#account`…), so reload and back/fo
 
 ## Definition of done
 
-`gofmt` clean, `go vet` clean, `make test` and `make smoke` pass (both modes), cross-compiles pass, README updated if user-visible behaviour changed, and the final report states what was and was not verified.
+`gofmt` clean, `go vet` clean, `make test` and `make smoke` pass (both modes), cross-compiles pass, README (short: pitch, features, install, FAQ) or docs/GUIDE.md (details) updated if user-visible behaviour changed, and the final report states what was and was not verified.
