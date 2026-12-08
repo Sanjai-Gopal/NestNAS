@@ -51,7 +51,9 @@ internal/
     health.go             Health tab: speeds, drive, CPU, memory, battery, alerts
     network*.go           Network tab, Tailscale status
     devsetup.go           the certificate-only device-setup port
+    qrcode.go             /api/qr: QR code images of this NAS's addresses
   update/               GitHub release check and verified self-update
+  qr/                   QR code encoder (byte mode, level M, SVG output) for the Connect a phone card
   config/               users, quotas, share links; JSON file, atomic writes, mutex
   auth/                 password hashing; hand-written PBKDF2, HKDF, scrypt (RFC-vector tested)
   vault/                at-rest file encryption (format NNE1) and key management

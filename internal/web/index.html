@@ -357,6 +357,11 @@ input,select{border-radius:10px}
 main>*{animation:none}
 *{scrollbar-color:var(--line) transparent}
 @media (min-width:901px){.nv{border-radius:8px}}
+.qrs{display:grid;grid-template-columns:repeat(auto-fit,minmax(260px,1fr));gap:16px;margin-top:6px}
+.qr{display:flex;gap:16px;align-items:flex-start;padding:14px;border:1px solid var(--line);border-radius:12px}
+.qr .qrimg{flex:none;width:176px;height:176px;background:#fff;border-radius:10px;padding:6px;box-sizing:border-box}
+.qr div{display:flex;flex-direction:column;gap:6px;min-width:0}.qr span{font-size:13px;color:var(--mute)}.qr code{font-size:12px;word-break:break-all}
+@media (max-width:560px){.qr{flex-direction:column;align-items:center;text-align:center}}
 </style>
 </head>
 <body>
@@ -1360,7 +1365,15 @@ async function tabNetwork() {
 async function tabConnect() {
   const m = $("main"); const s = state.sys = await api("/api/system"); const t = s.tls, e = s.encryption, r = s.remote;
   const addr = s.urls[0] || "https://YOUR-IP:8443"; const base = addr; const hostport = base.replace(/^https?:\/\//, "");
-  m.innerHTML = head("", "", "Connect & security", "", "How your phones and computers reach this NAS, and how your files are protected.") + `
+  const setupUrl = t.enabled && t.setup_urls && t.setup_urls[0];
+  const qrImg = (u, label) => `<img class="qrimg" src="/api/qr?text=${encodeURIComponent(u)}" alt="QR code for ${esc(label)}" width="176" height="176">`;
+  const qrCard = s.urls.length ? `<div class="card">${cardHead("wifi", "Connect a phone")}
+    <p class="small mute">Join the same Wi-Fi on the phone, then point its camera at ${setupUrl ? "these codes, in order" : "this code"}.</p>
+    <div class="qrs">
+      ${setupUrl ? `<div class="qr">${qrImg(setupUrl, "the setup page")}<div><b>1. Set up the phone</b><span>Once per phone. Installs NestNAS's certificate so the connection is trusted. On iPhone, open it in Safari.</span><code>${esc(setupUrl)}</code></div></div>` : ""}
+      <div class="qr">${qrImg(addr, "NestNAS")}<div><b>${setupUrl ? "2. " : ""}Open NestNAS</b><span>Sign in, then use Share → <i>Add to Home Screen</i> to keep it like an app.</span><code>${esc(addr)}</code></div></div>
+    </div></div>` : "";
+  m.innerHTML = head("", "", "Connect & security", "", "How your phones and computers reach this NAS, and how your files are protected.") + qrCard + `
   <div class="card">${cardHead("wifi", `Addresses`)}<p class="mute small">Open one of these on a phone or computer connected to the same network. A new device needs the certificate once (below).</p>
     ${s.urls.map(u => `<div class="trow" style="border-top:0;padding:6px 0"><code>${esc(u)}</code><button class="ghost" data-copy="${esc(u)}">${ico("copy")} Copy</button></div>`).join("") || "<div class='mute'>No network detected. Connect this computer to Wi-Fi or Ethernet.</div>"}</div>
   <div class="card">${cardHead("shield", `Add a phone or computer`, `<span class="pill ${t.enabled ? "ok" : "bad"}">${t.enabled ? "TLS 1.3 on" : "Off"}</span>`)}

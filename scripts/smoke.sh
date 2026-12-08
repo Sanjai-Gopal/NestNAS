@@ -287,6 +287,13 @@ chk "update: a development build refuses to replace itself" "$(code -b $J -X POS
 chk "dashboard: Settings has About and updates" "$(curl -s $B/ | grep -c 'function aboutCard\|/api/update/install')" 2
 chk "dashboard: no Docker apps tab" "$(curl -s $B/ | grep -c 'tabApps\|/api/apps')" 0
 chk "dashboard: no iCloud references" "$(curl -s $B/ | grep -ci icloud)" 0
+# --- QR codes for connecting a phone ---
+chk "qr: a signed-in user gets an SVG image" "$(curl -s -b $BJ -o /dev/null -w '%{http_code} %{content_type}' "$B/api/qr?text=https%3A%2F%2F192.168.1.5%3A8443")" "200 image/svg+xml"
+chk "qr: the image is sandboxed" "$(curl -sI -b $BJ "$B/api/qr?text=hello" | grep -i '^content-security-policy' | grep -c sandbox)" 1
+chk "qr: signed-out visitors can't" "$(code "$B/api/qr?text=hello")" 401
+chk "qr: empty text is refused" "$(code -b $BJ "$B/api/qr?text=")" 400
+chk "qr: very long text is refused" "$(code -b $BJ "$B/api/qr?text=$(python3 -c 'print("a"*300)')")" 400
+chk "dashboard: Connect & security shows QR codes" "$(curl -s $B/ | grep -c '/api/qr?text=')" 1
 # --- device-setup port (plain HTTP, public certificate ONLY) ---
 D8="http://127.0.0.1:$SP"
 chk "setup port: landing page loads with the fingerprint" "$(curl -s $D8/ | grep -c "$(openssl x509 -in $CA -noout -fingerprint -sha256 | cut -d= -f2)")" 1

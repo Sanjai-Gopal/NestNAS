@@ -83,6 +83,8 @@ It runs as your normal user, no root needed: a systemd user unit (Linux), a Laun
 
 ## Connect a phone
 
+The quickest way: open **Connect & security** on the laptop and scan its two QR codes with the phone's camera, in order. They open the two addresses below.
+
 1. On the phone, on the same Wi-Fi, open `http://<laptop-ip>:8081` in **Safari** (iPhone) or Chrome (Android) and install the certificate it offers. On iPhone, then turn it on under *Settings → General → About → Certificate Trust Settings*.
 2. Open `https://<laptop-ip>:8443`, sign in, and choose **Add to Home Screen**.
 3. Use the **Backup** tab to copy photos and videos to the NAS.

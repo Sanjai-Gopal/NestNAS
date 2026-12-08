@@ -139,6 +139,7 @@ func New(st *config.Store, version string, port int) *Server {
 	m.HandleFunc("/api/storage/move", s.adminOnly(s.storageMoveStart))
 	m.HandleFunc("/api/network", s.adminOnly(s.network))
 	m.HandleFunc("/api/about", s.authed(s.about))
+	m.HandleFunc("/api/qr", s.authed(s.qrCode))
 	m.HandleFunc("/api/update", s.adminOnly(s.updateCheck))
 	m.HandleFunc("/api/update/install", s.adminOnly(s.updateInstall))
 	m.HandleFunc("/api/network/scan", s.adminOnly(s.networkScan))
