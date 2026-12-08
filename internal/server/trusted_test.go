@@ -1,6 +1,7 @@
 package server
 
 import (
+	"context"
 	"crypto/tls"
 	"encoding/json"
 	"net/http"
@@ -14,50 +15,46 @@ import (
 
 	"github.com/Saransh-Jainbu/nestnas/internal/acme/acmetest"
 	"github.com/Saransh-Jainbu/nestnas/internal/config"
-	"github.com/Saransh-Jainbu/nestnas/internal/desec"
+	"github.com/Saransh-Jainbu/nestnas/internal/duckdns"
 )
 
-// fakeDesec keeps record sets in memory, keyed "subname/TYPE".
-type fakeDesec struct {
-	mu   sync.Mutex
-	sets map[string][]string
+// fakeDuck is DuckDNS for one name, "myhome", with token "tok-1234-5678".
+type fakeDuck struct {
+	mu           sync.Mutex
+	ip, ip6, txt string
+	txtSets      int
 }
 
-func (f *fakeDesec) get(key string) []string {
+func (f *fakeDuck) get() (ip, ip6, txt string) {
 	f.mu.Lock()
 	defer f.mu.Unlock()
-	return f.sets[key]
+	return f.ip, f.ip6, f.txt
 }
 
-func (f *fakeDesec) ServeHTTP(w http.ResponseWriter, r *http.Request) {
-	if r.Header.Get("Authorization") != "Token secret-token-1" {
-		w.WriteHeader(401)
+func (f *fakeDuck) ServeHTTP(w http.ResponseWriter, r *http.Request) {
+	f.mu.Lock()
+	defer f.mu.Unlock()
+	q := r.URL.Query()
+	if q.Get("token") != "tok-1234-5678" || q.Get("domains") != "myhome" {
+		w.Write([]byte("KO"))
 		return
 	}
 	switch {
-	case r.Method == "GET" && r.URL.Path == "/domains/":
-		if strings.HasSuffix(r.URL.Query().Get("owns_qname"), "home.dedyn.io") {
-			w.Write([]byte(`[{"name":"home.dedyn.io","minimum_ttl":60}]`))
-			return
-		}
-		w.Write([]byte(`[]`))
-	case r.Method == "PATCH" && r.URL.Path == "/domains/home.dedyn.io/rrsets/":
-		var sets []desec.RRset
-		json.NewDecoder(r.Body).Decode(&sets)
-		f.mu.Lock()
-		for _, x := range sets {
-			k := x.Subname + "/" + x.Type
-			if len(x.Records) == 0 {
-				delete(f.sets, k)
-			} else {
-				f.sets[k] = x.Records
-			}
-		}
-		f.mu.Unlock()
-		w.Write([]byte(`[]`))
-	default:
-		w.WriteHeader(404)
+	case q.Get("txt") != "" && q.Get("clear") == "true":
+		f.txt = ""
+	case q.Get("txt") != "":
+		f.txt = q.Get("txt")
+		f.txtSets++
+	case q.Get("clear") == "true":
+		f.ip, f.ip6 = "", ""
+	case q.Get("ip") != "":
+		f.ip = q.Get("ip")
 	}
+	if q.Get("txt") != "" {
+		w.Write([]byte("OK\n" + f.txt + "\nUPDATED"))
+		return
+	}
+	w.Write([]byte("OK\n" + f.ip + "\n" + f.ip6 + "\nUPDATED"))
 }
 
 func call(s *Server, h func(http.ResponseWriter, *http.Request, config.User), method, body string) (int, map[string]interface{}) {
@@ -70,41 +67,39 @@ func call(s *Server, h func(http.ResponseWriter, *http.Request, config.User), me
 }
 
 func TestTrustedAddress(t *testing.T) {
-	dns := &fakeDesec{sets: map[string][]string{"nas/AAAA": {"2001:db8::1"}}}
-	dsrv := httptest.NewServer(dns)
+	duck := &fakeDuck{ip: "203.0.113.9", ip6: "2001:db8::1"}
+	dsrv := httptest.NewServer(duck)
 	defer dsrv.Close()
 	ca := acmetest.New(t, func(fqdn string) string {
-		if fqdn != "_acme-challenge.nas.home.dedyn.io" {
+		if fqdn != "_acme-challenge.myhome.duckdns.org" {
 			return ""
 		}
-		v := dns.get("_acme-challenge.nas/TXT")
-		if len(v) != 1 {
-			return ""
-		}
-		return strings.Trim(v[0], `"`)
+		_, _, txt := duck.get()
+		return txt
 	})
-	t.Setenv("NESTNAS_DESEC_API", dsrv.URL)
+	t.Setenv("NESTNAS_DUCKDNS_API", dsrv.URL)
 	t.Setenv("NESTNAS_ACME_DIR", ca.Dir())
-	oldNS, oldIP := desec.Nameservers, lanIPFn
-	desec.Nameservers, acmePoll = nil, time.Millisecond
+	oldNS, oldIP := duckdns.LookupNS, lanIPFn
+	duckdns.LookupNS = func(context.Context) []string { return nil }
+	acmePoll = time.Millisecond
 	lanIPFn = func() string { return "192.168.1.5" }
-	defer func() { desec.Nameservers, lanIPFn, acmePoll = oldNS, oldIP, 0 }()
+	defer func() { duckdns.LookupNS, lanIPFn, acmePoll = oldNS, oldIP, 0 }()
 
 	s := newTestServer(t, t.TempDir())
 	s.home = t.TempDir()
 	s.TLSPort = 8443
 	s.trust.started, s.trust.wake = true, make(chan struct{}, 1) // no background loop: tick by hand
 
-	if c, out := call(s, s.trustedAPI, "POST", `{"name":"nas.home.dedyn.io","token":"wrong-token"}`); c != 400 || !strings.Contains(out["error"].(string), "token") {
+	if c, out := call(s, s.trustedAPI, "POST", `{"name":"myhome","token":"wrong-token"}`); c != 400 || !strings.Contains(out["error"].(string), "token") {
 		t.Fatalf("a wrong token must be refused: %d %v", c, out)
 	}
-	if c, _ := call(s, s.trustedAPI, "POST", `{"name":"nas.example.com","token":"secret-token-1"}`); c != 400 {
-		t.Fatal("a name outside the deSEC account must be refused")
+	if c, _ := call(s, s.trustedAPI, "POST", `{"name":"someone-else.duckdns.org","token":"tok-1234-5678"}`); c != 400 {
+		t.Fatal("a name outside the account must be refused")
 	}
-	if c, _ := call(s, s.trustedAPI, "POST", `{"name":"bad name","token":"secret-token-1"}`); c != 400 {
-		t.Fatal("an invalid name must be refused")
+	if c, _ := call(s, s.trustedAPI, "POST", `{"name":"home.example.com","token":"tok-1234-5678"}`); c != 400 {
+		t.Fatal("a name that is not a DuckDNS name must be refused")
 	}
-	if c, out := call(s, s.trustedAPI, "POST", `{"name":"NAS.home.dedyn.io.","token":"secret-token-1"}`); c != 200 || out["name"] != "nas.home.dedyn.io" {
+	if c, out := call(s, s.trustedAPI, "POST", `{"name":"MyHome.duckdns.org.","token":"tok-1234-5678"}`); c != 200 || out["name"] != "myhome.duckdns.org" {
 		t.Fatalf("turning on failed: %d %v", c, out)
 	}
 	if fi, err := os.Stat(filepath.Join(s.home, "trusted", "settings.json")); err != nil || (fi.Mode().Perm()&0o077 != 0 && os.PathSeparator == '/') {
@@ -113,37 +108,29 @@ func TestTrustedAddress(t *testing.T) {
 
 	s.trustedTick()
 	_, st := call(s, s.trustedAPI, "GET", "")
-	if st["on"] != true || st["url"] != "https://nas.home.dedyn.io:8443" || st["message"] != "" {
+	if st["on"] != true || st["url"] != "https://myhome.duckdns.org:8443" || st["message"] != "" {
 		t.Fatalf("status after setup: %v", st)
 	}
-	if a := dns.get("nas/A"); len(a) != 1 || a[0] != "192.168.1.5" {
-		t.Errorf("A record: %v", a)
+	if ip, ip6, txt := duck.get(); ip != "192.168.1.5" || ip6 != "" || txt != "" {
+		t.Errorf("DuckDNS after setup: ip %q ip6 %q txt %q (want the home address, no IPv6, check record removed)", ip, ip6, txt)
 	}
-	if dns.get("nas/AAAA") != nil {
-		t.Error("the IPv6 record must be removed")
-	}
-	if dns.get("_acme-challenge.nas/TXT") != nil {
-		t.Error("the check record must be removed afterwards")
-	}
-	if c := s.TrustedCertificate(&tls.ClientHelloInfo{ServerName: "nas.home.dedyn.io"}); c == nil || c.Leaf.DNSNames[0] != "nas.home.dedyn.io" {
+	if c := s.TrustedCertificate(&tls.ClientHelloInfo{ServerName: "myhome.duckdns.org"}); c == nil || c.Leaf.DNSNames[0] != "myhome.duckdns.org" {
 		t.Error("the trusted name must get the Let's Encrypt certificate")
 	}
-	for _, n := range []string{"", "192.168.1.5", "other.dedyn.io"} {
+	for _, n := range []string{"", "192.168.1.5", "other.duckdns.org"} {
 		if s.TrustedCertificate(&tls.ClientHelloInfo{ServerName: n}) != nil {
 			t.Errorf("%q must keep the NestNAS certificate", n)
 		}
 	}
-	if u := s.deviceURLs(); len(u) == 0 || u[0] != "https://nas.home.dedyn.io:8443" {
+	if u := s.deviceURLs(); len(u) == 0 || u[0] != "https://myhome.duckdns.org:8443" {
 		t.Errorf("phones should be offered the trusted address first: %v", u)
 	}
 
 	// A restart loads the saved certificate.
 	s2 := newTestServer(t, t.TempDir())
 	s2.home, s2.TLSPort = s.home, 8443
-	s2.trust.wake = make(chan struct{}, 1)
-	s2.trust.started = false
 	s2.EnableTrusted()
-	if s2.trustedURL() != "https://nas.home.dedyn.io:8443" {
+	if s2.trustedURL() != "https://myhome.duckdns.org:8443" {
 		t.Error("the certificate was not loaded after a restart")
 	}
 
@@ -151,8 +138,8 @@ func TestTrustedAddress(t *testing.T) {
 	issued := string(ca.Issued())
 	lanIPFn = func() string { return "192.168.1.9" }
 	s.trustedTick()
-	if a := dns.get("nas/A"); len(a) != 1 || a[0] != "192.168.1.9" || string(ca.Issued()) != issued {
-		t.Errorf("after the address changed: %v", a)
+	if ip, _, _ := duck.get(); ip != "192.168.1.9" || string(ca.Issued()) != issued || duck.txtSets != 1 {
+		t.Errorf("after the address changed: ip %q, TXT set %d times", ip, duck.txtSets)
 	}
 
 	if c, st := call(s, s.trustedOff, "POST", ""); c != 200 || st["on"] != false || st["name"] != "" {
@@ -161,15 +148,7 @@ func TestTrustedAddress(t *testing.T) {
 	if _, err := os.Stat(filepath.Join(s.home, "trusted", "settings.json")); !os.IsNotExist(err) {
 		t.Error("turning off must forget the token")
 	}
-	if s.TrustedCertificate(&tls.ClientHelloInfo{ServerName: "nas.home.dedyn.io"}) != nil {
+	if s.TrustedCertificate(&tls.ClientHelloInfo{ServerName: "myhome.duckdns.org"}) != nil {
 		t.Error("turned off: the certificate must not be used")
-	}
-}
-
-func TestValidDNSName(t *testing.T) {
-	for n, ok := range map[string]bool{"home.dedyn.io": true, "a-b.c1.dedyn.io": true, "dedyn": false, "-a.io": false, "a_b.io": false, "a..io": false, "UPPER.io": false} {
-		if validDNSName(n) != ok {
-			t.Errorf("validDNSName(%q) != %v", n, ok)
-		}
 	}
 }

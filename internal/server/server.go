@@ -52,7 +52,7 @@ type Server struct {
 	smove        storageMove
 	lan          netState     // Network tab: recent NestNAS users by address, name cache, scans
 	upd          updater      // Settings: checking for and installing updates
-	trust        trustedState // trusted address: Let's Encrypt certificate for a deSEC name
+	trust        trustedState // trusted address: Let's Encrypt certificate for a DuckDNS name
 	convRunning  int32
 	thumbs       *thumbCache
 	thumbSem     chan struct{}

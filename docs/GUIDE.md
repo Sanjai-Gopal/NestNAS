@@ -93,13 +93,13 @@ The certificate is a one-time step per device. NestNAS uses its own certificate 
 
 ### Open without warnings (optional)
 
-By default each new device installs NestNAS's certificate once. To skip that, give NestNAS a free name from [deSEC](https://desec.io) (a non-profit DNS host):
+By default each new device installs NestNAS's certificate once. To skip that, give NestNAS a free name from [DuckDNS](https://www.duckdns.org):
 
-1. Sign up at desec.io for a free *dynDNS* account and pick a name such as `myhome.dedyn.io`.
-2. Confirm your email and copy the token deSEC shows.
+1. Sign in at duckdns.org (with Google, GitHub or another account it offers).
+2. Type a name such as `myhome`, press **add domain**, and copy the token shown at the top of the page.
 3. In **Connect & security → Open without warnings**, paste the name and token, then **Turn on**.
 
-NestNAS points the name to the laptop's home-network address and gets a certificate from Let's Encrypt, which every phone and browser already trusts. Then open `https://myhome.dedyn.io:8443`: no warning, nothing to install, and the QR code uses this address. NestNAS renews the certificate and updates the address by itself. The IP addresses keep using NestNAS's own certificate. A few routers block names that point to a home address (DNS rebinding protection); on those networks, use the certificate steps above.
+NestNAS points `myhome.duckdns.org` to the laptop's home-network address and gets a certificate from Let's Encrypt, which every phone and browser already trusts. Then open `https://myhome.duckdns.org:8443`: no warning, nothing to install, and the QR code uses this address. NestNAS renews the certificate and updates the address by itself. The IP addresses keep using NestNAS's own certificate. A few routers block names that point to a home address (DNS rebinding protection); on those networks, use the certificate steps above.
 
 Away from home, use [Tailscale](https://tailscale.com) (free). The Connect & security tab walks you through it. Never port-forward NestNAS to the internet.
 

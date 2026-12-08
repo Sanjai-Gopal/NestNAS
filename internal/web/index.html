@@ -1381,15 +1381,15 @@ async function tabConnect() {
       ${tr.message && tr.on ? `<p class="small" style="color:var(--bad)">${esc(tr.message)}</p>` : ""}
       <div class="toolbar">${tr.on ? `<button class="ghost" data-copy="${esc(tr.url)}">${ico("copy")} Copy address</button>` : ""}${!tr.busy && !tr.on ? `<button class="ghost" id="trRetry">Try again</button>` : ""}<button class="ghost" id="trOff">Turn off</button></div>
       <p class="mute small">Works on your own network. A few routers block names that point to a home address; if a phone can't open it, use the steps below instead.</p>`
-    : `<p class="small">Give NestNAS a free name from deSEC and it gets a real certificate from Let's Encrypt. Phones and computers then open NestNAS with no warning and no certificate to install.</p>
+    : `<p class="small">Give NestNAS a free name from DuckDNS and it gets a real certificate from Let's Encrypt. Phones and computers then open NestNAS with no warning and no certificate to install.</p>
       <details><summary class="small">How to get a free name (about 2 minutes)</summary><ol class="small" style="margin:8px 0 0;padding-left:20px;line-height:1.7">
-        <li>Go to <b>desec.io</b> and sign up for a free <i>dynDNS</i> account. Pick a name such as <code>myhome.dedyn.io</code>.</li>
-        <li>Confirm your email. deSEC then shows a <b>token</b>: copy it (it is shown only once; you can make a new one under <i>Token management</i>).</li>
-        <li>Paste the name and the token below.</li></ol></details>
-      <label class="small" style="margin-top:12px">Name</label><input id="trName" placeholder="myhome.dedyn.io" autocomplete="off" spellcheck="false">
-      <label class="small">deSEC token</label><input id="trTok" type="password" autocomplete="off" spellcheck="false">
+        <li>Go to <b>duckdns.org</b> and sign in with Google, GitHub or another account it offers.</li>
+        <li>Type a name, for example <code>myhome</code>, and press <i>add domain</i>. Your address is then <code>myhome.duckdns.org</code>.</li>
+        <li>Copy the <b>token</b> shown at the top of the page, and paste the name and token below.</li></ol></details>
+      <label class="small" style="margin-top:12px">Name</label><input id="trName" placeholder="myhome.duckdns.org" autocomplete="off" spellcheck="false">
+      <label class="small">DuckDNS token</label><input id="trTok" type="password" autocomplete="off" spellcheck="false">
       <div class="toolbar"><button id="trOn">${ico("check")} Turn on</button></div>
-      <p class="mute small">NestNAS points the name to this computer's home-network address and renews the certificate itself. The token stays on this computer. deSEC and Let's Encrypt are only contacted when the address changes or the certificate needs renewing.</p>`}</div>` : "";
+      <p class="mute small">NestNAS points the name to this computer's home-network address and renews the certificate itself. The token stays on this computer. DuckDNS and Let's Encrypt are only contacted when the address changes or the certificate needs renewing.</p>`}</div>` : "";
   m.innerHTML = head("", "", "Connect & security", "", "How your phones and computers reach this NAS, and how your files are protected.") + qrCard + trCard + `
   <div class="card">${cardHead("wifi", `Addresses`)}<p class="mute small">Open one of these on a phone or computer connected to the same network. A new device needs the certificate once (below).</p>
     ${s.urls.map(u => `<div class="trow" style="border-top:0;padding:6px 0"><code>${esc(u)}</code><button class="ghost" data-copy="${esc(u)}">${ico("copy")} Copy</button></div>`).join("") || "<div class='mute'>No network detected. Connect this computer to Wi-Fi or Ethernet.</div>"}</div>

@@ -49,19 +49,19 @@ func TestObtain(t *testing.T) {
 	ak, _ := acme.NewKey()
 	ck, _ := acme.NewKey()
 	c := &acme.Client{DirURL: f.Dir(), Key: ak, Poll: time.Millisecond}
-	chain, err := c.Obtain(context.Background(), "home.dedyn.io", ck, s)
+	chain, err := c.Obtain(context.Background(), "myhome.duckdns.org", ck, s)
 	if err != nil {
 		t.Fatal(err)
 	}
 	b, _ := pem.Decode(chain)
 	cert, err := x509.ParseCertificate(b.Bytes)
-	if err != nil || cert.DNSNames[0] != "home.dedyn.io" {
+	if err != nil || cert.DNSNames[0] != "myhome.duckdns.org" {
 		t.Fatalf("got %v %v", err, cert)
 	}
 	if !cert.PublicKey.(*ecdsa.PublicKey).Equal(&ck.PublicKey) {
 		t.Error("certificate is not for the certificate key")
 	}
-	if len(s.cleaned) != 1 || s.cleaned[0] != "_acme-challenge.home.dedyn.io" {
+	if len(s.cleaned) != 1 || s.cleaned[0] != "_acme-challenge.myhome.duckdns.org" {
 		t.Errorf("challenge record not removed: %v", s.cleaned)
 	}
 }
@@ -72,7 +72,7 @@ func TestObtainFailsWhenTheRecordIsWrong(t *testing.T) {
 	ak, _ := acme.NewKey()
 	ck, _ := acme.NewKey()
 	c := &acme.Client{DirURL: f.Dir(), Key: ak, Poll: time.Millisecond}
-	if _, err := c.Obtain(context.Background(), "home.dedyn.io", ck, s); err == nil {
+	if _, err := c.Obtain(context.Background(), "myhome.duckdns.org", ck, s); err == nil {
 		t.Fatal("expected the check to fail")
 	}
 	if len(s.cleaned) != 1 {

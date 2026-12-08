@@ -18,12 +18,12 @@ import (
 
 	"github.com/Saransh-Jainbu/nestnas/internal/acme"
 	"github.com/Saransh-Jainbu/nestnas/internal/config"
-	"github.com/Saransh-Jainbu/nestnas/internal/desec"
+	"github.com/Saransh-Jainbu/nestnas/internal/duckdns"
 )
 
-// ---------- trusted address: a real Let's Encrypt certificate for a name at deSEC ----------
+// ---------- trusted address: a real Let's Encrypt certificate for a DuckDNS name ----------
 //
-// The owner gives a name they hold at deSEC (free, e.g. home.dedyn.io) and a deSEC token.
+// The owner gives a free DuckDNS name (e.g. myhome.duckdns.org) and their DuckDNS token.
 // NestNAS points the name at this computer's private network address and gets a certificate
 // with the dns-01 check, so phones open https://name:8443 without installing anything. The
 // certificate is only served to clients that ask for that name; IP addresses keep the
@@ -46,7 +46,7 @@ type trustedState struct {
 	busy      bool      // a change is being made now
 	step      string    // what is happening, while busy
 	msg       string    // last problem in plain English, "" when everything worked
-	nextTry   time.Time // after a failure: wait before contacting deSEC or Let's Encrypt again
+	nextTry   time.Time // after a failure: wait before contacting DuckDNS or Let's Encrypt again
 	wake      chan struct{}
 	started   bool
 }
@@ -60,8 +60,8 @@ func acmeDirectory() string {
 	return acme.LetsEncrypt
 }
 
-func desecClient(token string) *desec.Client {
-	return &desec.Client{Token: token, Base: os.Getenv("NESTNAS_DESEC_API")}
+func duckClient(token string) *duckdns.Client {
+	return &duckdns.Client{Token: token, Base: os.Getenv("NESTNAS_DUCKDNS_API")}
 }
 
 // EnableTrusted loads a saved trusted address and starts keeping it up to date. Called once
@@ -181,7 +181,7 @@ func (s *Server) trustedTick() {
 		t.mu.Unlock()
 		return
 	}
-	t.busy, t.step = true, "Contacting deSEC"
+	t.busy, t.step = true, "Contacting DuckDNS"
 	t.mu.Unlock()
 
 	err := s.trustedWork(set, ip, needDNS, needCert)
@@ -195,7 +195,7 @@ func (s *Server) trustedTick() {
 	if err != nil {
 		t.msg = trustedProblem(err)
 		wait := 30 * time.Minute
-		if errors.Is(err, desec.ErrToken) {
+		if errors.Is(err, duckdns.ErrRefused) {
 			wait = 6 * time.Hour
 		}
 		t.nextTry = time.Now().Add(wait)
@@ -213,19 +213,11 @@ func (s *Server) trustedStep(msg string) {
 func (s *Server) trustedWork(set trustedSettings, ip string, needDNS, needCert bool) error {
 	ctx, cancel := context.WithTimeout(context.Background(), 10*time.Minute)
 	defer cancel()
-	dc := desecClient(set.Token)
-	z, err := dc.FindZone(ctx, set.Name)
-	if err != nil {
-		return err
-	}
+	dc := duckClient(set.Token)
+	sub := duckdns.Sub(set.Name)
 	if needDNS {
 		s.trustedStep("Pointing " + set.Name + " to this computer")
-		// Only the private address: drop any IPv6 record (deSEC may have set one at signup), or
-		// phones could try that first and fail.
-		if err := dc.Set(ctx, z.Name, []desec.RRset{
-			{Subname: z.Sub, Type: "A", TTL: z.MinTTL, Records: []string{ip}},
-			{Subname: z.Sub, Type: "AAAA", Records: []string{}},
-		}); err != nil {
+		if err := dc.SetIP(ctx, sub, ip); err != nil {
 			return err
 		}
 		s.trust.mu.Lock()
@@ -251,7 +243,7 @@ func (s *Server) trustedWork(set trustedSettings, ip string, needDNS, needCert b
 		return err
 	}
 	ac := &acme.Client{DirURL: acmeDirectory(), Key: ak, Poll: acmePoll}
-	chain, err := ac.Obtain(ctx, set.Name, ck, &desecSolver{c: dc, z: z, s: s})
+	chain, err := ac.Obtain(ctx, set.Name, ck, &duckSolver{c: dc, sub: sub, s: s})
 	if err != nil {
 		return err
 	}
@@ -284,28 +276,28 @@ func (s *Server) trustedWork(set trustedSettings, ip string, needDNS, needCert b
 	return nil
 }
 
-type desecSolver struct {
-	c *desec.Client
-	z desec.Zone
-	s *Server
+type duckSolver struct {
+	c   *duckdns.Client
+	sub string
+	s   *Server
 }
 
-func (d *desecSolver) Present(ctx context.Context, fqdn, value string) error {
-	if err := d.c.Set(ctx, d.z.Name, []desec.RRset{{Subname: desec.Sub("_acme-challenge", d.z.Sub), Type: "TXT", TTL: d.z.MinTTL, Records: []string{`"` + value + `"`}}}); err != nil {
+func (d *duckSolver) Present(ctx context.Context, fqdn, value string) error {
+	if err := d.c.SetTXT(ctx, d.sub, value); err != nil {
 		return err
 	}
-	d.s.trustedStep("Waiting for deSEC to publish the check record")
+	d.s.trustedStep("Waiting for DuckDNS to publish the check record")
 	wctx, cancel := context.WithTimeout(ctx, 2*time.Minute)
 	defer cancel()
-	desec.WaitTXT(wctx, fqdn, value)
+	duckdns.WaitTXT(wctx, fqdn, value)
 	d.s.trustedStep("Let's Encrypt is checking the name")
 	return nil
 }
 
-func (d *desecSolver) CleanUp(ctx context.Context, fqdn string) error {
+func (d *duckSolver) CleanUp(ctx context.Context, fqdn string) error {
 	ctx, cancel := context.WithTimeout(ctx, time.Minute)
 	defer cancel()
-	return d.c.Set(ctx, d.z.Name, []desec.RRset{{Subname: desec.Sub("_acme-challenge", d.z.Sub), Type: "TXT", Records: []string{}}})
+	return d.c.ClearTXT(ctx, d.sub)
 }
 
 func loadOrMakeKey(path string) (*ecdsa.PrivateKey, error) {
@@ -352,24 +344,6 @@ func trustedProblem(err error) string {
 		return "Let's Encrypt refused: " + p.Detail
 	}
 	return err.Error()
-}
-
-// validDNSName accepts lowercase host names like home.dedyn.io.
-func validDNSName(n string) bool {
-	if len(n) < 4 || len(n) > 253 || !strings.Contains(n, ".") {
-		return false
-	}
-	for _, l := range strings.Split(n, ".") {
-		if l == "" || len(l) > 63 || l[0] == '-' || l[len(l)-1] == '-' {
-			return false
-		}
-		for _, c := range l {
-			if !(c >= 'a' && c <= 'z' || c >= '0' && c <= '9' || c == '-') {
-				return false
-			}
-		}
-	}
-	return true
 }
 
 func validToken(tok string) bool {
@@ -423,12 +397,13 @@ func (s *Server) trustedAPI(w http.ResponseWriter, r *http.Request, u config.Use
 	if !readJSON(w, r, &req) {
 		return
 	}
-	req.Name = strings.TrimSuffix(strings.ToLower(strings.TrimSpace(req.Name)), ".")
-	req.Token = strings.TrimSpace(req.Token)
-	if !validDNSName(req.Name) {
-		jerr(w, 400, "Enter the full name from deSEC, for example myhome.dedyn.io")
+	sub := duckdns.Sub(req.Name)
+	if sub == "" {
+		jerr(w, 400, "Enter your DuckDNS name, for example myhome.duckdns.org")
 		return
 	}
+	req.Name = sub + duckdns.Suffix
+	req.Token = strings.TrimSpace(req.Token)
 	s.trust.mu.Lock()
 	old := s.trust.set
 	s.trust.mu.Unlock()
@@ -436,12 +411,12 @@ func (s *Server) trustedAPI(w http.ResponseWriter, r *http.Request, u config.Use
 		req.Token = old.Token // "Try again" with the saved token
 	}
 	if !validToken(req.Token) {
-		jerr(w, 400, "Paste the token deSEC gave you (letters, numbers, - and _).")
+		jerr(w, 400, "Paste the token shown at the top of duckdns.org after you sign in.")
 		return
 	}
 	ctx, cancel := context.WithTimeout(r.Context(), 20*time.Second)
 	defer cancel()
-	if _, err := desecClient(req.Token).FindZone(ctx, req.Name); err != nil {
+	if err := duckClient(req.Token).ClearTXT(ctx, sub); err != nil {
 		jerr(w, 400, err.Error())
 		return
 	}
