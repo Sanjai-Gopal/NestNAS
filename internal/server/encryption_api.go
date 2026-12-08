@@ -19,7 +19,7 @@ import (
 // that does not touch file contents, so an admin can log in and unlock.
 func lockExempt(p string) bool {
 	switch p {
-	case "/api/me", "/api/list", "/api/smart", "/api/system", "/api/password", "/api/shares", "/api/share/delete", "/api/network", "/api/network/scan", "/api/about", "/api/update", "/api/update/install", "/api/qr":
+	case "/api/me", "/api/list", "/api/smart", "/api/system", "/api/password", "/api/shares", "/api/share/delete", "/api/network", "/api/network/scan", "/api/about", "/api/update", "/api/update/install", "/api/trusted", "/api/trusted/off", "/api/qr":
 		return true
 	}
 	return strings.HasPrefix(p, "/api/vault") || strings.HasPrefix(p, "/api/users")
@@ -29,7 +29,7 @@ func lockExempt(p string) bool {
 // that an admin can sign in, see that the drive is missing and look at settings and health.
 func storageExempt(p string) bool {
 	switch p {
-	case "/api/me", "/api/system", "/api/monitor", "/api/vault", "/api/password", "/api/smart", "/api/storage", "/api/storage/browse", "/api/storage/mkdir", "/api/network", "/api/network/scan", "/api/about", "/api/update", "/api/update/install", "/api/qr":
+	case "/api/me", "/api/system", "/api/monitor", "/api/vault", "/api/password", "/api/smart", "/api/storage", "/api/storage/browse", "/api/storage/mkdir", "/api/network", "/api/network/scan", "/api/about", "/api/update", "/api/update/install", "/api/trusted", "/api/trusted/off", "/api/qr":
 		return true
 	}
 	return false

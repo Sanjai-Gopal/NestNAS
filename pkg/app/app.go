@@ -123,6 +123,8 @@ func Start(o Options) (*Instance, error) {
 			return nil, err
 		}
 		s.EnableTLS(o.TLSPort, mgr.CAPEM(), mgr.Fingerprint())
+		mgr.Override = s.TrustedCertificate
+		s.EnableTrusted()
 		in.TLSPort, in.CAPrint = o.TLSPort, mgr.Fingerprint()
 		if o.SetupPort > 0 {
 			setupLn, err := net.Listen("tcp", net.JoinHostPort(o.Listen, fmt.Sprint(o.SetupPort)))

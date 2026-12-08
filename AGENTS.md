@@ -51,8 +51,11 @@ internal/
     health.go             Health tab: speeds, drive, CPU, memory, battery, alerts
     network*.go           Network tab, Tailscale status
     devsetup.go           the certificate-only device-setup port
+    trusted.go            trusted address: deSEC name + Let's Encrypt certificate
     qrcode.go             /api/qr: QR code images of this NAS's addresses
   update/               GitHub release check and verified self-update
+  acme/                 Let's Encrypt client (dns-01), and acmetest/ a fake ACME server for tests
+  desec/                deSEC DNS API (records for the trusted address)
   qr/                   QR code encoder (byte mode, level M, SVG output) for the Connect a phone card
   config/               users, quotas, share links; JSON file, atomic writes, mutex
   auth/                 password hashing; hand-written PBKDF2, HKDF, scrypt (RFC-vector tested)
@@ -145,6 +148,13 @@ New server code goes in the file whose prefix matches its area; start a new pref
 - "Using NestNAS" comes from `noteClient`, called in `authed` and after a WebDAV login: address -> user and device kind from the User-Agent, kept 24 hours in memory only.
 - A scan makes one short TCP attempt per address of this computer's own **private** subnet (capped to 1024 addresses, else the /24 around it), 64 at a time, at most every 10 s. It never scans public ranges or anything beyond the local subnet; keep it that way. Names are reverse DNS from the router (cached 10 min). No MAC vendor database: don't guess what a device is.
 - Hotel, college and guest Wi-Fi often isolate clients; then only the router answers and the tab says so.
+
+## Trusted address (`trusted.go`, `internal/acme`, `internal/desec`)
+
+- Optional, admin only: the owner gives a name at deSEC (free, e.g. `home.dedyn.io`) and a deSEC token. NestNAS sets the name's A record to this computer's **private** LAN address (and removes AAAA), then gets a Let's Encrypt certificate with dns-01. `internal/acme` is a stdlib-only RFC 8555 client; `internal/acme/acmetest` is a fake ACME server that checks every signature, used by the tests.
+- The certificate is served only when the client asks for that name (SNI, via `tlsutil.Manager.Override`); IP addresses keep the NestNAS CA certificate. `deviceURLs` lists the trusted address first, so the QR code uses it.
+- Files live in `<home>/trusted/` (`settings.json` with the token and `key.pem` are 0600). The token is never returned by any API. Turning it off deletes the token and certificate.
+- Nothing is contacted until the owner turns it on; afterwards only when the LAN address changes or the certificate reaches two thirds of its life. Failures back off 30 minutes (6 hours for a refused token). Overrides for tests: `NESTNAS_ACME_DIR`, `NESTNAS_DESEC_API`.
 
 ## Updates (`internal/update`, `about.go`, `restart_*.go`)
 

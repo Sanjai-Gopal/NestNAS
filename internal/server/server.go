@@ -50,8 +50,9 @@ type Server struct {
 	moving       int32 // 1 while the storage is being moved to a new location
 	activeWrites int32 // uploads in progress
 	smove        storageMove
-	lan          netState // Network tab: recent NestNAS users by address, name cache, scans
-	upd          updater  // Settings: checking for and installing updates
+	lan          netState     // Network tab: recent NestNAS users by address, name cache, scans
+	upd          updater      // Settings: checking for and installing updates
+	trust        trustedState // trusted address: Let's Encrypt certificate for a deSEC name
 	convRunning  int32
 	thumbs       *thumbCache
 	thumbSem     chan struct{}
@@ -143,6 +144,8 @@ func New(st *config.Store, version string, port int) *Server {
 	m.HandleFunc("/api/update", s.adminOnly(s.updateCheck))
 	m.HandleFunc("/api/update/install", s.adminOnly(s.updateInstall))
 	m.HandleFunc("/api/network/scan", s.adminOnly(s.networkScan))
+	m.HandleFunc("/api/trusted", s.adminOnly(s.trustedAPI))
+	m.HandleFunc("/api/trusted/off", s.adminOnly(s.trustedOff))
 	m.HandleFunc("/api/shares", s.authed(s.listShares))
 	m.HandleFunc("/api/share", s.authed(s.createShare))
 	m.HandleFunc("/api/share/delete", s.authed(s.deleteShare))

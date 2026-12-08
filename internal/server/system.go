@@ -61,13 +61,18 @@ func (s *Server) system(w http.ResponseWriter, r *http.Request, u config.User) {
 		"disk_total":   total,
 		"allotted":     allotted,
 		"remote":       remoteStatus(),
+		"trusted":      s.trustedStatus(),
 	})
 }
 
 // deviceURLs are the addresses other devices should use: HTTPS when it is available.
 func (s *Server) deviceURLs() []string {
 	if s.TLSPort > 0 {
-		return LANURLsScheme("https", s.TLSPort)
+		urls := LANURLsScheme("https", s.TLSPort)
+		if t := s.trustedURL(); t != "" {
+			urls = append([]string{t}, urls...)
+		}
+		return urls
 	}
 	return LANURLs(s.Port)
 }

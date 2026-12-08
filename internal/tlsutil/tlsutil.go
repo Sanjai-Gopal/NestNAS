@@ -37,8 +37,13 @@ type Manager struct {
 
 	mu   sync.Mutex
 	leaf *tls.Certificate
-	ips  map[string]bool
-	exp  time.Time
+
+	ips map[string]bool
+	exp time.Time
+
+	// Override, if set, may return another certificate for a handshake (a publicly trusted
+	// one for the name the client asked for); nil means use the NestNAS certificate.
+	Override func(*tls.ClientHelloInfo) *tls.Certificate
 }
 
 // ifaceAddrs is a variable so tests can simulate a changing network.
@@ -250,6 +255,11 @@ func (m *Manager) TLSConfig() *tls.Config {
 		MinVersion:       tls.VersionTLS13,
 		CurvePreferences: []tls.CurveID{tls.X25519, tls.CurveP256},
 		GetCertificate: func(h *tls.ClientHelloInfo) (*tls.Certificate, error) {
+			if m.Override != nil {
+				if c := m.Override(h); c != nil {
+					return c, nil
+				}
+			}
 			var extra net.IP
 			if a, ok := h.Conn.LocalAddr().(*net.TCPAddr); ok {
 				extra = a.IP

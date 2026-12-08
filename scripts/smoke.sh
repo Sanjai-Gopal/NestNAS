@@ -294,6 +294,18 @@ chk "qr: signed-out visitors can't" "$(code "$B/api/qr?text=hello")" 401
 chk "qr: empty text is refused" "$(code -b $BJ "$B/api/qr?text=")" 400
 chk "qr: very long text is refused" "$(code -b $BJ "$B/api/qr?text=$(python3 -c 'print("a"*300)')")" 400
 chk "dashboard: Connect & security shows QR codes" "$(curl -s $B/ | grep -c '/api/qr?text=')" 1
+# --- trusted address (deSEC + Let's Encrypt). Turning it on contacts deSEC, so only the rules are tested ---
+chk "trusted: admins see that it is off" "$($C $B/api/trusted | python3 -c "import sys,json;d=json.load(sys.stdin);print(d['on'],d['name']=='',d['available'])")" "False True True"
+chk "trusted: the token never appears in the status" "$($C $B/api/system | grep -c token)" 0
+chk "trusted: someone who is not an admin can't see it" "$(code -b $BJ $B/api/trusted)" 403
+chk "trusted: signed-out visitors can't" "$(code $B/api/trusted)" 401
+chk "trusted: someone who is not an admin can't turn it on" "$(code -b $BJ -X POST -d '{"name":"a.dedyn.io","token":"abcdefghij"}' $B/api/trusted)" 403
+chk "trusted: a request from another website is refused" "$(code -b $J -X POST -H 'Origin: http://evil.example' -d '{"name":"a.dedyn.io","token":"abcdefghij"}' $B/api/trusted)" 403
+chk "trusted: an invalid name is refused before contacting anyone" "$(code -b $J -X POST -d '{"name":"not a name","token":"abcdefghij"}' $B/api/trusted)" 400
+chk "trusted: a missing token is refused" "$(code -b $J -X POST -d '{"name":"a.dedyn.io"}' $B/api/trusted)" 400
+chk "trusted: turning off needs POST" "$(code -b $J $B/api/trusted/off)" 405
+chk "trusted: turning off when it is off is fine" "$(code -b $J -X POST -d '{}' $B/api/trusted/off)" 200
+chk "dashboard: Connect & security offers a trusted address" "$(curl -s $B/ | grep -c '/api/trusted/off')" 1
 # --- device-setup port (plain HTTP, public certificate ONLY) ---
 D8="http://127.0.0.1:$SP"
 chk "setup port: landing page loads with the fingerprint" "$(curl -s $D8/ | grep -c "$(openssl x509 -in $CA -noout -fingerprint -sha256 | cut -d= -f2)")" 1

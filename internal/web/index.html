@@ -1365,15 +1365,32 @@ async function tabNetwork() {
 async function tabConnect() {
   const m = $("main"); const s = state.sys = await api("/api/system"); const t = s.tls, e = s.encryption, r = s.remote;
   const addr = s.urls[0] || "https://YOUR-IP:8443"; const base = addr; const hostport = base.replace(/^https?:\/\//, "");
-  const setupUrl = t.enabled && t.setup_urls && t.setup_urls[0];
+  const tr = s.trusted || {};
+  const setupUrl = t.enabled && !tr.on && t.setup_urls && t.setup_urls[0];
   const qrImg = (u, label) => `<img class="qrimg" src="/api/qr?text=${encodeURIComponent(u)}" alt="QR code for ${esc(label)}" width="176" height="176">`;
   const qrCard = s.urls.length ? `<div class="card">${cardHead("wifi", "Connect a phone")}
     <p class="small mute">Join the same Wi-Fi on the phone, then point its camera at ${setupUrl ? "these codes, in order" : "this code"}.</p>
     <div class="qrs">
       ${setupUrl ? `<div class="qr">${qrImg(setupUrl, "the setup page")}<div><b>1. Set up the phone</b><span>Once per phone. Installs NestNAS's certificate so the connection is trusted. On iPhone, open it in Safari.</span><code>${esc(setupUrl)}</code></div></div>` : ""}
-      <div class="qr">${qrImg(addr, "NestNAS")}<div><b>${setupUrl ? "2. " : ""}Open NestNAS</b><span>Sign in, then use Share → <i>Add to Home Screen</i> to keep it like an app.</span><code>${esc(addr)}</code></div></div>
+      <div class="qr">${qrImg(addr, "NestNAS")}<div><b>${setupUrl ? "2. " : ""}Open NestNAS</b><span>${tr.on ? "Nothing to install: the address has a trusted certificate. " : ""}Sign in, then use Share → <i>Add to Home Screen</i> to keep it like an app.</span><code>${esc(addr)}</code></div></div>
     </div></div>` : "";
-  m.innerHTML = head("", "", "Connect & security", "", "How your phones and computers reach this NAS, and how your files are protected.") + qrCard + `
+  const trPill = tr.busy ? `<span class="pill">Working</span>` : tr.on ? `<span class="pill ok">On</span>` : tr.name ? `<span class="pill bad">Not ready</span>` : `<span class="pill">Off</span>`;
+  const trCard = tr.available ? `<div class="card" id="trCard">${cardHead("check", "Open without warnings", trPill)}
+    ${tr.name ? `
+      <div class="trow" style="border-top:0;padding-top:4px"><div><b>${esc(tr.name)}</b><span>${tr.busy ? esc(tr.step || "Working") + "…" : tr.on ? `Trusted certificate from Let's Encrypt, renewed by itself (valid until ${esc(new Date(tr.expires).toLocaleDateString())}). Points to ${esc(tr.ip)}.` : esc(tr.message || "Setting up…")}</span></div></div>
+      ${tr.message && tr.on ? `<p class="small" style="color:var(--bad)">${esc(tr.message)}</p>` : ""}
+      <div class="toolbar">${tr.on ? `<button class="ghost" data-copy="${esc(tr.url)}">${ico("copy")} Copy address</button>` : ""}${!tr.busy && !tr.on ? `<button class="ghost" id="trRetry">Try again</button>` : ""}<button class="ghost" id="trOff">Turn off</button></div>
+      <p class="mute small">Works on your own network. A few routers block names that point to a home address; if a phone can't open it, use the steps below instead.</p>`
+    : `<p class="small">Give NestNAS a free name from deSEC and it gets a real certificate from Let's Encrypt. Phones and computers then open NestNAS with no warning and no certificate to install.</p>
+      <details><summary class="small">How to get a free name (about 2 minutes)</summary><ol class="small" style="margin:8px 0 0;padding-left:20px;line-height:1.7">
+        <li>Go to <b>desec.io</b> and sign up for a free <i>dynDNS</i> account. Pick a name such as <code>myhome.dedyn.io</code>.</li>
+        <li>Confirm your email. deSEC then shows a <b>token</b>: copy it (it is shown only once; you can make a new one under <i>Token management</i>).</li>
+        <li>Paste the name and the token below.</li></ol></details>
+      <label class="small" style="margin-top:12px">Name</label><input id="trName" placeholder="myhome.dedyn.io" autocomplete="off" spellcheck="false">
+      <label class="small">deSEC token</label><input id="trTok" type="password" autocomplete="off" spellcheck="false">
+      <div class="toolbar"><button id="trOn">${ico("check")} Turn on</button></div>
+      <p class="mute small">NestNAS points the name to this computer's home-network address and renews the certificate itself. The token stays on this computer. deSEC and Let's Encrypt are only contacted when the address changes or the certificate needs renewing.</p>`}</div>` : "";
+  m.innerHTML = head("", "", "Connect & security", "", "How your phones and computers reach this NAS, and how your files are protected.") + qrCard + trCard + `
   <div class="card">${cardHead("wifi", `Addresses`)}<p class="mute small">Open one of these on a phone or computer connected to the same network. A new device needs the certificate once (below).</p>
     ${s.urls.map(u => `<div class="trow" style="border-top:0;padding:6px 0"><code>${esc(u)}</code><button class="ghost" data-copy="${esc(u)}">${ico("copy")} Copy</button></div>`).join("") || "<div class='mute'>No network detected. Connect this computer to Wi-Fi or Ethernet.</div>"}</div>
   <div class="card">${cardHead("shield", `Add a phone or computer`, `<span class="pill ${t.enabled ? "ok" : "bad"}">${t.enabled ? "TLS 1.3 on" : "Off"}</span>`)}
@@ -1416,6 +1433,17 @@ async function tabConnect() {
       <p class="mute small">With encryption on, apps that read your files directly (such as Jellyfin's media library) can't be used; the web app and WebDAV work normally.</p>`
     : `<p class="small mute">With encryption off, files are stored as ordinary files that anyone with the drive can read. Turning it on converts the files already stored, in the background.</p>`}</div>`;
   m.querySelectorAll("[data-copy]").forEach(b => b.onclick = async () => { try { await navigator.clipboard.writeText(b.dataset.copy); toast("Copied"); } catch (er) { prompt("Copy this address:", b.dataset.copy); } });
+  const trOn = $("trOn"); if (trOn) trOn.onclick = guard(async () => {
+    trOn.disabled = true; trOn.textContent = "Checking…";
+    try { await api("/api/trusted", { body: { name: $("trName").value, token: $("trTok").value } }); } finally { trOn.disabled = false; trOn.textContent = "Turn on"; }
+    toast("Setting up. This takes about a minute."); tabConnect();
+  });
+  const trRetry = $("trRetry"); if (trRetry) trRetry.onclick = guard(async () => { await api("/api/trusted", { body: { name: tr.name } }); tabConnect(); });
+  const trOff = $("trOff"); if (trOff) trOff.onclick = guard(async () => {
+    if (!confirm("Stop using " + tr.name + "? Phones go back to needing the NestNAS certificate.")) return;
+    await api("/api/trusted/off", { body: {} }); toast("Turned off"); tabConnect();
+  });
+  if (tr.busy || (tr.name && !tr.on && !tr.message)) setTimeout(() => { if (state.tab === "connect" && $("trCard")) tabConnect(); }, 2500);
   const lk = $("lk"); if (lk) lk.onclick = guard(async () => {
     const p = prompt("Enter your passphrase or recovery key"); if (!p) return;
     await api("/api/vault/unlock", { body: { secret: p } }); toast("Files unlocked"); boot();
