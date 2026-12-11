@@ -1,0 +1,117 @@
+<svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 960 440" width="960" height="440" role="img" aria-labelledby="title desc">
+  <title id="title">NestNAS Architecture Diagram</title>
+  <desc id="desc">NestNAS connects phones, browsers, Android and desktop apps, and WebDAV clients on the left to the single Go NestNAS server in the middle (Auth, File API, Photo Search, Encryption, Health), backed by your storage drive and optional DuckDNS/Let's Encrypt and Tailscale on the right.</desc>
+  <style>
+    :root {
+      --bg: #05080c; --panel: #0a0f15; --panel2: #0f161e; --line: #1a2430;
+      --text: #e8f1f8; --mute: #8da2b5; --accent: #6dc8ff; --ok: #6fe3c1;
+    }
+    @media (prefers-color-scheme: light) {
+      :root {
+        --bg: #f5f8fc; --panel: #ffffff; --panel2: #eef3f8; --line: #d5e0eb;
+        --text: #0d1722; --mute: #47596b; --accent: #005fa3; --ok: #0b7a5c;
+      }
+    }
+    .bg { fill: var(--bg); }
+    .box { fill: var(--panel); stroke: var(--line); stroke-width: 1.5; rx: 14; }
+    .inner { fill: var(--panel2); stroke: var(--line); stroke-width: 1.2; rx: 10; }
+    .core { fill: var(--panel); stroke: var(--accent); stroke-width: 1.8; rx: 16; }
+    .t { font-family: system-ui, -apple-system, "Segoe UI", Roboto, sans-serif; fill: var(--text); font-size: 14px; font-weight: 600; }
+    .s { font-family: system-ui, -apple-system, "Segoe UI", Roboto, sans-serif; fill: var(--mute); font-size: 11.5px; }
+    .h { font-family: system-ui, -apple-system, "Segoe UI", Roboto, sans-serif; fill: var(--accent); font-size: 11px; font-weight: 700; letter-spacing: 0.08em; text-transform: uppercase; }
+    .ok { font-family: system-ui, -apple-system, "Segoe UI", Roboto, sans-serif; fill: var(--ok); font-size: 11px; font-weight: 600; }
+    .arr { stroke: var(--accent); stroke-width: 1.6; fill: none; marker-end: url(#arrow); opacity: 0.85; }
+    .arr-dash { stroke: var(--mute); stroke-width: 1.4; stroke-dasharray: 5 4; fill: none; marker-end: url(#arrow-mute); opacity: 0.8; }
+  </style>
+  <defs>
+    <marker id="arrow" viewBox="0 0 10 10" refX="8" refY="5" markerWidth="6" markerHeight="6" orient="auto-start-reverse">
+      <path d="M1 1l8 4-8 4z" fill="var(--accent)"/>
+    </marker>
+    <marker id="arrow-mute" viewBox="0 0 10 10" refX="8" refY="5" markerWidth="6" markerHeight="6" orient="auto-start-reverse">
+      <path d="M1 1l8 4-8 4z" fill="var(--mute)"/>
+    </marker>
+  </defs>
+
+  <rect class="bg" width="960" height="440" rx="16"/>
+
+  <!-- Column 1: Clients -->
+  <text class="h" x="32" y="34">Clients (LAN or Tailscale)</text>
+
+  <rect class="box" x="28" y="48" width="224" height="62"/>
+  <text class="t" x="44" y="75">Web Browser</text>
+  <text class="s" x="44" y="94">Dashboard (vanilla JS, PWA)</text>
+
+  <rect class="box" x="28" y="122" width="224" height="62"/>
+  <text class="t" x="44" y="149">Phone &amp; Tablet</text>
+  <text class="s" x="44" y="168">QR pairing, Wi-Fi photo backup</text>
+
+  <rect class="box" x="28" y="196" width="224" height="62"/>
+  <text class="t" x="44" y="223">Android App</text>
+  <text class="s" x="44" y="242">WebView with pinned local CA</text>
+
+  <rect class="box" x="28" y="270" width="224" height="62"/>
+  <text class="t" x="44" y="297">Desktop App</text>
+  <text class="s" x="44" y="316">Native window (Wails)</text>
+
+  <rect class="box" x="28" y="344" width="224" height="62"/>
+  <text class="t" x="44" y="371">Finder / Explorer / Linux</text>
+  <text class="s" x="44" y="390">Built-in WebDAV network drive</text>
+
+  <!-- Arrows Left -> Center -->
+  <path class="arr" d="M252 79 L322 140"/>
+  <path class="arr" d="M252 153 L322 175"/>
+  <path class="arr" d="M252 227 L322 220"/>
+  <path class="arr" d="M252 301 L322 265"/>
+  <path class="arr" d="M252 375 L322 310"/>
+
+  <!-- Column 2: NestNAS Server -->
+  <rect class="core" x="328" y="38" width="304" height="374"/>
+  <text class="h" x="348" y="64">NestNAS Server (Single Go Binary)</text>
+  <text class="s" x="348" y="82">HTTP on localhost · TLS 1.3 on LAN · zero config</text>
+
+  <rect class="inner" x="346" y="98" width="268" height="52"/>
+  <text class="t" x="362" y="121">File API &amp; WebDAV</text>
+  <text class="s" x="362" y="139">Upload, preview, trash, versions, snapshots</text>
+
+  <rect class="inner" x="346" y="160" width="268" height="52"/>
+  <text class="t" x="362" y="183">Auth &amp; Local CA</text>
+  <text class="s" x="362" y="201">PBKDF2, per-user quotas, share links</text>
+
+  <rect class="inner" x="346" y="222" width="268" height="52"/>
+  <text class="t" x="362" y="245">At-Rest Encryption</text>
+  <text class="s" x="362" y="263">AES-256 (NNE1) toggle, recovery key</text>
+
+  <rect class="inner" x="346" y="284" width="268" height="52"/>
+  <text class="t" x="362" y="307">Photo Search &amp; People</text>
+  <text class="s" x="362" y="325">Pure-Go CLIP &amp; ONNX face grouping</text>
+
+  <rect class="inner" x="346" y="346" width="268" height="52"/>
+  <text class="t" x="362" y="369">Health &amp; Network</text>
+  <text class="s" x="362" y="387">Transfer speeds, SMART, LAN discovery</text>
+
+  <!-- Arrows Center -> Right -->
+  <path class="arr" d="M632 135 L702 102"/>
+  <path class="arr-dash" d="M632 225 L702 225"/>
+  <path class="arr-dash" d="M632 325 L702 342"/>
+
+  <!-- Column 3: Storage & Extras -->
+  <text class="h" x="708" y="34">Storage &amp; Optional Extras</text>
+
+  <rect class="box" x="708" y="48" width="224" height="106"/>
+  <text class="ok" x="724" y="70">REQUIRED</text>
+  <text class="t" x="724" y="92">Your Storage Drive</text>
+  <text class="s" x="724" y="112">Internal disk or external USB</text>
+  <text class="s" x="724" y="129">Auto-relocates when replugged</text>
+
+  <rect class="box" x="708" y="170" width="224" height="108"/>
+  <text class="h" x="724" y="192">OPTIONAL</text>
+  <text class="t" x="724" y="214">DuckDNS + Let's Encrypt</text>
+  <text class="s" x="724" y="234">Trusted HTTPS via DNS-01</text>
+  <text class="s" x="724" y="251">No browser cert warnings</text>
+
+  <rect class="box" x="708" y="294" width="224" height="108"/>
+  <text class="h" x="724" y="316">OPTIONAL</text>
+  <text class="t" x="724" y="338">Tailscale</text>
+  <text class="s" x="724" y="358">Reach your NAS away from home</text>
+  <text class="s" x="724" y="375">No router port forwarding</text>
+</svg>

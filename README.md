@@ -17,6 +17,10 @@ Your own self-hosted drive for files, images and videos, in one small program.</
 
 NestNAS turns a laptop, an old PC or a Raspberry Pi into a home NAS. Your files and photos stay on your own drive, and every phone and computer in the house can reach them. Setup takes two minutes in the browser, and everything after that happens in the same web page.
 
+## How it works
+
+<p align="center"><img src="assets/architecture.svg" alt="NestNAS architecture: phones, browsers, Android/desktop apps, and WebDAV clients connect over LAN or Tailscale to the single Go NestNAS server (File API, Auth &amp; Local CA, Encryption, Photo Search, Health), backed by your storage drive and optional DuckDNS/Let's Encrypt and Tailscale." width="900"></p>
+
 ## Features
 
 - **Files, everywhere:** a web file manager that works on any phone or computer, plus a network drive for Finder, Explorer and Linux.
