@@ -436,8 +436,52 @@ async function api(path, opts = {}) {
   if (!r.ok) throw new Error(j.error || ("Error " + r.status));
   return j;
 }
-function toast(msg) { const t = document.createElement("div"); t.className = "toast"; t.textContent = msg; document.body.appendChild(t); setTimeout(() => t.remove(), 3500); }
+function toast(msg) { const t = document.createElement("div"); t.className = "toast"; t.setAttribute("role", "status"); t.setAttribute("aria-live", "polite"); t.textContent = msg; document.body.appendChild(t); setTimeout(() => t.remove(), 3500); }
 const guard = fn => async (...a) => { try { await fn(...a); } catch (e) { toast(e.message); } };
+function makeBtn(el, fn) {
+  if (!el) return;
+  if (!el.hasAttribute("tabindex")) el.setAttribute("tabindex", "0");
+  if (!el.hasAttribute("role")) el.setAttribute("role", "button");
+  el.onkeydown = e => { if (e.key === "Enter" || e.key === " ") { e.preventDefault(); fn(e); } };
+}
+function trapDialog(ov, onClose, label) {
+  const prev = document.activeElement;
+  const dlg = ov.querySelector(".sheet,.viewer") || ov;
+  dlg.setAttribute("role", "dialog");
+  dlg.setAttribute("aria-modal", "true");
+  if (label) dlg.setAttribute("aria-label", label);
+  if (!dlg.hasAttribute("tabindex")) dlg.setAttribute("tabindex", "-1");
+  const focusables = () => [...ov.querySelectorAll('button:not([disabled]),[href],input:not([disabled]),select:not([disabled]),textarea:not([disabled]),[tabindex]:not([tabindex="-1"])')].filter(el => el.offsetParent !== null || el === document.activeElement);
+  const onKey = e => {
+    if (e.key === "Escape") { e.preventDefault(); e.stopPropagation(); close(); return; }
+    if (e.key !== "Tab") return;
+    const list = focusables();
+    if (!list.length) { e.preventDefault(); dlg.focus(); return; }
+    const first = list[0], last = list[list.length - 1];
+    if (e.shiftKey && (document.activeElement === first || !ov.contains(document.activeElement))) { e.preventDefault(); last.focus(); }
+    else if (!e.shiftKey && (document.activeElement === last || !ov.contains(document.activeElement))) { e.preventDefault(); first.focus(); }
+  };
+  let closed = false;
+  const rawRemove = ov.remove.bind(ov);
+  const cleanup = () => {
+    if (closed) return;
+    closed = true;
+    document.removeEventListener("keydown", onKey, true);
+    rawRemove();
+    if (prev && typeof prev.focus === "function" && prev.isConnected) prev.focus();
+  };
+  ov.remove = cleanup;
+  const close = () => { if (onClose) onClose(); else cleanup(); };
+  document.addEventListener("keydown", onKey, true);
+  requestAnimationFrame(() => {
+    if (closed) return;
+    if (!ov.contains(document.activeElement)) {
+      const f = focusables()[0] || dlg;
+      f.focus();
+    }
+  });
+  return close;
+}
 const $ = id => document.getElementById(id);
 
 // A soft spotlight that follows the pointer across cards.
@@ -598,14 +642,15 @@ function pickFolder(start, onPick) {
       q("places").innerHTML = pl.map((p, i) => `<button class="ghost" data-pl="${i}" style="padding:6px 12px;font-size:13px;min-height:0">${ico(i ? "drive" : "home")} ${esc(p.name)}${p.free ? " · " + fmt(p.free) + " free" : ""}${p.removable ? " · external" : ""}</button>`).join("");
       q("places").querySelectorAll("[data-pl]").forEach(b => b.onclick = () => load(pl[+b.dataset.pl].path));
       q("ok").disabled = !d.writable;
-      q("list").innerHTML = d.dirs.length ? d.dirs.map((x, i) => `<div class="dirrow" data-i="${i}">${ico("folder")}<span>${esc(x.name)}</span></div>`).join("") : `<div class="mute" style="padding:14px">No folders here. Use "New folder" or choose this one.</div>`;
-      q("list").querySelectorAll("[data-i]").forEach(el => el.onclick = () => load(cur.replace(/\/$/, "") + "/" + d.dirs[+el.dataset.i].name));
+      q("list").innerHTML = d.dirs.length ? d.dirs.map((x, i) => `<div class="dirrow" tabindex="0" role="button" data-i="${i}">${ico("folder")}<span>${esc(x.name)}</span></div>`).join("") : `<div class="mute" style="padding:14px">No folders here. Use "New folder" or choose this one.</div>`;
+      q("list").querySelectorAll("[data-i]").forEach(el => { const go = () => load(cur.replace(/\/$/, "") + "/" + d.dirs[+el.dataset.i].name); el.onclick = go; makeBtn(el, go); });
     } catch (e) { q("perr").textContent = e.message; }
   }
   q("up").onclick = () => parent && load(parent);
   q("nf").onclick = async () => { const n = prompt("New folder name"); if (!n) return; try { await api("/api/setup/mkdir", { body: { path: cur, name: n } }); load(cur.replace(/\/$/, "") + "/" + n); } catch (e) { q("perr").textContent = e.message; } };
   q("cancel").onclick = () => ov.remove();
   q("ok").onclick = () => { onPick(cur); ov.remove(); };
+  trapDialog(ov, () => ov.remove(), "Choose storage folder");
   load(start);
 }
 
@@ -627,7 +672,7 @@ function viewShell() {
   if (location.hash !== "#" + state.tab) history.replaceState(null, "", "#" + state.tab);
   const tabs = TABS.filter(t => !t[2] || state.me.admin);
   $app.innerHTML = `<header class="top"><div class="brand">${NEST}<span>NestNAS</span></div>
-    <nav aria-label="Sections">${tabs.map(t => `<button class="nv ${PRIMARY.includes(t[0]) ? "pri" : "sec"} ${state.tab === t[0] ? "on" : ""}" data-t="${t[0]}" title="${t[1]}"><span class="ti">${ico(t[3])}</span><span class="tl">${t[1]}</span></button>`).join("")}<button class="nv morebtn ${PRIMARY.includes(state.tab) ? "" : "on"}" id="more"><span class="ti">${ico("more")}</span><span class="tl">More</span></button></nav>
+    <nav aria-label="Sections">${tabs.map(t => `<button class="nv ${PRIMARY.includes(t[0]) ? "pri" : "sec"} ${state.tab === t[0] ? "on" : ""}" data-t="${t[0]}" title="${t[1]}"${state.tab === t[0] ? ' aria-current="page"' : ""}><span class="ti">${ico(t[3])}</span><span class="tl">${t[1]}</span></button>`).join("")}<button class="nv morebtn ${PRIMARY.includes(state.tab) ? "" : "on"}" id="more"><span class="ti">${ico("more")}</span><span class="tl">More</span></button></nav>
     <div class="who"><span class="avatar">${esc(state.me.name.slice(0, 1))}</span><span class="nm">${esc(state.me.name)}</span><button class="ib" id="out" title="Log out" aria-label="Log out">${ico("logout")}</button></div></header>
     ${state.moving ? `<div class="card" style="border-color:var(--accent);max-width:1040px;margin:16px auto 0;padding:16px 20px">${ico("drive")} Your storage is being moved to a new location. Files are paused until it finishes; this page carries on by itself.</div>` : ""}
     ${state.storageOk || state.moving ? "" : `<div class="card" style="border-color:var(--bad);color:var(--bad);max-width:1040px;margin:16px auto 0;padding:16px 20px">${ico("drive")} Your storage drive isn't connected. Plug it back in and this page continues by itself. Nothing is being saved to this computer's own disk in the meantime.</div>`}
@@ -653,6 +698,7 @@ function sheet(title, actions) {
   ov.onclick = e => { if (e.target === ov) close(); };
   ov.querySelector("#sx").onclick = close;
   ov.querySelectorAll("[data-i]").forEach(b => b.onclick = () => { close(); actions[+b.dataset.i].run(); });
+  trapDialog(ov, close, title);
 }
 
 /* ---------------- Files ---------------- */
@@ -689,10 +735,10 @@ async function tabFiles() {
     <div class="drop" id="drop">${ico("upload")} Drop files here to upload</div><div id="prog"></div>
     <div class="flist" id="tbl"><div class="fhead mono"><span>Name</span><span class="h-sz">Size</span><span class="h-dt">Modified</span><span></span></div><div id="rows"></div></div><div class="gal" id="gal" hidden></div></div>`;
   const parts = state.path.split("/").filter(Boolean);
-  let acc = ""; let html = `<a data-p="" style="display:inline-flex;align-items:center;gap:6px">${ico("home")} Home</a>`;
-  parts.forEach(p => { acc += "/" + p; html += `${ico("chev")}<a data-p="${esc(acc)}">${esc(p)}</a>`; });
+  let acc = ""; let html = `<a data-p="" tabindex="0" role="button" style="display:inline-flex;align-items:center;gap:6px">${ico("home")} Home</a>`;
+  parts.forEach(p => { acc += "/" + p; html += `${ico("chev")}<a data-p="${esc(acc)}" tabindex="0" role="button">${esc(p)}</a>`; });
   $("crumbs").innerHTML = html;
-  $("crumbs").querySelectorAll("a").forEach(a => a.onclick = () => { state.path = a.dataset.p; tabFiles(); });
+  $("crumbs").querySelectorAll("a").forEach(a => { const go = () => { state.path = a.dataset.p; tabFiles(); }; a.onclick = go; makeBtn(a, go); });
   const ul = $("ul"); if (ul) ul.onclick = unlockPanel;
   $("mk").onclick = guard(async () => { const n = prompt("Folder name"); if (!n) return; await api("/api/mkdir", { body: { path: state.path + "/" + n } }); tabFiles(); });
   $("up").onclick = () => $("file").click();
@@ -781,11 +827,11 @@ async function tabFiles() {
   if (!data.items.length) { rows.innerHTML = emptyHTML; gal.innerHTML = emptyHTML; }
   if (gallery) {
     groups.forEach(g => { addHead(gal, g); g.items.forEach(it => {
-      const c = document.createElement("div"); c.className = "gcard";
+      const c = document.createElement("div"); c.className = "gcard"; c.setAttribute("tabindex", "0"); c.setAttribute("role", "button"); c.setAttribute("aria-label", it.name);
       const fallback = `<span class="gico k-${iconKind(it)}">${ico(iconKind(it))}</span>`;
       c.innerHTML = `<div class="gimg">${chkHTML(it)}${hasThumb(it) ? `<img loading="lazy" alt="" src="${thumb(it, 320)}">` : fallback}</div><div class="gname">${esc(it.name)}</div>`;
       const img = c.querySelector("img"); if (img) img.onerror = () => { img.remove(); c.querySelector(".gimg").insertAdjacentHTML("beforeend", fallback); };
-      c.onclick = ev => clickIt(it, ev); gal.appendChild(c); wire(c, it);
+      c.onclick = ev => clickIt(it, ev); c.onkeydown = e => { if (e.target.closest(".chk")) return; if (e.key === "Enter") clickIt(it, e); else if (e.key === " ") { e.preventDefault(); toggle(it, e.shiftKey); } }; gal.appendChild(c); wire(c, it);
     }); });
     refreshSel();
     return;
@@ -843,10 +889,10 @@ function moveDialog(paths) {
     cur = p; const d = await api("/api/list?path=" + encodeURIComponent(p));
     $("md-path").textContent = "Home" + (p || "");
     const dirs = d.items.filter(i => i.dir);
-    $("md-list").innerHTML = (p ? `<div class="trow" data-up="1" style="cursor:pointer;border-top:0;padding:10px 12px"><div><b>.. up</b></div></div>` : "") +
-      (dirs.map(i => { const fp = p + "/" + i.name, no = inside(fp); return `<div class="trow" ${no ? "" : `data-d="${esc(i.name)}"`} style="padding:10px 12px;${no ? "opacity:.4" : "cursor:pointer"}"><div><b style="display:flex;gap:8px;align-items:center">${ico("folder")} ${esc(i.name)}</b></div></div>`; }).join("") || `<p class="small mute" style="padding:10px 12px">No folders here. Create one, or move here.</p>`);
-    const up = $("md-list").querySelector("[data-up]"); if (up) up.onclick = () => load(p.slice(0, p.lastIndexOf("/")));
-    $("md-list").querySelectorAll("[data-d]").forEach(x => x.onclick = () => load(p + "/" + x.dataset.d));
+    $("md-list").innerHTML = (p ? `<div class="trow" data-up="1" tabindex="0" role="button" style="cursor:pointer;border-top:0;padding:10px 12px"><div><b>.. up</b></div></div>` : "") +
+      (dirs.map(i => { const fp = p + "/" + i.name, no = inside(fp); return `<div class="trow" ${no ? "" : `data-d="${esc(i.name)}" tabindex="0" role="button"`} style="padding:10px 12px;${no ? "opacity:.4" : "cursor:pointer"}"><div><b style="display:flex;gap:8px;align-items:center">${ico("folder")} ${esc(i.name)}</b></div></div>`; }).join("") || `<p class="small mute" style="padding:10px 12px">No folders here. Create one, or move here.</p>`);
+    const up = $("md-list").querySelector("[data-up]"); if (up) { const goUp = () => load(p.slice(0, p.lastIndexOf("/"))); up.onclick = goUp; makeBtn(up, goUp); }
+    $("md-list").querySelectorAll("[data-d]").forEach(x => { const goD = () => load(p + "/" + x.dataset.d); x.onclick = goD; makeBtn(x, goD); });
     $("md-go").disabled = inside(p) || paths.every(x => x.slice(0, x.lastIndexOf("/")) === p);
   });
   $("md-new").onclick = guard(async () => { const n = prompt("Folder name"); if (!n) return; await api("/api/mkdir", { body: { path: cur + "/" + n } }); load(cur + "/" + n); });
@@ -907,9 +953,11 @@ function openViewer(items, start) {
     }).catch(() => {});
   }
   const go = d => { i = (i + d + items.length) % items.length; show(); };
-  const close = () => { document.removeEventListener("keydown", key); ov.remove(); };
-  const key = e => { if (e.key === "Escape") close(); else if (e.key === "ArrowRight") go(1); else if (e.key === "ArrowLeft") go(-1); };
+  let close;
+  const key = e => { if (e.key === "ArrowRight") go(1); else if (e.key === "ArrowLeft") go(-1); };
   document.addEventListener("keydown", key);
+  close = () => { document.removeEventListener("keydown", key); ov.remove(); };
+  trapDialog(ov, close, "File preview");
   q("vx").onclick = close; q("vp").onclick = () => go(-1); q("vn").onclick = () => go(1);
   q("vd").onclick = () => { location.href = "/api/download?path=" + encodeURIComponent(items[i].path); };
   let sx = null;
@@ -1262,11 +1310,11 @@ async function tabSearch() {
     if (d.text.length) html += `<div class="ghead" style="padding-left:6px"><span>Inside files</span><small>${d.text.length}</small></div><div class="card" style="padding:6px 10px">${d.text.map((f, i) => `<div class="trow" data-t="${i}" style="cursor:pointer;border-top:${i ? "1px" : "0"} solid var(--line)"><div><b>${esc(f.name)}</b><span>${esc(f.snippet)}</span></div></div>`).join("")}</div>`;
     if (!html.trim() || (!d.photos.length && !d.files.length && !d.text.length && !(d.people && d.people.length))) html += `<div class="empty">${NEST}<b>Nothing found for "${esc(q)}"</b><span>${state.smartOn ? "Try different words." : "Turn on smart search above to find photos by what they show."}</span></div>`;
     $("sres").innerHTML = html;
-    $("sres").querySelectorAll("[data-pp]").forEach(c => c.onclick = () => { state.person = c.dataset.pp; state.tab = "people"; viewShell(); });
-    $("sres").querySelectorAll("[data-i]").forEach(c => c.onclick = () => openViewer(photos, +c.dataset.i));
+    $("sres").querySelectorAll("[data-pp]").forEach(c => { const go = () => { state.person = c.dataset.pp; state.tab = "people"; viewShell(); }; c.onclick = go; makeBtn(c, go); });
+    $("sres").querySelectorAll("[data-i]").forEach(c => { const go = () => openViewer(photos, +c.dataset.i); c.onclick = go; makeBtn(c, go); });
     const goto = f => { const dir = f.dir ? f.path : f.path.slice(0, f.path.lastIndexOf("/")); state.path = dir; state.sel.clear(); state.tab = "files"; viewShell(); };
-    $("sres").querySelectorAll("[data-f]").forEach(r => r.onclick = () => goto(d.files[+r.dataset.f]));
-    $("sres").querySelectorAll("[data-t]").forEach(r => r.onclick = () => goto(d.text[+r.dataset.t]));
+    $("sres").querySelectorAll("[data-f]").forEach(r => { const go = () => goto(d.files[+r.dataset.f]); r.onclick = go; makeBtn(r, go); });
+    $("sres").querySelectorAll("[data-t]").forEach(r => { const go = () => goto(d.text[+r.dataset.t]); r.onclick = go; makeBtn(r, go); });
     const more = $("smore"); if (more) more.onclick = () => run(true);
   });
   $("sf").onsubmit = e => { e.preventDefault(); run(false); };
@@ -1284,7 +1332,7 @@ async function tabPeople() {
     : !d.people.length ? `<div class="card"><div class="empty" style="padding:30px 0">${NEST}<b>No faces yet</b><span>Photos are checked in the background. Faces appear here as they are found.</span></div></div>`
     : `<div class="toolbar" style="margin:0 0 6px"><span style="flex:1"></span><button class="ghost ${state.showHidden ? "on" : ""}" id="ph">Show hidden</button></div>
     <div class="gal" style="grid-template-columns:repeat(auto-fill,minmax(150px,1fr))">${d.people.map(p => `<div class="gcard" data-p="${esc(p.id)}" style="padding:14px;text-align:center;${p.hidden ? "opacity:.5" : ""}"><div style="width:100%;max-width:112px;margin:0 auto">${face(p.cover)}</div><div class="gname" style="padding-top:10px"><b>${p.name ? esc(p.name) : "<span class=mute>Add a name</span>"}</b><br><span class="small mute">${p.photos} photo${p.photos === 1 ? "" : "s"}</span></div></div>`).join("")}</div>`);
-  m.querySelectorAll("[data-p]").forEach(c => c.onclick = () => { state.person = c.dataset.p; tabPeople(); });
+  m.querySelectorAll("[data-p]").forEach(c => { const go = () => { state.person = c.dataset.p; tabPeople(); }; c.onclick = go; makeBtn(c, go); });
   const ph = $("ph"); if (ph) ph.onclick = () => { state.showHidden = !state.showHidden; tabPeople(); };
 }
 
@@ -1310,7 +1358,7 @@ async function personView(id) {
     sheet("Merge into", others.slice(0, 30).map(p => ({ icon: "smile", label: (p.name || "Unnamed") + ` (${p.photos})`, run: guard(async () => { await api("/api/people/edit", { body: { op: "merge", id, to: p.id } }); state.person = p.id; personView(p.id); }) })));
   };
   $("ph2").onclick = guard(async () => { await api("/api/people/edit", { body: { op: "hide", id, hidden: !d.hidden } }); if (!d.hidden) { state.person = null; tabPeople(); } else personView(id); });
-  m.querySelectorAll("[data-i]").forEach(c => c.onclick = () => openViewer(photos, +c.dataset.i));
+  m.querySelectorAll("[data-i]").forEach(c => { const go = ev => { if (ev.target.closest("[data-x]")) return; openViewer(photos, +c.dataset.i); }; c.onclick = go; makeBtn(c, go); });
   m.querySelectorAll("[data-x]").forEach(b => b.onclick = guard(async ev => { ev.stopPropagation(); const p = d.photos[+b.dataset.x]; if (confirm("Remove this photo from " + (d.name || "this person") + "?")) { await api("/api/people/edit", { body: { op: "notthis", id, face: p.face } }); personView(id); } }));
 }
 
@@ -1482,6 +1530,7 @@ function modal(html) {
   ov.innerHTML = `<div class="sheet" style="padding-bottom:22px">${html}</div>`;
   document.body.appendChild(ov);
   ov.onclick = ev => { if (ev.target === ov) ov.remove(); };
+  trapDialog(ov, () => ov.remove());
   return ov;
 }
 
@@ -1618,10 +1667,10 @@ function pickStorage(cur) {
     $("sp-info").textContent = `${fmt(d.free)} free of ${fmt(d.total)}${d.fs ? " · " + d.fs : ""}${d.note ? " · " + d.note : ""}${d.writable ? "" : " · not writable"}`;
     $("sp-places").innerHTML = d.places.map((pl, i) => `<button class="ghost" data-pl="${i}">${ico("drive")} ${esc(pl.name)}</button>`).join("");
     $("sp-places").querySelectorAll("[data-pl]").forEach(x => x.onclick = () => load(d.places[+x.dataset.pl].path));
-    $("sp-list").innerHTML = (d.parent ? `<div class="trow" data-up="1" style="cursor:pointer;border-top:0;padding:10px 12px"><div><b>.. up</b></div></div>` : "") +
-      (d.dirs.map(x => `<div class="trow" data-d="${esc(x.name)}" style="cursor:pointer;padding:10px 12px"><div><b style="display:flex;gap:8px;align-items:center">${ico("folder")} ${esc(x.name)}</b></div></div>`).join("") || `<p class="small mute" style="padding:10px 12px">No folders here.</p>`);
-    const up = $("sp-list").querySelector("[data-up]"); if (up) up.onclick = () => load(d.parent);
-    $("sp-list").querySelectorAll("[data-d]").forEach(x => x.onclick = () => load(d.path.replace(/\/$/, "") + "/" + x.dataset.d));
+    $("sp-list").innerHTML = (d.parent ? `<div class="trow" data-up="1" tabindex="0" role="button" style="cursor:pointer;border-top:0;padding:10px 12px"><div><b>.. up</b></div></div>` : "") +
+      (d.dirs.map(x => `<div class="trow" data-d="${esc(x.name)}" tabindex="0" role="button" style="cursor:pointer;padding:10px 12px"><div><b style="display:flex;gap:8px;align-items:center">${ico("folder")} ${esc(x.name)}</b></div></div>`).join("") || `<p class="small mute" style="padding:10px 12px">No folders here.</p>`);
+    const up = $("sp-list").querySelector("[data-up]"); if (up) { const goUp = () => load(d.parent); up.onclick = goUp; makeBtn(up, goUp); }
+    $("sp-list").querySelectorAll("[data-d]").forEach(x => { const goD = () => load(d.path.replace(/\/$/, "") + "/" + x.dataset.d); x.onclick = goD; makeBtn(x, goD); });
   });
   $("sp-new").onclick = guard(async () => { const n = prompt("Folder name", "NestNAS"); if (!n) return; await api("/api/storage/mkdir", { body: { path, name: n } }); load(path.replace(/\/$/, "") + "/" + n); });
   $("sp-go").onclick = async () => {
