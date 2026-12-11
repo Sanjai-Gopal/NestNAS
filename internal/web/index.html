@@ -29,8 +29,8 @@
   --ease:cubic-bezier(.2,.8,.2,1);
 }
 *,*::before,*::after{box-sizing:border-box}
-html{-webkit-text-size-adjust:100%}
-body{margin:0;font:400 15px/1.55 var(--sans);background:var(--bg);color:var(--text);-webkit-font-smoothing:antialiased;overflow-x:hidden;min-height:100vh;-webkit-tap-highlight-color:transparent}
+html{scroll-padding-top:76px;-webkit-text-size-adjust:100%}
+body{margin:0;font:400 15px/1.55 var(--sans);background:var(--bg);color:var(--text);-webkit-font-smoothing:antialiased;overflow-x:hidden;max-width:100%;min-height:100vh;-webkit-tap-highlight-color:transparent}
 body::before{content:"";position:fixed;inset:0;z-index:0;pointer-events:none;background:radial-gradient(60vw 50vh at 8% -6%,var(--orb1),transparent 70%),radial-gradient(50vw 50vh at 102% 42%,var(--orb2),transparent 70%),radial-gradient(60vw 50vh at 40% 112%,var(--orb3),transparent 70%)}
 body::after{content:"";position:fixed;inset:0;z-index:70;pointer-events:none;opacity:var(--grain);mix-blend-mode:overlay;background-image:url("data:image/svg+xml;utf8,<svg xmlns='http://www.w3.org/2000/svg' width='200' height='200'><filter id='n'><feTurbulence type='fractalNoise' baseFrequency='.9' numOctaves='2' stitchTiles='stitch'/><feColorMatrix values='0 0 0 0 1  0 0 0 0 1  0 0 0 0 1  0 0 0 .9 0'/></filter><rect width='100%' height='100%' filter='url(%23n)'/></svg>")}
 #app{position:relative;z-index:1}
@@ -271,7 +271,8 @@ button.ghost.on{background:var(--tint);color:var(--accent);border-color:var(--ac
 .kv>*:nth-last-child(-n+2){border-bottom:0}
 .bar{height:11px;background:var(--line);border-radius:11px;overflow:hidden}
 .bar>div{height:100%;background:linear-gradient(90deg,var(--ok),var(--accent));border-radius:11px;transition:width .4s}
-.users-add{max-width:560px}
+.pathpick{display:flex;gap:8px;flex-wrap:wrap}
+.pathpick input{flex:1 1 200px;min-width:0}
 
 /* ---------- phones ---------- */
 @media (hover:none) and (pointer:coarse){.drop{display:none}.acts{opacity:1}}
@@ -279,10 +280,20 @@ button.ghost.on{background:var(--tint);color:var(--accent);border-color:var(--ac
   .fhead,.frow{grid-template-columns:minmax(0,1fr) 90px 188px}
   .fdt,.fhead .h-dt{display:none}
 }
+.users-add{max-width:560px}
 @media (max-width:640px){
   body{font-size:16px}
   input,select{font-size:16px}
   button{min-height:44px}
+  .ib,.morerow{width:44px;height:44px;min-width:44px;min-height:44px}
+  .seg button{min-width:44px;min-height:44px;padding:8px 12px}
+  .chk{position:relative}
+  .chk::after{content:"";position:absolute;inset:-11px}
+  .crumbs a{min-height:44px;display:inline-flex;align-items:center;padding:6px 10px}
+  .selbar{top:74px;padding:10px 12px;gap:8px}
+  .trow{flex-wrap:wrap;gap:10px}
+  .trow>div{min-width:0}
+  .trow>button,.trow>.seg{max-width:100%}
   .top{top:8px;width:calc(100% - 20px);padding:8px 8px 8px 14px;margin-top:8px;backdrop-filter:none;-webkit-backdrop-filter:none;background:var(--panel)}
   .top nav{position:fixed;left:10px;right:10px;bottom:calc(10px + env(safe-area-inset-bottom));z-index:45;gap:0;background:var(--navbg);backdrop-filter:blur(20px) saturate(1.4);-webkit-backdrop-filter:blur(20px) saturate(1.4);border:1px solid var(--line);border-radius:26px;padding:6px;box-shadow:var(--shadow);justify-content:space-around;flex:none}
   .nv{flex:1;flex-direction:column;gap:3px;min-height:54px;padding:6px 2px;border-radius:20px;font-size:11px}
@@ -304,7 +315,7 @@ button.ghost.on{background:var(--tint);color:var(--accent);border-color:var(--ac
   .ftx b{white-space:normal;word-break:break-word}
   .ftx small{display:block}
   .acts .ib:not(.morerow){display:none}
-  .morerow{display:inline-flex;width:42px;height:42px}
+  .morerow{display:inline-flex}
   .gal{grid-template-columns:repeat(3,minmax(0,1fr));gap:8px}
   .gname{font-size:11px;padding:6px 8px}
   .toolbar>button,.toolbar>a{flex:1 1 auto}
@@ -316,7 +327,14 @@ button.ghost.on{background:var(--tint);color:var(--accent);border-color:var(--ac
   .vbar{flex-wrap:wrap;padding:10px 12px}
   .vnav{width:46px;height:70px}
   .vstage{padding:4px}
+  .vppl{padding:0 12px;bottom:10px}
   .toast{bottom:calc(92px + env(safe-area-inset-bottom))}
+}
+@media (max-height:500px) and (pointer:coarse){
+  .vbar{padding:6px 12px;gap:6px}
+  .vnav{width:44px;height:52px}
+  .vstage{padding:2px}
+  .vppl{bottom:6px;padding:0 12px}
 }
 @media (prefers-reduced-motion:reduce){
   *,*::before,*::after{animation-duration:.001ms!important;animation-iteration-count:1!important;transition-duration:.001ms!important}
@@ -477,7 +495,7 @@ function viewSetup() {
     <label>Choose a password (8+ characters)</label><input id="p" type="password" autocomplete="new-password">
     <label>How much space should NestNAS use? (GB)</label><input id="q" type="number" min="1" value="20">
     <label>Where should files live?</label>
-    <div style="display:flex;gap:8px"><input id="s" placeholder="Default: NestNAS-Storage in your home folder"><button class="ghost" id="pick" type="button" style="white-space:nowrap">${ico("folder")} Choose…</button></div>
+    <div class="pathpick"><input id="s" placeholder="Default: NestNAS-Storage in your home folder"><button class="ghost" id="pick" type="button" style="white-space:nowrap">${ico("folder")} Choose…</button></div>
     <div class="mute small" id="free" style="margin-top:6px"></div>
     <div class="encsel">
       <label class="ck" style="margin:0"><input type="checkbox" id="enc" checked> ${ico("lock")} Encrypt all my files <span class="pill ok">recommended</span></label>
