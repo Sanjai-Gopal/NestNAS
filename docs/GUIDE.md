@@ -150,6 +150,10 @@ Everything runs inside NestNAS in pure Go, on your computer. The only network us
 
 The first pass takes about a second per photo; after that only new photos are processed. Results are good, not perfect. Face data stays on your drive, and turning face recognition off deletes it.
 
+## Appearance
+
+**Settings → Appearance** lets each user switch between **Auto** (follows your device's light or dark setting), **Light**, and **Dark** themes.
+
 ## Updates
 
 **Settings → About NestNAS → Check for updates** asks GitHub for the newest version; nothing is checked unless you press it. Admins can install the update in place: NestNAS downloads the file for this computer, checks it against the release's checksums, replaces itself and restarts. Everyone signs in again afterwards, and encrypted storage stays locked until unlocked unless auto-unlock is on. The desktop app and builds from source link to the release instead.
