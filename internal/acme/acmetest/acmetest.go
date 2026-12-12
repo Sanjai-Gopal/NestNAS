@@ -89,7 +89,10 @@ func (f *Server) verify(w http.ResponseWriter, r *http.Request) ([]byte, bool) {
 	if prot.JWK != nil {
 		x, _ := base64.RawURLEncoding.DecodeString(prot.JWK.X)
 		y, _ := base64.RawURLEncoding.DecodeString(prot.JWK.Y)
-		key = &ecdsa.PublicKey{Curve: elliptic.P256(), X: new(big.Int).SetBytes(x), Y: new(big.Int).SetBytes(y)}
+		var err error
+		if key, err = ecdsa.ParseUncompressedPublicKey(elliptic.P256(), append(append([]byte{4}, x...), y...)); err != nil {
+			f.t.Fatal(err)
+		}
 		if prot.Kid != "" {
 			f.t.Error("both jwk and kid")
 		}

@@ -34,6 +34,7 @@ chk(){ [ "$2" = "$3" ] && ok "$1" || bad "$1" "got $2 want $3"; }
 code(){ curl -s -o /dev/null -w '%{http_code}' "$@"; }
 C="curl -s -b $J -c $J"
 
+chk "version: shows the Go version and the platform" "$("$BIN" version | grep -cE '^nestnas .+ \(go[0-9.]+.*, [a-z0-9]+/[a-z0-9]+\)$')" 1
 chk "status needs setup" "$(curl -s $B/api/status | grep -o '"setup_needed":true')" '"setup_needed":true'
 chk "setup folder picker works locally" "$(curl -s "$B/api/setup/browse?path=$T" | grep -c '"writable":true')" 1
 chk "folder picker rejects foreign Host header" "$(code -H 'Host: evil.example.com' "$B/api/setup/browse")" 421

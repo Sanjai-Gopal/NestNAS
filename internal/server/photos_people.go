@@ -200,7 +200,7 @@ func (s *Server) writeFaceSegment(root string, photos []*facePhoto) error {
 	}
 	cw, err := s.newContentWriter(tmp)
 	if err != nil {
-		tmp.Close()
+		_ = tmp.Close()
 		os.Remove(tmp.Name())
 		return err
 	}
@@ -226,7 +226,9 @@ func (s *Server) writeFaceSegment(root string, photos []*facePhoto) error {
 	if cerr := cw.Close(); err == nil {
 		err = cerr
 	}
-	tmp.Close()
+	if cerr := tmp.Close(); err == nil {
+		err = cerr
+	}
 	if err == nil {
 		err = os.Rename(tmp.Name(), filepath.Join(dir, "face-"+newID()+".bin"))
 	}
@@ -271,7 +273,7 @@ func (s *Server) savePeople(root string, fx *faceIndex) error {
 	}
 	cw, err := s.newContentWriter(tmp)
 	if err != nil {
-		tmp.Close()
+		_ = tmp.Close()
 		os.Remove(tmp.Name())
 		return err
 	}
@@ -279,7 +281,9 @@ func (s *Server) savePeople(root string, fx *faceIndex) error {
 	if cerr := cw.Close(); err == nil {
 		err = cerr
 	}
-	tmp.Close()
+	if cerr := tmp.Close(); err == nil {
+		err = cerr
+	}
 	if err == nil {
 		err = os.Rename(tmp.Name(), filepath.Join(dir, "people.json"))
 	}

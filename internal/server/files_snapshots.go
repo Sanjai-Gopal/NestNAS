@@ -109,7 +109,7 @@ func storeObject(root, src, id string) error {
 	if os.Link(src, dst) == nil {
 		return nil
 	}
-	tmp, _, err := copyInto(dir, src)
+	tmp, err := copyInto(dir, src)
 	if err != nil {
 		return err
 	}
@@ -229,7 +229,7 @@ func (m *snapManifest) entry(rel string) (snapEntry, bool) {
 	return e, ok
 }
 
-func (s *Server) summarize(root string, m *snapManifest) snapSummary {
+func (s *Server) summarize(m *snapManifest) snapSummary {
 	sum := snapSummary{ID: m.ID, Name: m.Name, Created: m.Created, Auto: m.Auto, Files: len(m.Files)}
 	for _, e := range m.Files {
 		sum.Bytes += e.Size
@@ -267,7 +267,7 @@ func (s *Server) snapshotsList(w http.ResponseWriter, r *http.Request, u config.
 	}
 	out := []snapSummary{}
 	for _, m := range listManifests(root) {
-		out = append(out, s.summarize(root, m))
+		out = append(out, s.summarize(m))
 	}
 	jsonOut(w, 200, map[string]interface{}{"items": out, "auto": s.st.SnapshotsAuto(), "keep_auto": snapKeepAuto})
 }
@@ -293,8 +293,7 @@ func (s *Server) snapshotCreate(w http.ResponseWriter, r *http.Request, u config
 		jerr(w, code, err.Error())
 		return
 	}
-	root, _ := s.userRoot(u.Name)
-	jsonOut(w, 200, s.summarize(root, m))
+	jsonOut(w, 200, s.summarize(m))
 }
 
 func (s *Server) snapshotDelete(w http.ResponseWriter, r *http.Request, u config.User) {
@@ -456,7 +455,7 @@ func (s *Server) snapshotRestore(w http.ResponseWriter, r *http.Request, u confi
 			continue
 		}
 		obj := filepath.Join(snapDir(root), "objects", e.Obj)
-		tmp, _, err := copyInto(filepath.Dir(abs), obj)
+		tmp, err := copyInto(filepath.Dir(abs), obj)
 		if err != nil {
 			failed++
 			continue

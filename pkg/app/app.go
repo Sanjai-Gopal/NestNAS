@@ -114,12 +114,12 @@ func Start(o Options) (*Instance, error) {
 	if o.TLSPort > 0 {
 		mgr, err := tlsutil.Open(filepath.Join(o.Home, "tls"))
 		if err != nil {
-			httpLn.Close()
+			_ = httpLn.Close()
 			return nil, err
 		}
 		tlsLn, err := net.Listen("tcp", net.JoinHostPort(o.Listen, fmt.Sprint(o.TLSPort)))
 		if err != nil {
-			httpLn.Close()
+			_ = httpLn.Close()
 			return nil, err
 		}
 		s.EnableTLS(o.TLSPort, mgr.CAPEM(), mgr.Fingerprint())
@@ -129,8 +129,8 @@ func Start(o Options) (*Instance, error) {
 		if o.SetupPort > 0 {
 			setupLn, err := net.Listen("tcp", net.JoinHostPort(o.Listen, fmt.Sprint(o.SetupPort)))
 			if err != nil {
-				httpLn.Close()
-				tlsLn.Close()
+				_ = httpLn.Close()
+				_ = tlsLn.Close()
 				return nil, err
 			}
 			s.EnableSetupPort(o.SetupPort)

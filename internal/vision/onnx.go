@@ -32,7 +32,6 @@ type attr struct {
 	f    float32
 	s    string
 	ints []int64
-	has  map[string]bool
 }
 
 type node struct {
@@ -378,7 +377,7 @@ func (n *Net) Run(in *tensor) (map[string]*tensor, error) {
 		case "PRelu":
 			out, err = preluOp(get(nd.in[0]), get(nd.in[1]))
 		case "BatchNormalization":
-			out, err = bnOp(get(nd.in[0]), get(nd.in[1]), get(nd.in[2]), get(nd.in[3]), get(nd.in[4]), nd.a)
+			out = bnOp(get(nd.in[0]), get(nd.in[1]), get(nd.in[2]), get(nd.in[3]), get(nd.in[4]), nd.a)
 		case "Add", "Sub", "Mul":
 			out, err = binOp(nd.op, get(nd.in[0]), get(nd.in[1]))
 		case "MaxPool":
@@ -399,7 +398,7 @@ func (n *Net) Run(in *tensor) (map[string]*tensor, error) {
 		case "Dropout":
 			out = get(nd.in[0])
 		case "Gemm":
-			out, err = gemmOp(get(nd.in[0]), get(nd.in[1]), optional(nd.in, 2, get), nd.a)
+			out = gemmOp(get(nd.in[0]), get(nd.in[1]), optional(nd.in, 2, get), nd.a)
 		}
 		if err != nil {
 			return nil, fmt.Errorf("%s: %w", nd.op, err)
@@ -551,7 +550,7 @@ func preluOp(x, slope *tensor) (*tensor, error) {
 	return out, nil
 }
 
-func bnOp(x, scale, bias, mean, vr *tensor, a map[string]*attr) (*tensor, error) {
+func bnOp(x, scale, bias, mean, vr *tensor, a map[string]*attr) *tensor {
 	eps := float32(1e-5)
 	if e := a["epsilon"]; e != nil {
 		eps = e.f
@@ -566,7 +565,7 @@ func bnOp(x, scale, bias, mean, vr *tensor, a map[string]*attr) (*tensor, error)
 			out.data[i] = x.data[i]*inv + off
 		}
 	}
-	return out, nil
+	return out
 }
 
 func binOp(op string, a, b *tensor) (*tensor, error) {
@@ -730,7 +729,7 @@ func reshapeOp(x *tensor, shape []int64) (*tensor, error) {
 	return out, nil
 }
 
-func gemmOp(a, b, c *tensor, at map[string]*attr) (*tensor, error) {
+func gemmOp(a, b, c *tensor, at map[string]*attr) *tensor {
 	transB := at["transB"] != nil && at["transB"].i == 1
 	alpha, beta := float32(1), float32(1)
 	if v := at["alpha"]; v != nil && v.f != 0 {
@@ -768,5 +767,5 @@ func gemmOp(a, b, c *tensor, at map[string]*attr) (*tensor, error) {
 			out.data[i*nOut+j] = s
 		}
 	}
-	return out, nil
+	return out
 }

@@ -12,7 +12,7 @@ func singleInstance() (raise <-chan struct{}, ok bool) {
 	ln, err := net.Listen("tcp", lockAddr)
 	if err != nil {
 		if c, err := net.Dial("tcp", lockAddr); err == nil {
-			c.Close() // the existing instance treats any connection as "raise yourself"
+			_ = c.Close() // the existing instance treats any connection as "raise yourself"
 		}
 		return nil, false
 	}
@@ -23,7 +23,7 @@ func singleInstance() (raise <-chan struct{}, ok bool) {
 			if err != nil {
 				return
 			}
-			c.Close()
+			_ = c.Close()
 			select {
 			case ch <- struct{}{}:
 			default:

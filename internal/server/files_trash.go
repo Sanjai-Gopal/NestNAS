@@ -237,7 +237,7 @@ func (s *Server) zipFolder(w http.ResponseWriter, r *http.Request, u config.User
 	w.Header().Set("Content-Type", "application/zip")
 	w.Header().Set("Content-Disposition", `attachment; filename="`+name+`.zip"`)
 	zw := zip.NewWriter(w)
-	defer zw.Close()
+	defer func() { _ = zw.Close() }()
 	s.zipTree(zw, root, abs, "")
 }
 
@@ -340,7 +340,7 @@ func (s *Server) zipMany(w http.ResponseWriter, r *http.Request, u config.User) 
 	w.Header().Set("Content-Type", "application/zip")
 	w.Header().Set("Content-Disposition", `attachment; filename="NestNAS-selection.zip"`)
 	zw := zip.NewWriter(w)
-	defer zw.Close()
+	defer func() { _ = zw.Close() }()
 	for _, it := range items {
 		s.zipTree(zw, root, it.abs, it.name)
 	}

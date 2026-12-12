@@ -14,13 +14,13 @@ func cleanSnapEnv() {
 		return
 	}
 	for _, k := range []string{"GTK_PATH", "GTK_EXE_PREFIX", "GTK_IM_MODULE_FILE", "GIO_MODULE_DIR", "GSETTINGS_SCHEMA_DIR", "GTK_MODULES"} {
-		os.Unsetenv(k)
+		_ = os.Unsetenv(k)
 	}
 	// The snap prepends its own folders; restore the original value it saved.
 	for _, kv := range os.Environ() {
 		k, v, _ := strings.Cut(kv, "=")
 		if strings.HasSuffix(k, "_VSCODE_SNAP_ORIG") {
-			os.Setenv(strings.TrimSuffix(k, "_VSCODE_SNAP_ORIG"), v)
+			_ = os.Setenv(strings.TrimSuffix(k, "_VSCODE_SNAP_ORIG"), v)
 		}
 	}
 }

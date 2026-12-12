@@ -1,11 +1,25 @@
 VERSION ?= 0.1.0-dev
 LDFLAGS := -s -w -X main.version=$(VERSION)
+# The linter is a development tool, pinned here; it adds nothing to go.mod.
+LINT_VERSION := v2.16.0
+LINT := $(CURDIR)/.bin/golangci-lint-$(LINT_VERSION)
 
-.PHONY: build test smoke dist clean desktop desktop-deb
+.PHONY: build test lint lint-desktop smoke dist clean desktop desktop-deb
 build:
 	CGO_ENABLED=0 go build -ldflags "$(LDFLAGS)" -o nestnas .
 test:
 	go vet ./... && go test ./...
+$(LINT):
+	GOBIN=$(CURDIR)/.bin go install github.com/golangci/golangci-lint/v2/cmd/golangci-lint@$(LINT_VERSION)
+	mv $(CURDIR)/.bin/golangci-lint $(LINT)
+# Each OS has its own source files, so each one is checked.
+lint: $(LINT)
+	GOOS=linux $(LINT) run ./...
+	GOOS=windows $(LINT) run ./...
+	GOOS=darwin $(LINT) run ./...
+# Needs the same GTK packages as `make desktop`.
+lint-desktop: $(LINT)
+	cd desktop && $(LINT) run ./... && GOOS=windows $(LINT) run ./...
 smoke: build
 	./scripts/smoke.sh ./nestnas
 	SMOKE_ENCRYPT=1 ./scripts/smoke.sh ./nestnas

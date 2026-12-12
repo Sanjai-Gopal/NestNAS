@@ -134,7 +134,7 @@ func ioctl(device string, code uint32, in []byte, outSize int) ([]byte, bool) {
 	if err != nil {
 		return nil, false
 	}
-	defer syscall.CloseHandle(h)
+	defer func() { _ = syscall.CloseHandle(h) }()
 	out := make([]byte, outSize)
 	var n uint32
 	var inP *byte

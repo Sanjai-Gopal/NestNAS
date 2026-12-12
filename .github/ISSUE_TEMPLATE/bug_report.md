@@ -10,7 +10,7 @@ about: Something isn't working
 **Steps to reproduce**
 
 **Your setup**
-- NestNAS version (`nestnas version`):
+- NestNAS version (the whole line from `nestnas version`):
 - OS / laptop:
 - How you installed (script / source / service):
 - Relevant logs (`journalctl --user -u nestnas` on Linux):

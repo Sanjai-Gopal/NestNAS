@@ -1,0 +1,38 @@
+# Run with `make lint` (CI runs it too).
+version: "2"
+linters:
+  default: standard # errcheck, govet, ineffassign, staticcheck, unused
+  enable:
+    - unparam
+  settings:
+    errcheck:
+      exclude-functions: # nothing useful can be done when these fail
+        - os.Remove
+        - os.RemoveAll
+        - fmt.Fprint
+        - fmt.Fprintf
+        - fmt.Fprintln
+        - (net/http.ResponseWriter).Write
+        - (io.ReadCloser).Close # request and response bodies
+        - (*bufio.Writer).Write # a bufio.Writer keeps the first error and Flush returns it
+        - (*bufio.Writer).WriteString
+        - encoding/binary.Write # only used on a bufio.Writer
+        - syscall.SyscallN # Windows calls report success through the first result
+        - (*syscall.LazyProc).Call
+    staticcheck:
+      checks:
+        - all
+        - -ST1000 # package comments
+        - -ST1003 # naming
+        - -ST1005 # error messages are shown to users, so they start with a capital
+        - -QF1001 # De Morgan: the allow-list conditions read better as written
+  exclusions:
+    rules:
+      - path: (_test\.go|acmetest/) # test code: a failure shows up in the assertions
+        linters: [errcheck]
+formatters:
+  enable:
+    - gofmt
+issues:
+  max-issues-per-linter: 0
+  max-same-issues: 0

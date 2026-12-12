@@ -66,7 +66,7 @@ func (c *Client) update(ctx context.Context, q url.Values) ([]string, error) {
 	}
 	resp, err := hc.Do(req)
 	if err != nil {
-		return nil, fmt.Errorf("could not reach DuckDNS: %v", strings.Replace(err.Error(), c.Token, "…", -1))
+		return nil, fmt.Errorf("could not reach DuckDNS: %v", strings.ReplaceAll(err.Error(), c.Token, "…"))
 	}
 	defer resp.Body.Close()
 	if resp.StatusCode != 200 {

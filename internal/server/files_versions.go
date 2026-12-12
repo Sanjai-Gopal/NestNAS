@@ -183,26 +183,26 @@ func (s *Server) versionDelete(w http.ResponseWriter, r *http.Request, u config.
 }
 
 // copyInto writes a copy of src into a hidden temp file in dir and returns its path.
-func copyInto(dir, src string) (string, int64, error) {
+func copyInto(dir, src string) (string, error) {
 	in, err := os.Open(src)
 	if err != nil {
-		return "", 0, err
+		return "", err
 	}
-	defer in.Close()
+	defer func() { _ = in.Close() }()
 	tmp, err := os.CreateTemp(dir, ".restore-*.part")
 	if err != nil {
-		return "", 0, err
+		return "", err
 	}
-	n, err := io.Copy(tmp, in)
+	_, err = io.Copy(tmp, in)
 	if cerr := tmp.Close(); err == nil {
 		err = cerr
 	}
 	if err != nil {
 		os.Remove(tmp.Name())
-		return "", 0, err
+		return "", err
 	}
 	_ = os.Chmod(tmp.Name(), 0o644)
-	return tmp.Name(), n, nil
+	return tmp.Name(), nil
 }
 
 // versionRestore puts an old version back as the current file. The current file, if any,
@@ -235,7 +235,7 @@ func (s *Server) versionRestore(w http.ResponseWriter, r *http.Request, u config
 		jerr(w, 400, "can't recreate the folder")
 		return
 	}
-	tmp, _, err := copyInto(filepath.Dir(abs), src)
+	tmp, err := copyInto(filepath.Dir(abs), src)
 	if err != nil {
 		jerr(w, 500, "couldn't restore that version")
 		return

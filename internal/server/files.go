@@ -164,7 +164,7 @@ func (s *Server) upload(w http.ResponseWriter, r *http.Request, u config.User) {
 	}
 	cw, err := s.newContentWriter(tmp)
 	if err != nil {
-		tmp.Close()
+		_ = tmp.Close()
 		os.Remove(tmp.Name())
 		contentErr(w, err)
 		return
@@ -173,7 +173,9 @@ func (s *Server) upload(w http.ResponseWriter, r *http.Request, u config.User) {
 	if cerr := cw.Close(); err == nil { // Close writes the final encrypted chunk
 		err = cerr
 	}
-	tmp.Close()
+	if cerr := tmp.Close(); err == nil {
+		err = cerr
+	}
 	if err != nil || n > remaining {
 		os.Remove(tmp.Name())
 		if err == nil {

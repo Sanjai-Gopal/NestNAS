@@ -2,6 +2,7 @@
 
 ## How I tested
 - [ ] `make test`
+- [ ] `make lint`
 - [ ] `make smoke`
 - [ ] Manually tried it (say what: OS, browser, real phone, other computers?)
 

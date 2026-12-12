@@ -196,7 +196,7 @@ func (s *Server) writeSegment(root string, ents []*idxEntry, dim int) error {
 	}
 	cw, err := s.newContentWriter(tmp)
 	if err != nil {
-		tmp.Close()
+		_ = tmp.Close()
 		os.Remove(tmp.Name())
 		return err
 	}
@@ -219,7 +219,9 @@ func (s *Server) writeSegment(root string, ents []*idxEntry, dim int) error {
 	if cerr := cw.Close(); err == nil {
 		err = cerr
 	}
-	tmp.Close()
+	if cerr := tmp.Close(); err == nil {
+		err = cerr
+	}
 	if err == nil {
 		err = os.Rename(tmp.Name(), filepath.Join(dir, "seg-"+newID()+".bin"))
 	}
@@ -319,7 +321,9 @@ func (s *Server) listPhotos(root string) []photoFile {
 			return nil
 		}
 		if fi, err := d.Info(); err == nil && fi.Mode().IsRegular() && fi.Size() < 100<<20 {
-			out = append(out, photoFile{relOf(root, p), p, fi.Size(), fi.ModTime().UnixNano()})
+			// The size without encryption: face keys are built from it, so it must not change when
+			// encryption is switched on or off, or every photo looks new and loses its name.
+			out = append(out, photoFile{relOf(root, p), p, s.plainSize(p, fi), fi.ModTime().UnixNano()})
 		}
 		return nil
 	})
@@ -360,7 +364,7 @@ func (s *Server) ensureDownloads() {
 	}
 }
 
-func (s *Server) indexPause(user string) string {
+func (s *Server) indexPause() string {
 	switch {
 	case s.locked():
 		return "locked"
@@ -379,7 +383,7 @@ func (s *Server) indexUser(u config.User) {
 	if !wantClip && !wantFaces {
 		return
 	}
-	if why := s.indexPause(u.Name); why != "" {
+	if why := s.indexPause(); why != "" {
 		s.setProgress(u.Name, func(p *idxProgress) { p.Paused, p.Running = why, false })
 		return
 	}
@@ -494,7 +498,7 @@ func (s *Server) indexUser(u config.User) {
 	}
 	last := time.Now()
 	for i, j := range todo {
-		if s.indexPause(u.Name) != "" || !s.storageOK() || (j.clip && s.st.SmartModel() == "") || (j.fac && !s.st.FacesOn()) {
+		if s.indexPause() != "" || !s.storageOK() || (j.clip && s.st.SmartModel() == "") || (j.fac && !s.st.FacesOn()) {
 			break
 		}
 		st := time.Now()

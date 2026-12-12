@@ -7,6 +7,7 @@ import (
 	"os"
 	"os/signal"
 	"path/filepath"
+	"runtime"
 	"strconv"
 	"sync/atomic"
 	"syscall"
@@ -16,6 +17,13 @@ import (
 )
 
 var version = "0.1.0-dev"
+
+// versionString is the text printed by `nestnas version`: the NestNAS version,
+// then the Go version and the system it was built for, e.g.
+// "nestnas 0.1.0-dev (go1.27, linux/amd64)".
+func versionString() string {
+	return fmt.Sprintf("nestnas %s (%s, %s/%s)", version, runtime.Version(), runtime.GOOS, runtime.GOARCH)
+}
 
 // restarting is set while an update restarts the program, so main doesn't exit first.
 var restarting int32
@@ -32,7 +40,7 @@ func main() {
 	case "service":
 		serviceCmd(args)
 	case "version", "-v", "--version":
-		fmt.Println("nestnas", version)
+		fmt.Println(versionString())
 	default:
 		fmt.Fprintf(os.Stderr, "usage: nestnas [serve [--port N] [--home DIR]] | service install|uninstall|status | version\n")
 		os.Exit(2)
@@ -61,7 +69,7 @@ func serve(args []string) {
 			atomic.StoreInt32(&restarting, 1)
 			fmt.Println("\n  Restarting into the new version...")
 			_ = in.Close()
-			if err := restartSelf(exe); err != nil {
+			if err := restartSelf(exe); err != nil { //nolint:staticcheck // on Windows it only returns on failure
 				fatal(fmt.Errorf("restart after update failed: %v (start NestNAS again)", err))
 			}
 		})

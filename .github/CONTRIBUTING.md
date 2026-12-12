@@ -16,10 +16,11 @@ You need:
 git clone https://github.com/<your-username>/NestNAS.git
 cd NestNAS
 make test      # go vet + unit tests
+make lint      # code checks; the first run downloads and builds the linter
 make smoke     # builds ./nestnas and runs the end-to-end tests twice (encryption off and on)
 ```
 
-Both must pass before you change anything; if they don't, open an issue with the output.
+All three must pass before you change anything; if they don't, open an issue with the output.
 
 ### Run your own copy
 
@@ -53,12 +54,21 @@ SMOKE_ENCRYPT=1 ./scripts/smoke.sh ./nestnas.exe
 
 CI builds all three on every pull request, so you can also rely on it.
 
+### Dashboard checks
+
+Pull requests that change `internal/web/` also run browser checks: every tab at phone and desktop widths, in both themes. They fail on script errors and content cut off at the right, list accessibility and tap-target warnings, and attach screenshots to the run. To run them yourself (Node.js 22):
+
+```bash
+make build
+cd tests/ui && npm ci && npx playwright install chromium && npm run check
+```
+
 ## Pull requests
 
 1. Comment on the issue first and wait to be assigned, so two people don't do the same work. For anything without an issue, open one before starting.
 2. Keep PRs focused: one issue per PR. Write `Fixes #123` in the description.
 3. Include tests: unit tests for logic, and a check in `scripts/smoke.sh` for new or changed endpoints.
-4. `gofmt`, `go vet`, `make test` and `make smoke` must pass (CI runs them on Linux and Windows).
+4. `make lint`, `make test` and `make smoke` must pass (CI runs them; tests also run on Windows).
 5. User-visible change? Update `README.md` or `docs/GUIDE.md`.
 6. Be honest in the PR description about what you could and could not test (other OSes, real phones, network drives). Add a screenshot for UI changes.
 

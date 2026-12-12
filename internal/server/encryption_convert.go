@@ -72,7 +72,7 @@ func (s *Server) convertFiles(mode string, count bool) (seen, failed int, lastEr
 		isEnc := false
 		if f, err := os.Open(p); err == nil {
 			isEnc = vault.IsEncrypted(f, fi.Size())
-			f.Close()
+			_ = f.Close()
 		}
 		if isEnc == (mode == "encrypt") {
 			return nil // already in the wanted form
@@ -96,7 +96,7 @@ func (s *Server) convertOne(p string, fi os.FileInfo, mode string) error {
 	if err != nil {
 		return err
 	}
-	defer in.Close()
+	defer func() { _ = in.Close() }()
 	tmp, err := os.CreateTemp(filepath.Dir(p), ".convert-*.part")
 	if err != nil {
 		return err
@@ -104,7 +104,7 @@ func (s *Server) convertOne(p string, fi os.FileInfo, mode string) error {
 	tn := tmp.Name()
 	ok := false
 	defer func() {
-		tmp.Close()
+		_ = tmp.Close()
 		if !ok {
 			os.Remove(tn)
 		}
@@ -136,7 +136,7 @@ func (s *Server) convertOne(p string, fi os.FileInfo, mode string) error {
 	if err := tmp.Close(); err != nil {
 		return err
 	}
-	in.Close()
+	_ = in.Close()
 	_ = os.Chmod(tn, fi.Mode().Perm())
 	_ = os.Chtimes(tn, time.Now(), fi.ModTime())
 	// Don't replace a file that changed while we were reading it (a newer upload wins).
@@ -151,9 +151,9 @@ func (s *Server) convertOne(p string, fi os.FileInfo, mode string) error {
 }
 
 // startConvert runs the conversion in the background (one at a time).
-func (s *Server) startConvert(mode string) bool {
+func (s *Server) startConvert(mode string) {
 	if !atomic.CompareAndSwapInt32(&s.convRunning, 0, 1) {
-		return false
+		return
 	}
 	s.conv.update(func(c *convProgress) { *c = convProgress{Running: true, Mode: mode} })
 	go func() {
@@ -194,7 +194,6 @@ func (s *Server) startConvert(mode string) bool {
 		_ = s.st.SetConverting("")
 		s.conv.update(func(c *convProgress) { c.Running = false })
 	}()
-	return true
 }
 
 func atomicBusy(p *int32) bool { return atomic.LoadInt32(p) == 1 }
