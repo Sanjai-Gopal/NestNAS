@@ -32,17 +32,17 @@ func openTensors(path string) (*tensorFile, error) {
 	}
 	var n uint64
 	if err := binary.Read(f, binary.LittleEndian, &n); err != nil || n > 64<<20 {
-		f.Close()
+		_ = f.Close()
 		return nil, errors.New("not a safetensors file")
 	}
 	hdr := make([]byte, n)
 	if _, err := io.ReadFull(f, hdr); err != nil {
-		f.Close()
+		_ = f.Close()
 		return nil, err
 	}
 	raw := map[string]json.RawMessage{}
 	if err := json.Unmarshal(hdr, &raw); err != nil {
-		f.Close()
+		_ = f.Close()
 		return nil, err
 	}
 	t := &tensorFile{f: f, base: 8 + int64(n), infos: map[string]tensorInfo{}}
@@ -52,7 +52,7 @@ func openTensors(path string) (*tensorFile, error) {
 		}
 		var ti tensorInfo
 		if err := json.Unmarshal(v, &ti); err != nil {
-			f.Close()
+			_ = f.Close()
 			return nil, err
 		}
 		t.infos[k] = ti
@@ -60,7 +60,7 @@ func openTensors(path string) (*tensorFile, error) {
 	return t, nil
 }
 
-func (t *tensorFile) close() { t.f.Close() }
+func (t *tensorFile) close() { _ = t.f.Close() }
 
 // shape returns a tensor's shape, or nil if it is missing.
 func (t *tensorFile) shape(name string) []int { return t.infos[name].Shape }

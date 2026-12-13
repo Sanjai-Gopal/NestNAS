@@ -45,9 +45,9 @@ type trashItem struct {
 
 // inTrash reports whether a user-supplied path points into one of NestNAS's own hidden folders
 // (trash, file versions, snapshots). Those are only reachable through their own API endpoints.
-// The comparison ignores case because external drives (exFAT, NTFS) are case-insensitive.
+// internalName says which spellings count; on Windows a backslash separates folders too.
 func inTrash(rel string) bool {
-	first, _, _ := strings.Cut(strings.TrimPrefix(path.Clean("/"+rel), "/"), "/")
+	first, _, _ := strings.Cut(strings.TrimPrefix(path.Clean("/"+filepath.ToSlash(rel)), "/"), "/")
 	return internalName(first)
 }
 
@@ -237,7 +237,7 @@ func (s *Server) zipFolder(w http.ResponseWriter, r *http.Request, u config.User
 	w.Header().Set("Content-Type", "application/zip")
 	w.Header().Set("Content-Disposition", `attachment; filename="`+name+`.zip"`)
 	zw := zip.NewWriter(w)
-	defer zw.Close()
+	defer func() { _ = zw.Close() }()
 	s.zipTree(zw, root, abs, "")
 }
 
@@ -340,7 +340,7 @@ func (s *Server) zipMany(w http.ResponseWriter, r *http.Request, u config.User) 
 	w.Header().Set("Content-Type", "application/zip")
 	w.Header().Set("Content-Disposition", `attachment; filename="NestNAS-selection.zip"`)
 	zw := zip.NewWriter(w)
-	defer zw.Close()
+	defer func() { _ = zw.Close() }()
 	for _, it := range items {
 		s.zipTree(zw, root, it.abs, it.name)
 	}

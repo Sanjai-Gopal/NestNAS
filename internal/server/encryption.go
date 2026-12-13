@@ -77,10 +77,10 @@ func (s *Server) openContent(abs string) (io.ReadSeeker, os.FileInfo, func(), er
 	}
 	fi, err := f.Stat()
 	if err != nil || fi.IsDir() {
-		f.Close()
+		_ = f.Close()
 		return nil, nil, nil, os.ErrNotExist
 	}
-	done := func() { f.Close() }
+	done := func() { _ = f.Close() }
 	if !s.encrypted() {
 		return f, fi, done, nil
 	}
@@ -89,7 +89,7 @@ func (s *Server) openContent(abs string) (io.ReadSeeker, os.FileInfo, func(), er
 		return f, fi, done, nil
 	}
 	if err != nil {
-		f.Close()
+		_ = f.Close()
 		return nil, nil, nil, err
 	}
 	return r, fi, done, nil
@@ -101,7 +101,7 @@ func (s *Server) openContent(abs string) (io.ReadSeeker, os.FileInfo, func(), er
 func (s *Server) plainSize(path string, fi os.FileInfo) int64 {
 	if s.encrypted() && fi.Mode().IsRegular() && fi.Size() >= 56 {
 		if f, err := os.Open(path); err == nil {
-			defer f.Close()
+			defer func() { _ = f.Close() }()
 			if vault.IsEncrypted(f, fi.Size()) {
 				return vault.PlainSize(fi.Size())
 			}

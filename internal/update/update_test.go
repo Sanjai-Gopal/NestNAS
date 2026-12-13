@@ -54,7 +54,7 @@ func TestAssetNames(t *testing.T) {
 }
 
 // fakeRelease serves a release with this computer's file and a checksum list.
-func fakeRelease(t *testing.T, payload []byte, sumOverride string) (*httptest.Server, Release) {
+func fakeRelease(t *testing.T, payload []byte, sumOverride string) Release {
 	sum := sha256.Sum256(payload)
 	hexSum := hex.EncodeToString(sum[:])
 	if sumOverride != "" {
@@ -80,14 +80,14 @@ func fakeRelease(t *testing.T, payload []byte, sumOverride string) (*httptest.Se
 	if err != nil {
 		t.Fatal(err)
 	}
-	return srv, r
+	return r
 }
 
 func TestInstallReplacesTheProgram(t *testing.T) {
 	if ThisAsset() == "" {
 		t.Skip("no release file for " + runtime.GOOS + "/" + runtime.GOARCH)
 	}
-	_, rel := fakeRelease(t, []byte("new program"), "")
+	rel := fakeRelease(t, []byte("new program"), "")
 	if rel.Version != "v9.9.9" || rel.Notes != "notes" {
 		t.Fatalf("%+v", rel)
 	}
@@ -115,7 +115,7 @@ func TestInstallRefusesABadChecksum(t *testing.T) {
 	if ThisAsset() == "" {
 		t.Skip()
 	}
-	_, rel := fakeRelease(t, []byte("tampered"), "1111111111111111111111111111111111111111111111111111111111111111")
+	rel := fakeRelease(t, []byte("tampered"), "1111111111111111111111111111111111111111111111111111111111111111")
 	exe := filepath.Join(t.TempDir(), "nestnas")
 	os.WriteFile(exe, []byte("old program"), 0o755)
 	if err := Install(context.Background(), rel, exe); err == nil {

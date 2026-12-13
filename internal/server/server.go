@@ -67,6 +67,11 @@ type Server struct {
 	okAt         time.Time  // when it was verified
 	relocAt      time.Time  // last time we scanned for the drive at a new location
 
+	probes  probeCache // movies: what ffprobe said about each video
+	watch   watchStore // movies: where each user stopped
+	source  ffSource   // movies: how ffmpeg reads encrypted videos
+	streams streams    // movies: running conversions
+
 	Mux *http.ServeMux
 }
 
@@ -102,6 +107,15 @@ func New(st *config.Store, version string, port int) *Server {
 	m.HandleFunc("/api/view", s.authed(s.view))
 	m.HandleFunc("/api/thumb", s.authed(s.thumb))
 	m.HandleFunc("/api/backup/check", s.authed(s.backupCheck))
+	m.HandleFunc("/api/movies", s.authed(s.moviesList))
+	m.HandleFunc("/api/movies/info", s.authed(s.movieInfoAPI))
+	m.HandleFunc("/api/movies/poster", s.authed(s.moviePoster))
+	m.HandleFunc("/api/movies/subs", s.authed(s.movieSubs))
+	m.HandleFunc("/api/movies/position", s.authed(s.moviePosition))
+	m.HandleFunc("/api/movies/watched", s.authed(s.movieWatched))
+	m.HandleFunc("/api/movies/hls", s.authed(s.movieHLS))
+	m.HandleFunc("/api/movies/segment", s.authed(s.movieSegment))
+	m.HandleFunc("/api/movies/stop", s.authed(s.movieStop))
 	m.HandleFunc("/api/zip", s.authed(s.zipFolder))
 	m.HandleFunc("/api/zipmany", s.authed(s.zipMany))
 	m.HandleFunc("/api/search", s.authed(s.searchAPI))
@@ -179,7 +193,9 @@ func (s *Server) Handler() http.Handler {
 	return http.HandlerFunc(func(w http.ResponseWriter, r *http.Request) {
 		h := w.Header()
 		h.Set("X-Content-Type-Options", "nosniff")
-		h.Set("Referrer-Policy", "no-referrer")
+		// same-origin, not no-referrer: with no-referrer browsers send "Origin: null" on a form POST
+		// (the multi-file zip download), which the check below refuses. Nothing is sent to other sites.
+		h.Set("Referrer-Policy", "same-origin")
 		h.Set("X-Frame-Options", "DENY")
 		if r.TLS != nil {
 			h.Set("Strict-Transport-Security", "max-age=31536000")

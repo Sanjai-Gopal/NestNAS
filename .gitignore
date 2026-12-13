@@ -35,3 +35,8 @@ token*.txt
 site/.vercel
 .vercel
 __pycache__/
+
+# dashboard browser checks
+tests/ui/node_modules/
+tests/ui/screenshots/
+.bin/

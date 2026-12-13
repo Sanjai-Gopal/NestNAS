@@ -19,7 +19,7 @@ import (
 // that does not touch file contents, so an admin can log in and unlock.
 func lockExempt(p string) bool {
 	switch p {
-	case "/api/me", "/api/list", "/api/smart", "/api/system", "/api/password", "/api/shares", "/api/share/delete", "/api/network", "/api/network/scan", "/api/about", "/api/update", "/api/update/install", "/api/trusted", "/api/trusted/off", "/api/qr":
+	case "/api/me", "/api/list", "/api/smart", "/api/system", "/api/password", "/api/shares", "/api/share/delete", "/api/network", "/api/network/scan", "/api/monitor", "/api/about", "/api/update", "/api/update/install", "/api/trusted", "/api/trusted/off", "/api/qr":
 		return true
 	}
 	return strings.HasPrefix(p, "/api/vault") || strings.HasPrefix(p, "/api/users")
@@ -84,6 +84,7 @@ func (s *Server) vaultLock(w http.ResponseWriter, r *http.Request, u config.User
 		return
 	}
 	s.vault.Lock()
+	s.stopStreams(nil) // converted video still in memory goes with the key
 	s.mu.Lock()
 	s.autoAt = time.Now().Add(time.Hour) // a manual lock must stick: no auto-unlock until restart
 	s.mu.Unlock()

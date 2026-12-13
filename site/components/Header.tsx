@@ -9,6 +9,7 @@ const links = [
   { href: "/features", label: "Features" },
   { href: "/security", label: "Security" },
   { href: "/download", label: "Download" },
+  { href: "/faq", label: "FAQ" }
 ];
 
 export function Header() {

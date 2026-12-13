@@ -203,14 +203,18 @@ func (s *Server) downloadModel(ctx context.Context, m modelSpec) error {
 				break
 			}
 			if rerr != nil {
-				out.Close()
+				_ = out.Close()
 				resp.Body.Close()
 				os.Remove(part)
 				return errors.New("the download was interrupted: try again")
 			}
 		}
-		out.Close()
+		cerr := out.Close()
 		resp.Body.Close()
+		if cerr != nil {
+			os.Remove(part)
+			return errors.New("can't save the model file")
+		}
 		if got != f.Size || hex.EncodeToString(h.Sum(nil)) != f.SHA {
 			os.Remove(part)
 			return errors.New("the downloaded file did not match its checksum, so it was discarded")

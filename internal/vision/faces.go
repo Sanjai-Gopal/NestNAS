@@ -121,8 +121,8 @@ func (f *Faces) detectPlanes(src [][]float32, w, h int, minScore float32) ([]Fac
 	for _, d := range keep {
 		fc := Face{Score: d.score}
 		x1, y1, x2, y2 := d.x1*inv, d.y1*inv, d.x2*inv, d.y2*inv
-		fc.X, fc.Y = clampf(x1/float32(w), 0, 1), clampf(y1/float32(h), 0, 1)
-		fc.W, fc.H = clampf(x2/float32(w), 0, 1)-fc.X, clampf(y2/float32(h), 0, 1)-fc.Y
+		fc.X, fc.Y = clamp01(x1/float32(w)), clamp01(y1/float32(h))
+		fc.W, fc.H = clamp01(x2/float32(w))-fc.X, clamp01(y2/float32(h))-fc.Y
 		for n := 0; n < 5; n++ {
 			fc.Marks[n] = [2]float32{d.marks[n][0] * inv / float32(w), d.marks[n][1] * inv / float32(h)}
 		}
@@ -249,13 +249,12 @@ func (f *Faces) Analyze(img image.Image, minScore float32) ([]Face, error) {
 // Similarity is the cosine of two face descriptions: about 0.36 and up usually means the same person.
 func Similarity(a, b []float32) float32 { return dot(a, b) }
 
-func clamp01(x float32) float32 { return clampf(x, 0, 1) }
-func clampf(x, lo, hi float32) float32 {
-	if x < lo {
-		return lo
+func clamp01(x float32) float32 {
+	if x < 0 {
+		return 0
 	}
-	if x > hi {
-		return hi
+	if x > 1 {
+		return 1
 	}
 	return x
 }

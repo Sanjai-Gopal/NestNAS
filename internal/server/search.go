@@ -154,7 +154,7 @@ func (s *Server) searchPhotos(u config.User, root, q string, loose bool) ([]phot
 		if c.s < floor || c.s < best-window || len(out) >= 120 {
 			break
 		}
-		if _, err := os.Lstat(filepath.Join(root, filepath.FromSlash(strings.TrimPrefix(c.e.Path, "/")))); err != nil {
+		if _, err := os.Lstat(storedPath(root, c.e.Path)); err != nil {
 			continue
 		}
 		out = append(out, photoHit{c.e.Path, filepath.Base(c.e.Path), c.s})

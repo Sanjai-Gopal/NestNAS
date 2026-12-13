@@ -107,7 +107,7 @@ func readMountTable() []mountInfo {
 	if err != nil {
 		return nil
 	}
-	defer f.Close()
+	defer func() { _ = f.Close() }()
 	var out []mountInfo
 	sc := bufio.NewScanner(f)
 	for sc.Scan() {
@@ -115,6 +115,9 @@ func readMountTable() []mountInfo {
 		if len(p) >= 4 {
 			out = append(out, mountInfo{unescapeMount(p[0]), unescapeMount(p[1]), p[2], p[3]})
 		}
+	}
+	if sc.Err() != nil {
+		return nil // a partial table could point at the wrong drive
 	}
 	return out
 }
@@ -683,13 +686,12 @@ func (s *Server) monitorLoop() {
 	}
 }
 
-func avgLast(h []monSample, n int, f func(monSample) float64) float64 {
+// avgLast averages the newest three samples.
+func avgLast(h []monSample, f func(monSample) float64) float64 {
 	if len(h) == 0 {
 		return 0
 	}
-	if n > len(h) {
-		n = len(h)
-	}
+	n := min(3, len(h))
 	var sum float64
 	for _, x := range h[len(h)-n:] {
 		sum += f(x)
@@ -705,8 +707,8 @@ func (s *Server) monitorAPI(w http.ResponseWriter, r *http.Request, u config.Use
 	peakIn, peakOut, started := s.mon.peakIn, s.mon.peakOut, s.mon.started
 	s.mon.mu.Unlock()
 	if n := len(hist); n > 0 {
-		drive.ReadBps = avgLast(hist, 3, func(x monSample) float64 { return x.DiskR })
-		drive.WriteBps = avgLast(hist, 3, func(x monSample) float64 { return x.DiskW })
+		drive.ReadBps = avgLast(hist, func(x monSample) float64 { return x.DiskR })
+		drive.WriteBps = avgLast(hist, func(x monSample) float64 { return x.DiskW })
 	}
 	if dev := drive.Device; dev != "" {
 		// busy% over the last couple of seconds, from the kernel's I/O time counter
@@ -753,7 +755,7 @@ func (s *Server) monitorAPI(w http.ResponseWriter, r *http.Request, u config.Use
 	jsonOut(w, 200, map[string]interface{}{
 		"status": status, "alerts": alerts,
 		"transfer": map[string]interface{}{
-			"in_bps": avgLast(hist, 3, func(x monSample) float64 { return x.In }), "out_bps": avgLast(hist, 3, func(x monSample) float64 { return x.Out }),
+			"in_bps": avgLast(hist, func(x monSample) float64 { return x.In }), "out_bps": avgLast(hist, func(x monSample) float64 { return x.Out }),
 			"peak_in": peakIn, "peak_out": peakOut,
 			"total_in": atomic.LoadInt64(&s.mon.in), "total_out": atomic.LoadInt64(&s.mon.out),
 			"since": started.Unix(),
@@ -762,7 +764,7 @@ func (s *Server) monitorAPI(w http.ResponseWriter, r *http.Request, u config.Use
 		"history": hist,
 		"system": map[string]interface{}{
 			"os": runtime.GOOS, "cpus": runtime.NumCPU(),
-			"cpu_pct":  avgLast(hist, 3, func(x monSample) float64 { return x.CPU }),
+			"cpu_pct":  avgLast(hist, func(x monSample) float64 { return x.CPU }),
 			"cpu_temp": cpuT, "mem_total": total, "mem_used": total - avail, "mem_pct": memPct,
 			"load": load, "uptime": up, "nestnas_rss": selfRSS(), "battery": bat,
 		},

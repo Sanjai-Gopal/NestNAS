@@ -11,6 +11,6 @@ import "os"
 // Title bars drawn by the window manager (e.g. KDE on X11) follow the system and are not affected.
 func init() {
 	if os.Getenv("GTK_THEME") == "" {
-		os.Setenv("GTK_THEME", "Adwaita:dark")
+		_ = os.Setenv("GTK_THEME", "Adwaita:dark")
 	}
 }

@@ -57,7 +57,7 @@ func main() {
 			os.Exit(1)
 		}
 		started = in
-		defer in.Close()
+		defer func() { _ = in.Close() }()
 	}
 
 	var ctx context.Context

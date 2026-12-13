@@ -64,7 +64,7 @@ func browseListing(w http.ResponseWriter, r *http.Request) {
 	total, _ := diskTotal(p)
 	writable := false
 	if f, err := os.CreateTemp(p, ".nestnas-write-test-*"); err == nil {
-		f.Close()
+		_ = f.Close()
 		os.Remove(f.Name())
 		writable = true
 	}

@@ -9,8 +9,21 @@
 <meta name="apple-mobile-web-app-capable" content="yes">
 <meta name="mobile-web-app-capable" content="yes">
 <meta name="apple-mobile-web-app-title" content="NestNAS">
-<meta name="apple-mobile-web-app-status-bar-style" content="black-translucent">
-<meta name="theme-color" content="#05080c">
+<meta name="apple-mobile-web-app-status-bar-style" content="black-translucent" id="apple-sb-meta">
+<meta name="theme-color" content="#05080c" id="theme-meta">
+<script>
+(function(){
+  try{
+    var t=localStorage.getItem("nestnas_theme");
+    if(t==="light"||t==="dark") document.documentElement.dataset.theme=t;
+    var light=t==="light"||(t!=="dark"&&window.matchMedia&&window.matchMedia("(prefers-color-scheme: light)").matches);
+    var m=document.getElementById("theme-meta");
+    if(m) m.content=light?"#f5f8fc":"#05080c";
+    var sb=document.getElementById("apple-sb-meta");
+    if(sb) sb.content=light?"default":"black-translucent";
+  }catch(e){}
+})();
+</script>
 <link rel="icon" href="/favicon.svg" type="image/svg+xml">
 <link rel="icon" href="/icon.png" sizes="256x256" type="image/png">
 <link rel="preload" href="/fonts/geist.woff2" as="font" type="font/woff2" crossorigin>
@@ -22,15 +35,39 @@
 :root{
   color-scheme:dark;
   --bg:#05080c;--panel:#0a0f15;--panel2:#0f161e;--line:#1a2430;--text:#e8f1f8;--mute:#8da2b5;--dim:#5a6c7d;
-  --accent:#6dc8ff;--ink:#03121c;--tint:rgba(109,200,255,.13);--ok:#6fe3c1;--bad:#ff7a8a;--peach:#8fb4ff;--teal:#7fe6d9;--terra:#ff8fa3;
+  --accent:#6dc8ff;--ink:#03121c;--tint:rgba(109,200,255,.13);--ok:#6fe3c1;--bad:#ff7a8a;--peach:#8fb4ff;--teal:#7fe6d9;--terra:#ff8fa3;--orange:#ff9a3c;--warn:#e0b050;
+  --bad-tint:rgba(255,122,138,.14);--bad-bd:rgba(255,122,138,.35);--ok-tint:rgba(111,227,193,.10);--ok-bd:rgba(111,227,193,.28);--accent-bd:rgba(109,200,255,.36);
+  --viewer-bg:rgba(5,8,12,.99);--vnav-bg:rgba(232,241,248,.12);--vnav-fg:#ffffff;
   --glass:rgba(8,12,18,.76);--navbg:rgba(8,12,18,.96);--shadow:0 24px 60px rgba(0,0,0,.6);--grain:.04;
   --orb1:rgba(109,200,255,.13);--orb2:rgba(70,110,255,.08);--orb3:rgba(60,220,200,.06);
   --serif:var(--sans);--ital:var(--sans);--sans:"Geist",system-ui,-apple-system,"Segoe UI",Roboto,sans-serif;--mono:"Geist Mono",ui-monospace,SFMono-Regular,Menlo,monospace;
   --ease:cubic-bezier(.2,.8,.2,1);
 }
+:root[data-theme="light"]{
+  color-scheme:light;
+  --bg:#f5f8fc;--panel:#ffffff;--panel2:#eef3f8;--line:#d5e0eb;--text:#0d1722;--mute:#47596b;--dim:#5b6e82;
+  --accent:#005fa3;--ink:#ffffff;--tint:rgba(0,95,163,.11);--ok:#0b7a5c;--bad:#c62839;--peach:#2b5cb8;--teal:#0d7377;--terra:#b8324f;--orange:#9e4700;--warn:#8a5000;
+  --bad-tint:rgba(198,40,57,.12);--bad-bd:rgba(198,40,57,.35);--ok-tint:rgba(11,122,92,.10);--ok-bd:rgba(11,122,92,.28);--accent-bd:rgba(0,95,163,.35);
+  --viewer-bg:rgba(245,248,252,.99);--vnav-bg:rgba(13,23,34,.10);--vnav-fg:#0d1722;
+  --glass:rgba(255,255,255,.84);--navbg:rgba(255,255,255,.95);--shadow:0 16px 40px rgba(13,23,34,.10);--grain:.02;
+  --orb1:rgba(0,95,163,.09);--orb2:rgba(43,92,184,.06);--orb3:rgba(11,122,92,.05);
+}
+:root[data-theme="light"] .nest{filter:invert(.9)}
+@media (prefers-color-scheme: light){
+  :root:not([data-theme="dark"]){
+    color-scheme:light;
+    --bg:#f5f8fc;--panel:#ffffff;--panel2:#eef3f8;--line:#d5e0eb;--text:#0d1722;--mute:#47596b;--dim:#5b6e82;
+    --accent:#005fa3;--ink:#ffffff;--tint:rgba(0,95,163,.11);--ok:#0b7a5c;--bad:#c62839;--peach:#2b5cb8;--teal:#0d7377;--terra:#b8324f;--orange:#9e4700;--warn:#8a5000;
+    --bad-tint:rgba(198,40,57,.12);--bad-bd:rgba(198,40,57,.35);--ok-tint:rgba(11,122,92,.10);--ok-bd:rgba(11,122,92,.28);--accent-bd:rgba(0,95,163,.35);
+    --viewer-bg:rgba(245,248,252,.99);--vnav-bg:rgba(13,23,34,.10);--vnav-fg:#0d1722;
+    --glass:rgba(255,255,255,.84);--navbg:rgba(255,255,255,.95);--shadow:0 16px 40px rgba(13,23,34,.10);--grain:.02;
+    --orb1:rgba(0,95,163,.09);--orb2:rgba(43,92,184,.06);--orb3:rgba(11,122,92,.05);
+  }
+  :root:not([data-theme="dark"]) .nest{filter:invert(.9)}
+}
 *,*::before,*::after{box-sizing:border-box}
-html{-webkit-text-size-adjust:100%}
-body{margin:0;font:400 15px/1.55 var(--sans);background:var(--bg);color:var(--text);-webkit-font-smoothing:antialiased;overflow-x:hidden;min-height:100vh;-webkit-tap-highlight-color:transparent}
+html{scroll-padding-top:76px;-webkit-text-size-adjust:100%}
+body{margin:0;font:400 15px/1.55 var(--sans);background:var(--bg);color:var(--text);-webkit-font-smoothing:antialiased;overflow-x:hidden;max-width:100%;min-height:100vh;-webkit-tap-highlight-color:transparent}
 body::before{content:"";position:fixed;inset:0;z-index:0;pointer-events:none;background:radial-gradient(60vw 50vh at 8% -6%,var(--orb1),transparent 70%),radial-gradient(50vw 50vh at 102% 42%,var(--orb2),transparent 70%),radial-gradient(60vw 50vh at 40% 112%,var(--orb3),transparent 70%)}
 body::after{content:"";position:fixed;inset:0;z-index:70;pointer-events:none;opacity:var(--grain);mix-blend-mode:overlay;background-image:url("data:image/svg+xml;utf8,<svg xmlns='http://www.w3.org/2000/svg' width='200' height='200'><filter id='n'><feTurbulence type='fractalNoise' baseFrequency='.9' numOctaves='2' stitchTiles='stitch'/><feColorMatrix values='0 0 0 0 1  0 0 0 0 1  0 0 0 0 1  0 0 0 .9 0'/></filter><rect width='100%' height='100%' filter='url(%23n)'/></svg>")}
 #app{position:relative;z-index:1}
@@ -41,6 +78,10 @@ a{color:inherit;text-decoration:none}
 em{font-family:var(--ital);font-style:italic;font-weight:400;color:var(--accent)}
 .mute{color:var(--mute)}.small{font-size:13px}
 :focus-visible{outline:2px solid var(--accent);outline-offset:2px;border-radius:8px}
+main:focus{outline:none}
+.skip{position:absolute;left:-9999px;top:8px;z-index:100;padding:10px 16px;border-radius:999px;background:var(--accent);color:var(--ink);font-weight:500}
+.skip:focus{left:12px}
+@media (prefers-reduced-motion:no-preference){html{scroll-behavior:smooth}}
 .ic{width:18px;height:18px;flex:none}
 
 /* ---------- buttons & inputs ---------- */
@@ -54,7 +95,7 @@ button.danger:hover{border-color:var(--bad);filter:none}
 button:disabled{opacity:.45;cursor:default;transform:none;filter:none}
 .ib{width:34px;height:34px;padding:0;border-radius:50%;background:transparent;color:var(--mute);border:1px solid transparent}
 .ib:hover{background:var(--tint);color:var(--accent);filter:none;transform:none;border-color:transparent}
-.ib.bad:hover{background:rgba(255,122,138,.14);color:var(--bad)}
+.ib.bad:hover{background:var(--bad-tint);color:var(--bad)}
 .ib .ic{width:17px;height:17px}
 input,select{background:var(--panel2);color:var(--text);border:1px solid var(--line);border-radius:14px;padding:11px 14px;width:100%;transition:border-color .2s,box-shadow .2s}
 input:focus,select:focus{outline:none;border-color:var(--accent);box-shadow:0 0 0 3px var(--tint)}
@@ -63,8 +104,8 @@ input::placeholder{color:var(--dim)}
 label{display:block;margin:16px 0 6px;font:500 11px/1.2 var(--mono);letter-spacing:.1em;text-transform:uppercase;color:var(--mute)}
 .err{color:var(--bad);min-height:20px;margin-top:8px;font-size:14px}
 .pill{display:inline-flex;align-items:center;gap:6px;padding:3px 10px;border-radius:999px;font:500 11px/1.4 var(--mono);letter-spacing:.06em;text-transform:uppercase;background:var(--panel2);border:1px solid var(--line);color:var(--mute)}
-.pill.ok{color:var(--ok);border-color:rgba(111,227,193,.3)}.pill.bad{color:var(--bad);border-color:rgba(255,122,138,.35)}
-.chip{display:inline-flex;align-items:center;gap:7px;padding:5px 12px;border-radius:999px;font:500 11.5px/1.2 var(--mono);color:var(--ok);background:rgba(111,227,193,.08);border:1px solid rgba(111,227,193,.22)}
+.pill.ok{color:var(--ok);border-color:var(--ok-bd)}.pill.bad{color:var(--bad);border-color:var(--bad-bd)}
+.chip{display:inline-flex;align-items:center;gap:7px;padding:5px 12px;border-radius:999px;font:500 11.5px/1.2 var(--mono);color:var(--ok);background:var(--ok-tint);border:1px solid var(--ok-bd)}
 .chip .ic{width:13px;height:13px}.chip.dim{color:var(--mute);background:transparent;border-color:var(--line)}
 code{font-family:var(--mono);font-size:.88em;color:var(--accent);background:var(--tint);padding:2px 7px;border-radius:7px;word-break:break-all}
 pre{margin:10px 0;background:var(--panel2);border:1px solid var(--line);border-radius:14px;padding:12px 14px;overflow:auto;font:12.5px/1.6 var(--mono)}
@@ -73,14 +114,16 @@ details summary{cursor:pointer;color:var(--accent)}
 /* ---------- cards ---------- */
 .card{position:relative;background:var(--panel);border:1px solid var(--line);border-radius:24px;padding:22px;margin-bottom:16px;overflow:hidden;transition:border-color .35s}
 .card::before{content:"";position:absolute;inset:0;pointer-events:none;opacity:0;transition:opacity .4s;background:radial-gradient(380px circle at var(--mx,50%) var(--my,50%),var(--tint),transparent 45%)}
-.card:hover{border-color:rgba(109,200,255,.32)}.card:hover::before{opacity:1}
+.card:hover{border-color:var(--accent-bd)}.card:hover::before{opacity:1}
 .card>*{position:relative}
 .ch{display:flex;align-items:center;gap:12px;margin-bottom:6px}
 .ch .ci{width:38px;height:38px;border-radius:12px;display:grid;place-items:center;background:var(--tint);color:var(--accent);flex:none}
 .ch h3{font:400 21px/1.15 var(--serif);letter-spacing:-.02em;margin:0;flex:1}
 .ch h3 em{font-size:1.04em}
 .card p{margin:8px 0}
+.card.files{overflow:clip} /* "hidden" would stop the selection bar sticking to the top of the screen */
 .toolbar{display:flex;gap:8px;flex-wrap:wrap;align-items:center;margin:14px 0 0}
+select{-webkit-appearance:none;appearance:none;padding-right:34px;background-image:url("data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 12 8'%3E%3Cpath d='M1 1l5 5 5-5' fill='none' stroke='%238da2b5' stroke-width='1.8'/%3E%3C/svg%3E");background-repeat:no-repeat;background-position:right 13px center;background-size:12px 8px;text-overflow:ellipsis}
 .row2{display:grid;grid-template-columns:1fr 1fr;gap:0 14px}
 table{width:100%;border-collapse:collapse}
 td,th{padding:12px 10px;border-bottom:1px solid var(--line);text-align:left;vertical-align:middle}
@@ -89,7 +132,7 @@ tr:last-child td{border-bottom:0}
 .tscroll{overflow-x:auto;-webkit-overflow-scrolling:touch}
 .tscroll table{min-width:520px}
 .actions{white-space:nowrap;text-align:right}
-.actions button{padding:6px 12px;font-size:13px;margin-left:4px}
+.actions button{padding:6px 12px;font-size:13px;margin-left:4px;vertical-align:middle}
 .ttl{display:flex;align-items:center;gap:10px}
 .avatar{width:32px;height:32px;border-radius:50%;display:grid;place-items:center;background:var(--tint);color:var(--accent);font:500 13px var(--mono);flex:none;text-transform:uppercase}
 
@@ -122,7 +165,7 @@ main>*:nth-child(2){animation-delay:.05s}main>*:nth-child(3){animation-delay:.1s
 /* Desktop: a sidebar with labelled sections, so the page uses the full screen width */
 @media (min-width:901px){
   body{padding-left:248px}
-  .top{position:fixed;left:0;top:0;bottom:0;max-width:none;width:248px;margin:0;flex-direction:column;align-items:stretch;gap:6px;padding:22px 14px 16px;border-radius:0;border-width:0 1px 0 0;box-shadow:none;background:var(--panel)}
+  .top{backdrop-filter:none;-webkit-backdrop-filter:none;position:fixed;left:0;top:0;bottom:0;max-width:none;width:248px;margin:0;flex-direction:column;align-items:stretch;gap:6px;padding:22px 14px 16px;border-radius:0;border-width:0 1px 0 0;box-shadow:none;background:var(--panel)}
   .top .brand{padding:0 10px 18px;font-size:21px}
   .top nav{flex-direction:column;justify-content:flex-start;gap:3px;flex:1}
   .nv{width:100%;justify-content:flex-start;padding:11px 14px;border-radius:12px;font-size:14.5px}
@@ -164,7 +207,7 @@ main>*:nth-child(2){animation-delay:.05s}main>*:nth-child(3){animation-delay:.1s
 .drop .ic{width:18px;height:18px;color:var(--accent)}
 .drop.over{border-color:var(--accent);background:var(--tint);color:var(--accent)}
 #prog{margin:6px 2px 6px;font-size:13px;color:var(--mute);min-height:6px}
-.chk{width:22px;height:22px;border-radius:7px;border:1.6px solid var(--dim);background:rgba(5,8,12,.5);display:grid;place-items:center;padding:0;flex:none;cursor:pointer;color:transparent;opacity:0;transition:opacity .15s,background .15s;min-height:0}
+.chk{width:22px;height:22px;border-radius:7px;border:1.6px solid var(--dim);background:var(--panel2);display:grid;place-items:center;padding:0;flex:none;cursor:pointer;color:transparent;opacity:0;transition:opacity .15s,background .15s;min-height:0}
 .chk .ic{width:14px;height:14px;stroke-width:2.6}
 .chk.on{background:var(--accent);border-color:var(--accent);color:var(--ink);opacity:1}
 .frow:hover .chk,.gcard:hover .chk,.selmode .chk,.chk:focus-visible,.ghead:hover .chk{opacity:1}
@@ -175,7 +218,7 @@ main>*:nth-child(2){animation-delay:.05s}main>*:nth-child(3){animation-delay:.1s
 .ghead{grid-column:1/-1;display:flex;align-items:center;gap:12px;padding:20px 12px 8px;font:500 13px var(--sans);color:var(--mute);letter-spacing:.02em}
 .ghead small{color:var(--dim);font-weight:400}
 .selbar{position:sticky;top:12px;z-index:6;display:flex;align-items:center;gap:10px;flex-wrap:wrap;padding:10px 14px;margin:0 0 18px;border:1px solid var(--accent);border-radius:18px;background:var(--navbg);box-shadow:var(--shadow)}
-.selbar[hidden]{display:none}
+.selbar[hidden]{display:none}.selbreak,.sel-short{display:none}
 button.ghost.on{background:var(--tint);color:var(--accent);border-color:var(--accent)}
 .flist{margin-top:10px}
 .fhead,.frow{display:grid;grid-template-columns:minmax(0,1fr) 92px 130px 188px;gap:12px;align-items:center}
@@ -204,7 +247,8 @@ button.ghost.on{background:var(--tint);color:var(--accent);border-color:var(--ac
 .spark{width:100%;height:120px;display:block;margin:8px 0 4px}
 .trow{display:flex;align-items:center;justify-content:space-between;gap:16px;padding:14px 0;border-top:1px solid var(--line)}
 .trow b{display:block;font-weight:500}.trow span{color:var(--mute);font-size:13px}
-.sw{position:relative;flex:none;width:46px;height:26px;border-radius:99px;border:1px solid var(--line);background:var(--panel2);cursor:pointer;padding:0;transition:background .2s}
+.trow>div,.kv>*{min-width:0;overflow-wrap:anywhere}
+.sw{position:relative;flex:none;width:46px;height:26px;min-height:0;border-radius:99px;border:1px solid var(--line);background:var(--panel2);cursor:pointer;padding:0;transition:background .2s}
 .sw::after{content:"";position:absolute;top:3px;left:3px;width:18px;height:18px;border-radius:50%;background:var(--mute);transition:transform .2s,background .2s}
 .sw.on{background:var(--tint);border-color:var(--accent)}.sw.on::after{transform:translateX(20px);background:var(--accent)}
 .gal{display:grid;grid-template-columns:repeat(auto-fill,minmax(160px,1fr));gap:12px;margin-top:14px}
@@ -227,7 +271,7 @@ button.ghost.on{background:var(--tint);color:var(--accent);border-color:var(--ac
 .encsel>label.ck{display:flex;gap:10px;align-items:center;margin:0;font:500 15px var(--sans);letter-spacing:0;text-transform:none;color:var(--text)}
 .ck{display:flex;gap:10px;align-items:center;margin:14px 0 0!important;font:400 14px var(--sans)!important;letter-spacing:0!important;text-transform:none!important;color:var(--text)!important}
 .warnnote{margin-top:12px;font-size:13px;color:var(--bad)}
-.keybox{font:500 17px/1.7 var(--mono);text-align:center;user-select:all;word-break:break-all;white-space:pre-wrap;padding:18px;border-radius:18px;background:var(--panel2);border:1px solid rgba(109,200,255,.42);letter-spacing:.04em;color:var(--accent)}
+.keybox{font:500 17px/1.7 var(--mono);text-align:center;user-select:all;word-break:break-all;white-space:pre-wrap;padding:18px;border-radius:18px;background:var(--panel2);border:1px solid var(--accent-bd);letter-spacing:.04em;color:var(--accent)}
 .fullbtn{width:100%;margin-top:14px;padding:14px 18px;font-size:16px}
 
 /* ---------- overlays ---------- */
@@ -245,24 +289,46 @@ button.ghost.on{background:var(--tint);color:var(--accent);border-color:var(--ac
 .dirrow .ic{color:var(--accent)}
 
 /* ---------- viewer ---------- */
-.viewer{position:fixed;inset:0;background:rgba(2,4,7,.97);z-index:60;display:flex;flex-direction:column;color:var(--text);padding-top:env(safe-area-inset-top);padding-bottom:env(safe-area-inset-bottom);animation:fade .25s}
+.viewer{position:fixed;inset:0;background:var(--viewer-bg);z-index:60;display:flex;flex-direction:column;color:var(--text);padding-top:env(safe-area-inset-top);padding-bottom:env(safe-area-inset-bottom);animation:fade .25s}
 .vbar{display:flex;align-items:center;gap:10px;padding:12px 16px}
 .vtitle{font:400 18px var(--serif);word-break:break-all}
-.vc{font:12px var(--mono);color:#8da2b5}
-.viewer button.ghost{color:var(--text);border-color:#243242}
+.vc{font:12px var(--mono);color:var(--mute)}
+.viewer button.ghost{color:var(--text);border-color:var(--line)}
 .vstage{flex:1;display:flex;overflow:auto;padding:8px;min-height:0}
 .vstage>*{margin:auto}
 .vppl{position:absolute;left:0;right:0;bottom:16px;display:flex;gap:8px;justify-content:center;flex-wrap:wrap;padding:0 70px;pointer-events:none;z-index:2}
-.vchip{pointer-events:auto;display:flex;align-items:center;gap:8px;padding:4px 14px 4px 4px;border-radius:999px;background:rgba(5,8,12,.78);border:1px solid var(--line);color:var(--text);font-size:13px;min-height:0;backdrop-filter:blur(8px)}
+.vchip{pointer-events:auto;display:flex;align-items:center;gap:8px;padding:4px 14px 4px 4px;border-radius:999px;background:var(--glass);border:1px solid var(--line);color:var(--text);font-size:13px;min-height:0;backdrop-filter:blur(8px)}
 .vchip img{width:30px;height:30px;border-radius:50%;object-fit:cover}
 .vimg{max-width:100%;max-height:100%;object-fit:contain;cursor:zoom-in;border-radius:6px}
 .vimg.zoom{max-width:none;max-height:none;cursor:zoom-out}
 .vmedia{max-width:100%;max-height:100%;border-radius:10px}
+.player{background:#000;color:#fff}.player .vtitle,.player .ib,.player button.ghost{color:#fff!important}
+.player .vbar{flex-wrap:wrap}.player select{width:auto;max-width:46vw}
+.player video{width:100%;height:100%;border-radius:0}
+@media (max-width:640px){.player .vbar{gap:8px}.player .vbar>span:not(.vtitle):not(#pdl){display:none}.player .vtitle{order:-2;flex:0 0 calc(100% - 56px)}.player #px{order:-1}.player select{flex:1 1 40%;min-width:0}.player .vbar select,.player .vbar button.ghost{min-height:36px;padding:6px 10px;font-size:13px}.player #pd{font-size:0;gap:0}}
+.mitem{position:relative;min-width:0;display:flex;flex-direction:column}
+.mcheck{position:absolute;top:8px;right:8px;width:30px;height:30px;min-height:0;padding:0;border-radius:50%;display:grid;place-items:center;background:rgba(0,0,0,.65);border:1px solid rgba(255,255,255,.4);color:#fff;opacity:0}
+.mcheck svg{width:16px;height:16px}.mitem:hover .mcheck,.mcheck:focus-visible,.mcheck.on{opacity:1}.mcheck.on{background:var(--accent);border-color:var(--accent);color:#04121c}
+@media (hover:none){.mcheck{opacity:.9}.mcheck:not(.on) svg{opacity:.45}}
+.mgrid.meps{grid-template-columns:repeat(auto-fill,minmax(210px,1fr))}.mwide .mposter{aspect-ratio:16/9}
+.player .vstage{position:relative}.mwait,.mchip{position:absolute;left:50%;transform:translateX(-50%);background:rgba(0,0,0,.78);color:#fff;margin:0}
+.mwait{top:42%;padding:9px 18px;border-radius:999px;pointer-events:none}.mtap{position:absolute;left:50%;top:42%;transform:translateX(-50%);z-index:2;min-height:48px;padding:0 24px;border-radius:999px}
+.mchip{top:10px;display:flex;flex-wrap:wrap;gap:10px;align-items:center;justify-content:center;width:max-content;max-width:calc(100% - 24px);padding:8px 14px;border-radius:18px}
+.mtools select{width:auto}
+.mh{margin:22px 0 12px}.mtools{flex-wrap:wrap}.mtools input{flex:1;width:auto;min-width:180px}
+.mgrid{display:grid;grid-template-columns:repeat(auto-fill,minmax(140px,1fr));gap:14px}
+.mcard{display:flex;flex-direction:column;align-items:stretch;gap:4px;padding:0;background:none;border:0;color:var(--text);text-align:left;min-width:0}
+.mcard b{overflow:hidden;text-overflow:ellipsis;white-space:nowrap;font-size:14px}.mcard>span:last-child{font-size:12px;color:var(--mute)}
+.mposter{position:relative;display:block;aspect-ratio:2/3;border-radius:14px;overflow:hidden;background:var(--panel2);border:1px solid var(--line)}
+.mcard:hover .mposter,.mcard:focus-visible .mposter{border-color:var(--accent)}
+.mposter img{position:absolute;inset:0;width:100%;height:100%;object-fit:cover}
+.mnone{position:absolute;inset:0;display:flex;align-items:center;justify-content:center;color:var(--mute)}
+.mbar{position:absolute;left:0;right:0;bottom:0;height:4px;background:rgba(0,0,0,.6)}.mbar i{display:block;height:100%;background:var(--accent)}
 .vpdf{width:100%;height:100%;border:0;background:#fff;border-radius:10px}
-.vtext{width:min(900px,100%);height:100%;overflow:auto;background:#141210;color:var(--text);padding:18px;border-radius:14px;white-space:pre-wrap;word-break:break-word;margin:0;border:1px solid #1a2430}
-.vnav{position:absolute;top:50%;left:14px;transform:translateY(-50%);width:48px;height:68px;border-radius:18px;background:rgba(232,241,248,.1);color:#fff;padding:0;z-index:1}
-.vnav:hover{background:rgba(109,200,255,.25);transform:translateY(-50%)}
-.vmsg{color:#8da2b5}
+.vtext{width:min(900px,100%);height:100%;overflow:auto;background:var(--panel2);color:var(--text);padding:18px;border-radius:14px;white-space:pre-wrap;word-break:break-word;margin:0;border:1px solid var(--line)}
+.vnav{position:absolute;top:50%;left:14px;transform:translateY(-50%);width:48px;height:68px;border-radius:18px;background:var(--vnav-bg);color:var(--vnav-fg);padding:0;z-index:1}
+.vnav:hover{background:var(--tint);color:var(--accent);transform:translateY(-50%)}
+.vmsg{color:var(--mute)}
 
 /* ---------- misc blocks ---------- */
 .kv{display:grid;grid-template-columns:130px 1fr;gap:0 16px}
@@ -271,19 +337,16 @@ button.ghost.on{background:var(--tint);color:var(--accent);border-color:var(--ac
 .kv>*:nth-last-child(-n+2){border-bottom:0}
 .bar{height:11px;background:var(--line);border-radius:11px;overflow:hidden}
 .bar>div{height:100%;background:linear-gradient(90deg,var(--ok),var(--accent));border-radius:11px;transition:width .4s}
-.users-add{max-width:560px}
+.pathpick{display:flex;gap:8px;flex-wrap:wrap}
+.pathpick input{flex:1 1 200px;min-width:0}
 
-/* ---------- phones ---------- */
-@media (hover:none) and (pointer:coarse){.drop{display:none}.acts{opacity:1}}
+/* ---------- phones and upright tablets: the sections move to a bar at the bottom ---------- */
 @media (max-width:900px){
-  .fhead,.frow{grid-template-columns:minmax(0,1fr) 90px 188px}
-  .fdt,.fhead .h-dt{display:none}
-}
-@media (max-width:640px){
-  body{font-size:16px}
-  input,select{font-size:16px}
-  button{min-height:44px}
-  .top{top:8px;width:calc(100% - 20px);padding:8px 8px 8px 14px;margin-top:8px;backdrop-filter:none;-webkit-backdrop-filter:none;background:var(--panel)}
+  /* The bars float, so the page fades and blurs away behind them instead of showing past their edges. */
+  #app:has(.top)::before,#app:has(.top)::after{content:"";position:fixed;left:0;right:0;z-index:39;pointer-events:none;backdrop-filter:blur(9px);-webkit-backdrop-filter:blur(9px)}
+  #app:has(.top)::before{top:0;height:calc(118px + env(safe-area-inset-top));background:linear-gradient(to bottom,var(--bg) 52%,transparent);-webkit-mask-image:linear-gradient(to bottom,#000 58%,transparent);mask-image:linear-gradient(to bottom,#000 58%,transparent)}
+  #app:has(.top)::after{bottom:0;height:calc(136px + env(safe-area-inset-bottom));background:linear-gradient(to top,var(--bg) 52%,transparent);-webkit-mask-image:linear-gradient(to top,#000 55%,transparent);mask-image:linear-gradient(to top,#000 55%,transparent)}
+  .top{top:calc(8px + env(safe-area-inset-top));width:calc(100% - 20px);padding:8px 8px 8px 14px;margin-top:8px;backdrop-filter:none;-webkit-backdrop-filter:none;background:var(--panel)}
   .top nav{position:fixed;left:10px;right:10px;bottom:calc(10px + env(safe-area-inset-bottom));z-index:45;gap:0;background:var(--navbg);backdrop-filter:blur(20px) saturate(1.4);-webkit-backdrop-filter:blur(20px) saturate(1.4);border:1px solid var(--line);border-radius:26px;padding:6px;box-shadow:var(--shadow);justify-content:space-around;flex:none}
   .nv{flex:1;flex-direction:column;gap:3px;min-height:54px;padding:6px 2px;border-radius:20px;font-size:11px}
   .nv .tl,.nv.on .tl{display:block}
@@ -292,6 +355,49 @@ button.ghost.on{background:var(--tint);color:var(--accent);border-color:var(--ac
   .morebtn{display:flex}
   .who .nm{display:none}
   .top .who{margin-left:auto}
+  main{padding-bottom:calc(110px + env(safe-area-inset-bottom))}
+  .toast{bottom:calc(92px + env(safe-area-inset-bottom))}
+}
+@media (min-width:641px) and (max-width:900px){
+  .top nav{left:50%;right:auto;transform:translateX(-50%);width:min(560px,calc(100% - 20px))}
+  .who .nm{display:inline}
+}
+/* ---------- touch screens of any size: bigger targets, one menu per file, no zoom on typing ---------- */
+@media (hover:none) and (pointer:coarse){
+  input,select,textarea{font-size:16px}
+  button{min-height:44px}
+  .ib,.morerow{width:44px;height:44px;min-width:44px;min-height:44px}
+  .seg button{min-width:44px;min-height:44px}
+  .acts .ib:not(.morerow){display:none}
+  .morerow{display:inline-flex}
+  .chk{position:relative}
+  .chk::after,.mcheck::after{content:"";position:absolute;inset:-11px}
+  .sw::before{content:"";position:absolute;inset:-10px -4px}
+}
+/* ---------- phones ---------- */
+@media (hover:none) and (pointer:coarse){.drop{display:none}.acts{opacity:1}}
+@media (max-width:900px){
+  .fhead,.frow{grid-template-columns:minmax(0,1fr) 90px 188px}
+  .fdt,.fhead .h-dt{display:none}
+}
+.users-add{max-width:560px}
+@media (max-width:640px){
+  body{font-size:16px}
+  input,select{font-size:16px}
+  button{min-height:44px}
+  .ib,.morerow{width:44px;height:44px;min-width:44px;min-height:44px}
+  .seg button{min-width:44px;min-height:44px;padding:8px 12px}
+  .chk{position:relative}
+  .chk::after{content:"";position:absolute;inset:-11px}
+  .crumbs a{min-height:44px;display:inline-flex;align-items:center;padding:6px 10px}
+  .selbar{top:calc(74px + env(safe-area-inset-top));z-index:39;padding:8px 10px;gap:6px;background:var(--panel);box-shadow:var(--shadow)}
+  .selbreak{display:block;flex-basis:100%;height:0}
+  .selbreak~button{flex:1 1 0;min-width:0;padding:6px 4px;font-size:12.5px;gap:5px;white-space:nowrap}
+  .selbreak~button .ic{width:15px;height:15px}
+  .sel-long{display:none}.sel-short{display:inline}
+  .trow{flex-wrap:wrap;gap:10px}
+  .trow>div{min-width:0}
+  .trow>button,.trow>.seg{max-width:100%}
   main{padding:20px 14px calc(110px + env(safe-area-inset-bottom))}
   .ph{margin-bottom:18px}
   .card{padding:18px;border-radius:22px;margin-bottom:12px}
@@ -304,7 +410,7 @@ button.ghost.on{background:var(--tint);color:var(--accent);border-color:var(--ac
   .ftx b{white-space:normal;word-break:break-word}
   .ftx small{display:block}
   .acts .ib:not(.morerow){display:none}
-  .morerow{display:inline-flex;width:42px;height:42px}
+  .morerow{display:inline-flex}
   .gal{grid-template-columns:repeat(3,minmax(0,1fr));gap:8px}
   .gname{font-size:11px;padding:6px 8px}
   .toolbar>button,.toolbar>a{flex:1 1 auto}
@@ -316,7 +422,28 @@ button.ghost.on{background:var(--tint);color:var(--accent);border-color:var(--ac
   .vbar{flex-wrap:wrap;padding:10px 12px}
   .vnav{width:46px;height:70px}
   .vstage{padding:4px}
-  .toast{bottom:calc(92px + env(safe-area-inset-bottom))}
+  .vppl{padding:0 12px;bottom:10px}
+  .mtools input{flex-basis:100%}.mtools select{flex:1 0 11em}
+  table.stack{display:block;min-width:0}
+  .stack thead{display:none}.stack tbody{display:block}
+  .stack tr{display:flex;flex-wrap:wrap;align-items:center;gap:6px 14px;padding:12px 0;border-bottom:1px solid var(--line)}
+  .stack tr:last-child{border-bottom:0}
+  .stack td{display:block;border:0;padding:0;min-width:0;overflow-wrap:anywhere}
+  .stack td:first-child,.stack td.actions{flex:1 0 100%}
+  .stack td[data-l]::before{content:attr(data-l) " ";color:var(--dim)}
+  .stack td.actions{display:flex;gap:8px;white-space:normal}.stack td.actions:empty{display:none}
+  .stack .actions button{flex:1;margin:0;min-height:44px}
+}
+@media (max-width:360px){
+  .selbar{gap:4px;padding:8px 6px}
+  .selbar #sa{padding:6px 10px;font-size:13px}
+  .selbreak~button .ic{display:none}
+}
+@media (max-height:500px) and (pointer:coarse){
+  .vbar{padding:6px 12px;gap:6px}
+  .vnav{width:44px;height:52px}
+  .vstage{padding:2px}
+  .vppl{bottom:6px;padding:0 12px}
 }
 @media (prefers-reduced-motion:reduce){
   *,*::before,*::after{animation-duration:.001ms!important;animation-iteration-count:1!important;transition-duration:.001ms!important}
@@ -377,6 +504,7 @@ const state = { me: null, tab: "files", path: "", sys: null, storageOk: true, lo
 
 /* ---------- icons (one consistent line style) ---------- */
 const ICONS = {
+  film: '<rect x="3" y="4" width="18" height="16" rx="2"/><path d="M7 4v16M17 4v16M3 9h4M3 15h4M17 9h4M17 15h4"/>',
   folder: '<path d="M3 7a2 2 0 012-2h4l2 2h8a2 2 0 012 2v8a2 2 0 01-2 2H5a2 2 0 01-2-2V7z"/>',
   file: '<path d="M14 3H7a2 2 0 00-2 2v14a2 2 0 002 2h10a2 2 0 002-2V8l-5-5z"/><path d="M14 3v5h5"/>',
   image: '<rect x="3" y="4" width="18" height="16" rx="2.5"/><circle cx="9" cy="10" r="1.7"/><path d="M21 16l-5-5-9 9"/>',
@@ -417,7 +545,8 @@ const ICONS = {
   smile: '<circle cx="12" cy="12" r="9"/><path d="M8.5 14.2a4.2 4.2 0 007 0"/><circle cx="9" cy="9.6" r=".8" fill="currentColor"/><circle cx="15" cy="9.6" r=".8" fill="currentColor"/>',
   restore: '<path d="M4 12a8 8 0 108-8M4 4v5h5"/>',
   copy: '<rect x="8" y="8" width="12" height="12" rx="2.5"/><path d="M16 8V6a2 2 0 00-2-2H6a2 2 0 00-2 2v8a2 2 0 002 2h2"/>',
-  print: '<path d="M7 9V4h10v5M7 17H5a2 2 0 01-2-2v-4a2 2 0 012-2h14a2 2 0 012 2v4a2 2 0 01-2 2h-2"/><rect x="7" y="14" width="10" height="6" rx="1"/>'
+  print: '<path d="M7 9V4h10v5M7 17H5a2 2 0 01-2-2v-4a2 2 0 012-2h14a2 2 0 012 2v4a2 2 0 01-2 2h-2"/><rect x="7" y="14" width="10" height="6" rx="1"/>',
+  sun: '<circle cx="12" cy="12" r="4"/><path d="M12 2v2M12 20v2M4.93 4.93l1.41 1.41M17.66 17.66l1.41 1.41M2 12h2M20 12h2M6.34 17.66l-1.41 1.41M19.07 4.93l-1.41 1.41"/>'
 };
 const ico = (n, c = "") => `<svg class="ic ${c}" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.7" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true">${ICONS[n] || ""}</svg>`;
 const NEST = `<img class="nest" src="/mark.png" alt="" aria-hidden="true">`;
@@ -430,7 +559,12 @@ async function api(path, opts = {}) {
   const r = await fetch(path, o);
   let j = {}; try { j = await r.json(); } catch (e) {}
   if (r.status === 401 && state.me) { state.me = null; boot(); throw new Error("Please log in again"); }
-  if (r.status === 423 && state.me && !state.lockedShown) { boot(); throw new Error("Storage is locked"); }
+  if (r.status === 423 && state.me && !state.lockedShown) {
+    // Reload once to show the unlock screen. Not again for a few seconds: while the drive is missing the
+    // server can answer "locked" without the dashboard having anything to unlock, and that looped.
+    if (!state.rebooting) { state.rebooting = true; boot().finally(() => setTimeout(() => { state.rebooting = false; }, 5000)); }
+    throw new Error("Storage is locked");
+  }
   if (r.status === 503 && state.me && /being moved/.test(j.error || "") && !state.moving) { state.moving = true; viewShell(); }
   else if (r.status === 503 && state.me && state.storageOk && !state.moving) { state.storageOk = false; viewShell(); } // drive unplugged: show the banner
   if (!r.ok) throw new Error(j.error || ("Error " + r.status));
@@ -442,8 +576,9 @@ function makeBtn(el, fn) {
   if (!el) return;
   if (!el.hasAttribute("tabindex")) el.setAttribute("tabindex", "0");
   if (!el.hasAttribute("role")) el.setAttribute("role", "button");
-  el.onkeydown = e => { if (e.key === "Enter" || e.key === " ") { e.preventDefault(); fn(e); } };
+  el.onkeydown = e => { if (e.target !== el) return; if (e.key === "Enter" || e.key === " ") { e.preventDefault(); fn(e); } };
 }
+const dialogStack = [];
 function trapDialog(ov, onClose, label) {
   const prev = document.activeElement;
   const dlg = ov.querySelector(".sheet,.viewer") || ov;
@@ -451,8 +586,10 @@ function trapDialog(ov, onClose, label) {
   dlg.setAttribute("aria-modal", "true");
   if (label) dlg.setAttribute("aria-label", label);
   if (!dlg.hasAttribute("tabindex")) dlg.setAttribute("tabindex", "-1");
+  dialogStack.push(ov);
   const focusables = () => [...ov.querySelectorAll('button:not([disabled]),[href],input:not([disabled]),select:not([disabled]),textarea:not([disabled]),[tabindex]:not([tabindex="-1"])')].filter(el => el.offsetParent !== null || el === document.activeElement);
   const onKey = e => {
+    if (dialogStack[dialogStack.length - 1] !== ov) return;
     if (e.key === "Escape") { e.preventDefault(); e.stopPropagation(); close(); return; }
     if (e.key !== "Tab") return;
     const list = focusables();
@@ -466,6 +603,8 @@ function trapDialog(ov, onClose, label) {
   const cleanup = () => {
     if (closed) return;
     closed = true;
+    const idx = dialogStack.lastIndexOf(ov);
+    if (idx !== -1) dialogStack.splice(idx, 1);
     document.removeEventListener("keydown", onKey, true);
     rawRemove();
     if (prev && typeof prev.focus === "function" && prev.isConnected) prev.focus();
@@ -496,6 +635,35 @@ function tabFromHash() {
   if (h === "security") h = "connect";
   return tabIds().includes(h) ? h : "";
 }
+// Arrow keys move between sections in the sidebar and between files in the list or gallery.
+document.addEventListener("keydown", e => {
+  const t = e.target, k = e.key;
+  if (e.defaultPrevented || e.altKey || e.ctrlKey || e.metaKey || e.shiftKey || !(t instanceof Element)) return;
+  if (!["ArrowUp", "ArrowDown", "ArrowLeft", "ArrowRight", "Home", "End"].includes(k)) return;
+  if (t.closest("input,textarea,select,[contenteditable]") || document.querySelector(".viewer,.sheet-ov")) return;
+  let items, next;
+  if (t.matches(".nv[data-t]")) {
+    items = [...document.querySelectorAll(".nv[data-t]")].filter(b => b.offsetParent);
+    const i = items.indexOf(t), d = k === "ArrowDown" || k === "ArrowRight" ? 1 : k === "ArrowUp" || k === "ArrowLeft" ? -1 : 0;
+    next = k === "Home" ? items[0] : k === "End" ? items[items.length - 1] : items[i + d];
+  } else if (t.matches(".fn, .gcard, .mcard")) {
+    items = [...document.querySelectorAll("#main .fn, #main .gcard, #main .mcard")];
+    const i = items.indexOf(t), grid = t.matches(".gcard, .mcard");
+    if (k === "Home") next = items[0];
+    else if (k === "End") next = items[items.length - 1];
+    else if (k === "ArrowDown" && !grid || k === "ArrowRight" && grid) next = items[i + 1];
+    else if (k === "ArrowUp" && !grid || k === "ArrowLeft" && grid) next = items[i - 1];
+    else if (grid && (k === "ArrowDown" || k === "ArrowUp")) { // the nearest card in the row below or above
+      const r = t.getBoundingClientRect(), cx = r.left + r.width / 2, down = k === "ArrowDown";
+      const cand = items.filter(c => { const b = c.getBoundingClientRect(); return down ? b.top > r.bottom - 4 : b.bottom < r.top + 4; });
+      const edge = cand.length ? (down ? Math.min : Math.max)(...cand.map(c => c.getBoundingClientRect().top)) : null;
+      next = cand.filter(c => Math.abs(c.getBoundingClientRect().top - edge) < 4)
+        .sort((a, b) => Math.abs(a.getBoundingClientRect().left + a.offsetWidth / 2 - cx) - Math.abs(b.getBoundingClientRect().left + b.offsetWidth / 2 - cx))[0];
+    }
+  } else return;
+  e.preventDefault();
+  if (next && next !== t) { next.focus({ preventScroll: true }); next.scrollIntoView({ block: "nearest" }); }
+});
 window.addEventListener("hashchange", () => { const t = tabFromHash(); if (t && t !== state.tab && state.me) { state.tab = t; state.person = null; viewShell(); } });
 
 async function boot() {
@@ -521,7 +689,7 @@ function viewSetup() {
     <label>Choose a password (8+ characters)</label><input id="p" type="password" autocomplete="new-password">
     <label>How much space should NestNAS use? (GB)</label><input id="q" type="number" min="1" value="20">
     <label>Where should files live?</label>
-    <div style="display:flex;gap:8px"><input id="s" placeholder="Default: NestNAS-Storage in your home folder"><button class="ghost" id="pick" type="button" style="white-space:nowrap">${ico("folder")} Choose…</button></div>
+    <div class="pathpick"><input id="s" placeholder="Default: NestNAS-Storage in your home folder"><button class="ghost" id="pick" type="button" style="white-space:nowrap">${ico("folder")} Choose…</button></div>
     <div class="mute small" id="free" style="margin-top:6px"></div>
     <div class="encsel">
       <label class="ck" style="margin:0"><input type="checkbox" id="enc" checked> ${ico("lock")} Encrypt all my files <span class="pill ok">recommended</span></label>
@@ -655,7 +823,7 @@ function pickFolder(start, onPick) {
 }
 
 /* ---------------- shell ---------------- */
-const TABS = [["files","Files",0,"folder"],["search","Search",0,"search"],["people","People",0,"smile"],["backup","Backup",0,"cloud"],["shares","Share links",0,"link"],["trash","Trash",0,"trash"],["snapshots","Snapshots",0,"clock"],["health","Health",1,"pulse"],["connect","Connect & security",1,"shield"],["network","Network",1,"wifi"],["users","Users",1,"users"],["account","Settings",0,"user"]];
+const TABS = [["files","Files",0,"folder"],["search","Search",0,"search"],["people","People",0,"smile"],["movies","Movies",0,"film"],["backup","Backup",0,"cloud"],["shares","Share links",0,"link"],["trash","Trash",0,"trash"],["snapshots","Snapshots",0,"clock"],["health","Health",1,"pulse"],["connect","Connect & security",1,"shield"],["network","Network",1,"wifi"],["users","Users",1,"users"],["account","Settings",0,"user"]];
 const PRIMARY = ["files", "backup", "trash"]; // shown in the phone bottom bar; the rest are under "More"
 let storageTimer = null;
 // While the drive is missing, check every few seconds and carry on automatically when it returns.
@@ -671,22 +839,41 @@ function viewShell() {
   watchStorage();
   if (location.hash !== "#" + state.tab) history.replaceState(null, "", "#" + state.tab);
   const tabs = TABS.filter(t => !t[2] || state.me.admin);
-  $app.innerHTML = `<header class="top"><div class="brand">${NEST}<span>NestNAS</span></div>
+  $app.innerHTML = `<a class="skip" id="skip" href="#main">Skip to content</a><header class="top"><div class="brand">${NEST}<span>NestNAS</span></div>
     <nav aria-label="Sections">${tabs.map(t => `<button class="nv ${PRIMARY.includes(t[0]) ? "pri" : "sec"} ${state.tab === t[0] ? "on" : ""}" data-t="${t[0]}" title="${t[1]}"${state.tab === t[0] ? ' aria-current="page"' : ""}><span class="ti">${ico(t[3])}</span><span class="tl">${t[1]}</span></button>`).join("")}<button class="nv morebtn ${PRIMARY.includes(state.tab) ? "" : "on"}" id="more"><span class="ti">${ico("more")}</span><span class="tl">More</span></button></nav>
     <div class="who"><span class="avatar">${esc(state.me.name.slice(0, 1))}</span><span class="nm">${esc(state.me.name)}</span><button class="ib" id="out" title="Log out" aria-label="Log out">${ico("logout")}</button></div></header>
     ${state.moving ? `<div class="card" style="border-color:var(--accent);max-width:1040px;margin:16px auto 0;padding:16px 20px">${ico("drive")} Your storage is being moved to a new location. Files are paused until it finishes; this page carries on by itself.</div>` : ""}
     ${state.storageOk || state.moving ? "" : `<div class="card" style="border-color:var(--bad);color:var(--bad);max-width:1040px;margin:16px auto 0;padding:16px 20px">${ico("drive")} Your storage drive isn't connected. Plug it back in and this page continues by itself. Nothing is being saved to this computer's own disk in the meantime.</div>`}
-    <main id="main"></main>`;
-  document.querySelectorAll(".nv[data-t]").forEach(b => b.onclick = () => { state.tab = b.dataset.t; state.person = null; viewShell(); });
-  $("more").onclick = () => sheet("More", tabs.filter(t => !PRIMARY.includes(t[0])).map(t => ({ icon: t[3], label: t[1], run: () => { state.tab = t[0]; state.person = null; viewShell(); } })));
+    <main id="main" tabindex="-1"></main>`;
+  $("skip").onclick = e => { e.preventDefault(); const m = $("main"); (m.querySelector(".fn, .gcard, .mcard") || [...m.querySelectorAll("button:not(.chk), a[href], select, input:not([type=file]):not([type=hidden])")].find(x => x.offsetParent && !x.disabled) || m).focus(); };
+  document.querySelectorAll(".nv[data-t]").forEach(b => {
+    b.onclick = () => openTab(b.dataset.t);
+    b.onkeydown = e => { if (e.repeat) e.preventDefault(); }; // a held key must not reload the tab over and over
+  });
+  $("more").onclick = () => sheet("More", tabs.filter(t => !PRIMARY.includes(t[0])).map(t => ({ icon: t[3], label: t[1], run: () => openTab(t[0]) })));
   $("out").onclick = async () => { await api("/api/logout", { body: {} }); state.me = null; boot(); };
   if (state.moving) { setTimeout(async () => { try { const st = await fetch("/api/status").then(r => r.json()); if (!st.moving) { state.moving = false; state.storageOk = st.storage_ok !== false; } } catch (e) {} if (state.me) viewShell(); }, 2000); }
-  if ((state.moving || !state.storageOk) && state.tab !== "account" && ["files", "search", "people", "backup", "shares", "trash", "snapshots", "users"].includes(state.tab)) {
+  renderMain();
+}
+
+// Switch section: only the content changes. The sidebar stays, so keyboard focus is not lost and
+// the page does not redraw (and flicker) as a whole.
+function openTab(t) {
+  state.tab = t; state.person = null;
+  if (location.hash !== "#" + t) history.replaceState(null, "", "#" + t);
+  document.querySelectorAll(".nv[data-t]").forEach(b => b.classList.toggle("on", b.dataset.t === t));
+  renderMain();
+}
+
+function renderMain() {
+  // A new <main> each time: a slow tab that finishes late then writes into the old one, not into this one.
+  const old = $("main"), fresh = document.createElement("main"); fresh.id = "main"; fresh.tabIndex = -1; old.replaceWith(fresh);
+  if ((state.moving || !state.storageOk) && state.tab !== "account" && ["files", "search", "people", "movies", "backup", "shares", "trash", "snapshots", "users"].includes(state.tab)) {
     $("main").innerHTML = `<div class="card" style="max-width:560px;margin:24px auto"><div class="empty" style="padding:30px 0">${NEST}<b>Your storage drive isn't connected</b><span>Plug it back in and this page continues by itself. Settings, Connect &amp; security, Network and Health still work meanwhile.</span></div></div>`;
     return;
   }
-  if (state.locked && ["backup", "trash"].includes(state.tab)) return unlockPanel();
-  ({ files: tabFiles, search: tabSearch, people: tabPeople, shares: tabShares, backup: tabBackup, trash: tabTrash, snapshots: tabSnapshots, health: tabHealth, connect: tabConnect, network: tabNetwork, users: tabUsers, account: tabAccount })[state.tab]();
+  if (state.locked && ["movies", "backup", "trash"].includes(state.tab)) return unlockPanel();
+  ({ files: tabFiles, search: tabSearch, people: tabPeople, movies: tabMovies, shares: tabShares, backup: tabBackup, trash: tabTrash, snapshots: tabSnapshots, health: tabHealth, connect: tabConnect, network: tabNetwork, users: tabUsers, account: tabAccount })[state.tab]();
 }
 
 /* A phone-style bottom sheet of big buttons (used for "More" and per-file actions). */
@@ -706,7 +893,7 @@ function sheet(title, actions) {
 function kindOf(name) {
   const e = (name.split(".").pop() || "").toLowerCase();
   if (["jpg", "jpeg", "png", "gif", "webp", "bmp", "avif"].includes(e)) return "image";
-  if (["mp4", "m4v", "webm", "mov", "ogv"].includes(e)) return "video";
+  if (["mp4", "m4v", "webm", "mov", "ogv", "mkv", "avi", "m2ts"].includes(e)) return "video";
   if (["mp3", "m4a", "wav", "ogg", "oga", "flac", "opus"].includes(e)) return "audio";
   if (e === "pdf") return "pdf";
   if (["txt", "md", "log", "csv", "json", "yml", "yaml"].includes(e)) return "text";
@@ -729,7 +916,7 @@ async function tabFiles() {
         <div class="chips">${state.encrypted ? `<span class="chip">${ico("lock")} Encrypted</span>` : ""}${state.tls ? `<span class="chip">${ico("shield")} HTTPS</span>` : ""}<span class="chip dim">${fmt(Math.max(0, quota - used))} free</span></div></div>
     </div>
     ${state.locked ? `<div class="card" style="border-color:var(--accent);padding:16px 20px;display:flex;gap:12px;align-items:center;justify-content:space-between;flex-wrap:wrap"><span>${ico("lock")} Files are locked. Names are visible, but opening, previewing and uploading need your passphrase.</span><button id="ul" class="ghost">Unlock</button></div>` : ""}
-    <div class="card files" id="fcard"><div class="selbar" id="selbar" hidden><button class="ib" id="sx" aria-label="Clear selection">${ico("x")}</button><b id="sc"></b><span style="flex:1"></span><button class="ghost" id="sa">Select all</button><button class="ghost" id="sd">${ico("download")} Download</button><button class="ghost" id="smv">${ico("folder")} Move to…</button><button class="danger" id="sr">${ico("trash")} Move to trash</button></div><div class="toolbar" style="margin-top:0"><div class="crumbs" id="crumbs"></div>
+    <div class="card files" id="fcard"><div class="selbar" id="selbar" hidden><button class="ib" id="sx" aria-label="Clear selection">${ico("x")}</button><b id="sc"></b><span style="flex:1"></span><button class="ghost" id="sa">Select all</button><i class="selbreak"></i><button class="ghost" id="sd">${ico("download")} Download</button><button class="ghost" id="smv">${ico("folder")} Move to…</button><button class="danger" id="sr">${ico("trash")} <span class="sel-long">Move to trash</span><span class="sel-short">Trash</span></button></div><div class="toolbar" style="margin-top:0"><div class="crumbs" id="crumbs"></div>
       <span class="seg"><button id="vl" title="List view" aria-label="List view">${ico("list")}</button><button id="vg" title="Photo gallery" aria-label="Photo gallery">${ico("gridview")}</button></span>
       <button class="ghost ${state.group ? "on" : ""}" id="grp" title="Group by date" aria-pressed="${state.group}">${ico("calendar")} By date</button><button class="ghost" id="mk">${ico("plus")} New folder</button><button id="up">${ico("upload")} Upload</button><input type="file" id="file" multiple hidden></div>
     <div class="drop" id="drop">${ico("upload")} Drop files here to upload</div><div id="prog"></div>
@@ -738,7 +925,7 @@ async function tabFiles() {
   let acc = ""; let html = `<a data-p="" tabindex="0" role="button" style="display:inline-flex;align-items:center;gap:6px">${ico("home")} Home</a>`;
   parts.forEach(p => { acc += "/" + p; html += `${ico("chev")}<a data-p="${esc(acc)}" tabindex="0" role="button">${esc(p)}</a>`; });
   $("crumbs").innerHTML = html;
-  $("crumbs").querySelectorAll("a").forEach(a => { const go = () => { state.path = a.dataset.p; tabFiles(); }; a.onclick = go; makeBtn(a, go); });
+  $("crumbs").querySelectorAll("a").forEach(a => { const go = () => { state.path = a.dataset.p; state.focusFiles = "#crumbs a:last-of-type"; tabFiles(); }; a.onclick = go; makeBtn(a, go); });
   const ul = $("ul"); if (ul) ul.onclick = unlockPanel;
   $("mk").onclick = guard(async () => { const n = prompt("Folder name"); if (!n) return; await api("/api/mkdir", { body: { path: state.path + "/" + n } }); tabFiles(); });
   $("up").onclick = () => $("file").click();
@@ -754,7 +941,7 @@ async function tabFiles() {
   const fp = it => state.path + "/" + it.name;
   const viewable = data.items.filter(it => !it.dir && kindOf(it.name));
   const openIt = it => {
-    if (it.dir) { state.path = fp(it); tabFiles(); }
+    if (it.dir) { state.path = fp(it); state.focusFiles = "#crumbs a:last-of-type"; tabFiles(); }
     else if (kindOf(it.name)) openViewer(viewable.map(v => ({ name: v.name, path: fp(v), kind: kindOf(v.name) })), viewable.indexOf(it));
     else location.href = "/api/download?path=" + encodeURIComponent(fp(it));
   };
@@ -778,7 +965,7 @@ async function tabFiles() {
     $("selbar").hidden = n === 0;
     $("sc").textContent = n + " selected";
     $("sa").textContent = n === order.length ? "Clear all" : "Select all";
-    els.forEach((el, k) => { const on = state.sel.has(k); el.classList.toggle("sel", on); const b = el.querySelector(".chk"); b.classList.toggle("on", on); b.setAttribute("aria-pressed", on); });
+    els.forEach((el, k) => { const on = state.sel.has(k); el.classList.toggle("sel", on); if (el.classList.contains("gcard")) el.setAttribute("aria-pressed", String(on)); const b = el.querySelector(".chk"); b.classList.toggle("on", on); b.setAttribute("aria-pressed", on); });
     heads.forEach(h => { const on = h.g.items.length > 0 && h.g.items.every(i => state.sel.has(key(i))); h.b.classList.toggle("on", on); });
   };
   const toggle = (it, shift) => {
@@ -831,7 +1018,9 @@ async function tabFiles() {
       const fallback = `<span class="gico k-${iconKind(it)}">${ico(iconKind(it))}</span>`;
       c.innerHTML = `<div class="gimg">${chkHTML(it)}${hasThumb(it) ? `<img loading="lazy" alt="" src="${thumb(it, 320)}">` : fallback}</div><div class="gname">${esc(it.name)}</div>`;
       const img = c.querySelector("img"); if (img) img.onerror = () => { img.remove(); c.querySelector(".gimg").insertAdjacentHTML("beforeend", fallback); };
-      c.onclick = ev => clickIt(it, ev); c.onkeydown = e => { if (e.target.closest(".chk")) return; if (e.key === "Enter") clickIt(it, e); else if (e.key === " ") { e.preventDefault(); toggle(it, e.shiftKey); } }; gal.appendChild(c); wire(c, it);
+      c.onclick = ev => clickIt(it, ev); gal.appendChild(c); wire(c, it);
+      c.tabIndex = 0; c.setAttribute("role", "button"); c.setAttribute("aria-label", it.name);
+      c.onkeydown = e => { if (e.target !== c) return; if (e.key === "Enter") clickIt(it, e); else if (e.key === " ") { e.preventDefault(); toggle(it, e.shiftKey); } };
     }); });
     refreshSel();
     return;
@@ -846,7 +1035,7 @@ async function tabFiles() {
       <span class="fsz">${it.dir ? "" : fmt(it.size)}</span><span class="fdt">${when.toLocaleDateString(undefined, { year: "numeric", month: "short", day: "numeric" })}</span>
       <div class="acts">${canView ? `<button class="ib" data-a="view" title="View" aria-label="View">${ico("eye")}</button>` : ""}${it.dir ? `<button class="ib" data-a="zip" title="Download as zip" aria-label="Download as zip">${ico("archive")}</button>` : `<button class="ib" data-a="dl" title="Download" aria-label="Download">${ico("download")}</button><button class="ib" data-a="ver" title="Version history" aria-label="Version history">${ico("clock")}</button><button class="ib" data-a="sh" title="Share link" aria-label="Share link">${ico("link")}</button>`}<button class="ib" data-a="mv" title="Move to another folder" aria-label="Move to another folder">${ico("folder")}</button><button class="ib" data-a="rn" title="Rename" aria-label="Rename">${ico("edit")}</button><button class="ib bad" data-a="rm" title="Move to trash" aria-label="Move to trash">${ico("trash")}</button><button class="ib morerow" aria-label="Actions for ${esc(it.name)}">${ico("more")}</button></div>`;
     const th = row.querySelector(".ft img"); if (th) th.onerror = () => { const t = th.parentElement; t.classList.add("k-" + kind); t.innerHTML = ico(kind); };
-    const fn = row.querySelector(".fn"); fn.onclick = ev => clickIt(it, ev); fn.onkeydown = e => { if (e.key === "Enter") clickIt(it, e); else if (e.key === " ") { e.preventDefault(); toggle(it, e.shiftKey); } };
+    const fn = row.querySelector(".fn"); fn.onclick = ev => clickIt(it, ev); fn.onkeydown = e => { if (e.target !== fn) return; if (e.key === "Enter") clickIt(it, e); else if (e.key === " ") { e.preventDefault(); toggle(it, e.shiftKey); } };
     const act = guard(async (a) => {
       if (a === "view") openIt(it);
       if (a === "zip") location.href = "/api/zip?path=" + encodeURIComponent(full);
@@ -872,6 +1061,7 @@ async function tabFiles() {
     rows.appendChild(row); wire(row, it);
   }); });
   refreshSel();
+  if (state.focusFiles) { const f = document.querySelector(state.focusFiles); state.focusFiles = ""; if (f) f.focus(); }
 }
 
 // Pick a folder and move files or folders there. Names that are taken get a number; nothing is overwritten.
@@ -935,6 +1125,7 @@ function openViewer(items, start) {
     q("vp").hidden = q("vn").hidden = items.length < 2;
     let el;
     if (it.kind === "image") { el = document.createElement("img"); el.src = src(it); el.alt = it.name; el.className = "vimg"; el.onclick = () => el.classList.toggle("zoom"); }
+    else if (it.kind === "video" && !playsHere(it.path)) { el = document.createElement("button"); el.textContent = "Play"; el.onclick = () => { close(); openPlayer(it.path); }; }
     else if (it.kind === "video") { el = document.createElement("video"); el.src = src(it); el.controls = true; el.autoplay = true; el.playsInline = true; el.className = "vmedia"; }
     else if (it.kind === "audio") { el = document.createElement("audio"); el.src = src(it); el.controls = true; el.autoplay = true; }
     else if (it.kind === "pdf") { el = document.createElement("iframe"); el.src = src(it); el.className = "vpdf"; el.title = it.name; }
@@ -984,6 +1175,378 @@ async function uploadAll(files) {
     catch (e) { toast(e.message); }
   }
   tabFiles();
+}
+
+/* ---------------- Movies ---------------- */
+// Videos in the "Movies" folder. A browser plays the original file when it can; otherwise the NAS
+// converts it while it plays (HLS on Apple devices, Media Source elsewhere).
+const clock = s => { s = Math.max(0, Math.floor(s)); const h = Math.floor(s / 3600), m = Math.floor(s / 60) % 60; return (h ? h + ":" + String(m).padStart(2, "0") : m) + ":" + String(s % 60).padStart(2, "0"); };
+const extOf = p => (p.split(".").pop() || "").toLowerCase();
+const playsHere = p => ["mp4", "m4v", "mov", "webm", "ogv"].includes(extOf(p)); // worth trying without the player
+
+let movieSort = "name", movieShow = ""; // movieShow is the TV show that is open, if any
+const epCode = it => `S${it.season} E${it.episode}`;
+
+async function tabMovies() {
+  const m = $("main");
+  m.innerHTML = head("", "Movies", "", "Movies", "Videos in your Movies folder. Add posters as pictures with the same name as the video, and subtitles as .srt files.") + `<div id="mbody"></div>`;
+  let d;
+  try { d = await api("/api/movies"); } catch (e) { $("mbody") && toast(e.message); return; }
+  const body = m.querySelector("#mbody");
+  const message = (title, text, button) => `<div class="card"><div class="empty" style="padding:30px 0">${NEST}<b>${title}</b><span>${text}</span>${button}</div></div>`;
+  if (!d.folder) {
+    body.innerHTML = message("No Movies folder yet", "Create a folder called Movies and put your videos in it.", `<button id="mmk">Create Movies folder</button>`);
+    body.querySelector("#mmk").onclick = guard(async () => { await api("/api/mkdir", { body: { path: "/Movies" } }); tabMovies(); });
+    return;
+  }
+  const open = `<button class="ghost" id="mopen">${ico("folder")} Open the Movies folder</button>`;
+  body.innerHTML = (d.convert ? "" : `<div class="card" style="margin-bottom:16px">To play MKV, AVI and other formats your browser can't open, install <b>ffmpeg</b> on the computer that runs NestNAS. MP4 videos play without it.</div>`) +
+    (!d.items.length ? message("No videos yet", "Upload videos into the Movies folder.", open) :
+      `<div class="toolbar mtools"><input type="search" id="mq" placeholder="Search movies and shows" aria-label="Search movies and shows">
+        <select id="mso" aria-label="Sort by"><option value="name">By name</option><option value="added">Recently added</option></select>${open}</div><div id="mlist"></div>`);
+  const ob = body.querySelector("#mopen");
+  if (ob) ob.onclick = () => { state.path = "/" + d.folder; openTab("files"); };
+  if (!d.items.length) return;
+
+  const art = it => `<span class="mposter"><span class="mnone">${ico("film")}</span><img alt="" loading="lazy" src="/api/movies/poster?path=${encodeURIComponent(it.path)}" onerror="this.remove()">${it.position && it.duration ? `<span class="mbar"><i style="width:${Math.min(100, it.position / it.duration * 100)}%"></i></span>` : ""}</span>`;
+  const check = it => `<button class="mcheck${it.watched ? " on" : ""}" data-w="${esc(it.path)}" aria-pressed="${!!it.watched}" aria-label="Watched: ${esc(it.title)}${it.show ? " " + epCode(it) : ""}" title="${it.watched ? "Watched. Click to unmark" : "Mark as watched"}">${ico("check")}</button>`;
+  const card = (it, title, sub, wide) => `<div class="mitem${wide ? " mwide" : ""}"><button class="mcard" data-p="${esc(it.path)}">${art(it)}<b>${esc(title)}</b><span>${esc(sub)}</span></button>${check(it)}</div>`;
+  const film = it => card(it, it.title, [it.year || "", fmt(it.size)].filter(Boolean).join(" · "));
+  const ep = it => card(it, it.name || `Episode ${it.episode}`, [epCode(it), fmt(it.size)].join(" · "), true);
+  const showCard = eps => {
+    const seen = eps.filter(it => it.watched).length;
+    return `<div class="mitem"><button class="mcard" data-show="${esc(eps[0].show.toLowerCase())}">${art({ path: eps[0].path })}<b>${esc(eps[0].show)}</b><span>${eps.length} ${eps.length === 1 ? "episode" : "episodes"}${seen ? ` · ${seen} watched` : ""}</span></button></div>`;
+  };
+  const byShow = items => {
+    const shows = new Map();
+    for (const it of items) if (it.show) { const k = it.show.toLowerCase(); shows.set(k, (shows.get(k) || []).concat(it)); }
+    return shows;
+  };
+  // What was started and not finished, and the next episode of a show whose last one was finished.
+  const continuing = () => {
+    const list = d.items.filter(it => it.position > 0).map(it => ({ it, at: it.at || 0 }));
+    for (const eps of byShow(d.items).values()) {
+      if (eps.some(it => it.position > 0)) continue;
+      let last = -1;
+      eps.forEach((it, i) => { if (it.watched && (last < 0 || it.at > eps[last].at)) last = i; });
+      const next = last >= 0 && eps.slice(last + 1).find(it => !it.watched);
+      if (next) list.push({ it: next, at: eps[last].at, next: true });
+    }
+    return list.sort((a, b) => b.at - a.at).slice(0, 12)
+      .map(x => x.it.show ? card(x.it, x.it.show, epCode(x.it) + (x.next ? " · Next episode" : "")) : film(x.it));
+  };
+  const section = (title, cards, cls) => cards.length ? `<h3 class="mh">${esc(title)}</h3><div class="mgrid${cls || ""}">${cards.join("")}</div>` : "";
+
+  const draw = () => {
+    const list = body.querySelector("#mlist");
+    const q = body.querySelector("#mq").value.trim().toLowerCase();
+    const added = movieSort === "added";
+    const newest = items => Math.max(...items.map(it => it.added));
+    const shows = byShow(d.items);
+    let html = "";
+    if (!q && movieShow && shows.has(movieShow)) {
+      const eps = shows.get(movieShow);
+      html = `<p><button class="ghost" id="mback">← All movies</button></p>`;
+      for (const n of [...new Set(eps.map(it => it.season))]) html += section(`${eps[0].show} · ${n ? "Season " + n : "Specials"}`, eps.filter(it => it.season === n).map(ep), " meps");
+    } else {
+      const match = it => !q || (it.title + " " + (it.year || "") + " " + (it.name || "") + " " + it.path).toLowerCase().includes(q);
+      const films = d.items.filter(it => !it.show && match(it));
+      const found = [...shows.values()].filter(eps => !q || eps[0].show.toLowerCase().includes(q));
+      const single = q ? d.items.filter(it => it.show && !it.show.toLowerCase().includes(q) && match(it)) : [];
+      if (added) { films.sort((a, b) => b.added - a.added); found.sort((a, b) => newest(b) - newest(a)); }
+      html = (q ? "" : section("Continue watching", continuing())) + section("TV shows", found.map(showCard)) +
+        section("Movies", films.map(film)) + section("Episodes", single.map(it => card(it, it.show, `${epCode(it)} · ${it.name || "Episode " + it.episode}`, true)), " meps");
+    }
+    list.innerHTML = html || message("Nothing found", "Try different words.", "");
+    const back = list.querySelector("#mback");
+    if (back) back.onclick = () => { movieShow = ""; draw(); };
+    list.querySelectorAll(".mcard[data-p]").forEach(b => b.onclick = () => openPlayer(b.dataset.p, () => { if (state.tab === "movies") tabMovies(); }));
+    list.querySelectorAll(".mcard[data-show]").forEach(b => b.onclick = () => { movieShow = b.dataset.show; body.querySelector("#mq").value = ""; draw(); const c = list.querySelector(".mcard"); c && c.focus(); });
+    list.querySelectorAll(".mcheck").forEach(b => b.onclick = guard(async () => {
+      const it = d.items.find(x => x.path === b.dataset.w), watched = !it.watched;
+      await api("/api/movies/watched", { body: { path: it.path, watched } });
+      Object.assign(it, { watched, position: 0, at: watched ? Math.floor(Date.now() / 1000) : 0 });
+      draw();
+    }));
+  };
+  body.querySelector("#mq").oninput = draw;
+  const so = body.querySelector("#mso");
+  so.value = movieSort;
+  so.onchange = () => { movieSort = so.value; draw(); };
+  draw();
+}
+
+// Full-screen player for one video. closed() runs after it is shut.
+function openPlayer(path, closed) {
+  const ov = document.createElement("div"); ov.className = "viewer player";
+  ov.innerHTML = `<div class="vbar"><span class="vtitle" id="pt"></span><span style="flex:1"></span>
+    <select id="pa" aria-label="Audio track" hidden></select><select id="pc" aria-label="Subtitles" hidden></select>
+    <span id="pdl" hidden><button class="ghost" id="pde" title="Subtitles earlier">−0.5s</button> <button class="ghost" id="pdn" title="Subtitles later">+0.5s</button></span>
+    <select id="pq" aria-label="Quality" hidden></select>
+    <button class="ghost" id="pn" hidden>Next episode</button>
+    <button class="ghost" id="pd">${ico("download")} Download</button><button class="ib" id="px" aria-label="Close" style="color:var(--text)">${ico("x")}</button></div>
+    <div class="vstage" id="ps"><div class="vmsg">Loading…</div></div>`;
+  document.body.appendChild(ov);
+  const q = id => ov.querySelector("#" + id);
+  const enc = encodeURIComponent(path), session = Math.random().toString(36).slice(2, 10);
+  let video = null, info = null, convert = false, stopFeed = null, alive = true, saved = 0, mode = "direct";
+  let delay = 0, picked = null; // subtitle shift in seconds; the quality the viewer chose
+  let next = null, countdown = null, resumed = false;
+  const pref = (k, v) => { try { if (v === undefined) return localStorage.getItem(k) || ""; localStorage.setItem(k, v); } catch (e) {} return ""; };
+  const burning = () => q("pc").value.startsWith("b:") ? q("pc").value.slice(2) : "";
+
+  // Show the chosen text subtitles (picture subtitles are part of the converted video).
+  function showSubs() {
+    const id = q("pc").value;
+    q("pdl").hidden = !id || !!burning();
+    if (!video) return;
+    for (const el of video.querySelectorAll("track")) el.track.mode = el.dataset.id === id ? "showing" : "disabled";
+    shift();
+  }
+  function shift() {
+    if (!video) return;
+    for (const el of video.querySelectorAll("track")) {
+      for (const c of el.track.cues || []) {
+        if (c.at === undefined) c.at = [c.startTime, c.endTime];
+        c.startTime = Math.max(0, c.at[0] + delay); c.endTime = Math.max(0, c.at[1] + delay);
+      }
+    }
+  }
+
+  const say = text => { q("ps").innerHTML = `<div class="vmsg">${esc(text)}</div>`; };
+  // A small notice over the video, with buttons.
+  const chip = (html, ms) => {
+    const old = ov.querySelector(".mchip"); if (old) old.remove();
+    const c = document.createElement("div"); c.className = "mchip"; c.setAttribute("role", "status"); c.innerHTML = html;
+    q("ps").appendChild(c);
+    if (ms) setTimeout(() => c.remove(), ms);
+    return c;
+  };
+  const playNext = () => { const n = next.path; close(true); openPlayer(n, closed); };
+  function upNext() {
+    let left = 10;
+    const c = chip(`<span></span><button id="nn">Play now</button><button class="ghost" id="nc">Cancel</button>`);
+    const tick = () => {
+      if (!left) return playNext();
+      c.querySelector("span").textContent = `Next: S${next.season} E${next.episode}${next.name ? " " + next.name : ""} in ${left--}s`;
+    };
+    const cancel = () => { clearInterval(countdown); c.remove(); };
+    c.querySelector("#nn").onclick = playNext;
+    c.querySelector("#nc").onclick = cancel;
+    clearInterval(countdown); countdown = setInterval(tick, 1000); tick();
+    if (video) video.addEventListener("seeking", cancel, { once: true });
+  }
+  const save = () => {
+    if (!video || !video.currentTime) return;
+    const dur = (info && info.duration) || video.duration;
+    if (!isFinite(dur)) return;
+    saved = Date.now();
+    api("/api/movies/position", { body: { path, position: video.currentTime, duration: dur }, keepalive: true }).catch(() => {});
+  };
+  const stopConverting = () => {
+    if (stopFeed) { stopFeed(); stopFeed = null; }
+    if (mode !== "direct") api("/api/movies/stop", { body: { v: session }, keepalive: true }).catch(() => {});
+  };
+
+  // Can this browser play the file as it is?
+  function canDirect(audio) {
+    const e = extOf(path), v = document.createElement("video");
+    if (!playsHere(path) || audio > 0) return false; // only the converted stream can pick an audio track
+    if (!info || !info.video) return true; // no ffmpeg to ask: just try
+    if (e === "webm" || e === "ogv") return true;
+    const vc = info.video === "h264" && !info.ten_bit ? "avc1.640028" : info.video === "hevc" ? "hvc1.1.6.L120.90" : info.video === "av1" ? "av01.0.08M.08" : info.video === "vp9" ? "vp09.00.40.08" : "";
+    const ac = { "": "", aac: "mp4a.40.2", mp3: "mp4a.69", opus: "opus", flac: "flac", ac3: "ac-3", eac3: "ec-3" }[info.audio_codec || ""];
+    return !!vc && ac !== undefined && v.canPlayType(`video/mp4; codecs="${vc}${ac ? ", " + ac : ""}"`) !== "";
+  }
+
+  function start(at) {
+    stopConverting();
+    clearInterval(countdown);
+    mode = q("pq").value || "direct";
+    const audio = +q("pa").value || 0, burn = burning();
+    video = document.createElement("video");
+    video.className = "vmedia"; video.controls = true; video.autoplay = true; video.playsInline = true;
+    for (const s of info.subs) {
+      if (s.id.startsWith("b:")) continue;
+      const t = document.createElement("track"); t.kind = "subtitles"; t.label = s.label; t.dataset.id = s.id;
+      t.src = `/api/movies/subs?path=${enc}&id=${encodeURIComponent(s.id)}`;
+      t.addEventListener("load", shift);
+      video.appendChild(t);
+    }
+    const el = video;
+    const native = mode !== "direct" && !window.MediaSource && !!el.canPlayType("application/vnd.apple.mpegurl"); // iPhone
+    el.addEventListener("loadedmetadata", () => { if (at > 0.1 && !native) el.currentTime = at; showSubs(); }, { once: true });
+    // The playlist already says where to start; this covers a player that ignored it.
+    if (native) el.addEventListener("loadeddata", () => { if (at > 0.1 && Math.abs(el.currentTime - at) > 6) el.currentTime = at; }, { once: true });
+    el.addEventListener("timeupdate", () => { if (el === video && !el.paused && Date.now() - saved > 10000) save(); });
+    el.addEventListener("pause", () => { if (el === video) save(); });
+    el.addEventListener("ended", () => { if (el !== video) return; save(); if (next) upNext(); });
+    el.addEventListener("error", () => {
+      if (el !== video) return;
+      if (mode === "direct" && convert) { // the browser was wrong about being able to play it
+        q("pq").remove(q("pq").querySelector('[value="direct"]').index);
+        start(at);
+      } else say("This video can't be played here. Use Download.");
+    });
+    q("ps").innerHTML = ""; q("ps").appendChild(el);
+    const wait = document.createElement("div"); wait.className = "mwait"; wait.textContent = mode === "direct" ? "Loading…" : "Preparing the video…";
+    q("ps").appendChild(wait);
+    for (const ev of ["waiting", "seeking"]) el.addEventListener(ev, () => { wait.hidden = false; });
+    for (const ev of ["playing", "canplay", "seeked"]) el.addEventListener(ev, () => { wait.hidden = true; wait.textContent = "Loading…"; });
+    if (!resumed && at > 0.1) chip(`<span>Resumed at ${clock(at)}</span><button class="ghost" id="ro">Start over</button>`, 8000).querySelector("#ro").onclick = e => { el.currentTime = 0; el.play(); e.target.closest(".mchip").remove(); };
+    resumed = true;
+    showSubs();
+    const view = "/api/view?path=" + enc;
+    if (mode === "direct") { el.src = view; play(); return; }
+    const query = `path=${enc}&h=${mode}&a=${audio}&s=${burn}&v=${session}`;
+    if (native) el.src = "/api/movies/hls?" + query + (at > 0.1 ? "&t=" + at.toFixed(3) : "");
+    else stopFeed = feed(el, query, at);
+    play();
+
+    // iPhones and iPads may refuse to start by themselves; ask for a tap instead of seeming stuck.
+    function play() {
+      el.play().catch(err => {
+        if (el !== video || err.name !== "NotAllowedError") return;
+        const tap = document.createElement("button"); tap.className = "mtap"; tap.textContent = "Tap to play";
+        tap.onclick = () => el.play();
+        el.addEventListener("playing", () => tap.remove(), { once: true });
+        wait.remove(); q("ps").appendChild(tap);
+      });
+    }
+  }
+
+  // Media Source: fetch the parts around the playback position and drop the ones far behind.
+  function feed(el, query, at) {
+    const type = `video/mp4; codecs="avc1.640033${info.audio.length ? ", mp4a.40.2" : ""}"`;
+    if (!window.MediaSource || !MediaSource.isTypeSupported(type)) { say("This browser can't play converted video. Use Download."); return () => {}; }
+    const SEG = 6, count = Math.max(1, Math.ceil((info.duration - .5) / SEG));
+    const source = new MediaSource(), url = URL.createObjectURL(source);
+    let buffer = null, busy = false, stopped = false, timer = null;
+    // A dropped connection or a busy moment must not end the film: try a few times first.
+    const part = async n => {
+      for (let tries = 0; ; tries++) {
+        let r = null;
+        try { r = await fetch(`/api/movies/segment?${query}&n=${n}`, { credentials: "same-origin" }); if (r.ok) return await r.arrayBuffer(); } catch (e) { r = null; }
+        // 409: the server dropped this stream (idle, or making room), so asking again restarts it.
+        if (stopped || tries >= 3 || (r && r.status < 500 && r.status !== 409)) {
+          let m = r ? "Couldn't convert this video." : "Lost the connection to NestNAS.";
+          try { m = (await r.json()).error || m; } catch (e) {}
+          throw new Error(m);
+        }
+        await new Promise(ok => setTimeout(ok, 1500 * (tries + 1)));
+        if (stopped) throw new Error("stopped"); // a closed player must not start a stream again
+      }
+    };
+    let asked = -1, repeats = 0;
+    const change = f => new Promise((ok, no) => { buffer.addEventListener("updateend", ok, { once: true }); try { f(); } catch (e) { no(e); } });
+    const has = n => {
+      const b = buffer.buffered, from = n * SEG + .5, to = Math.min(info.duration, (n + 1) * SEG) - .5;
+      for (let i = 0; i < b.length; i++) if (b.start(i) <= from && b.end(i) >= to) return true;
+      return false;
+    };
+    const fill = async () => {
+      if (busy || stopped || !buffer || source.readyState === "closed") return;
+      busy = true;
+      try {
+        const now = Math.max(el.currentTime, el.readyState ? 0 : at);
+        let n = Math.floor(now / SEG);
+        while (n < count && has(n)) n++;
+        if (n >= count) {
+          if (source.readyState === "open" && !buffer.updating) source.endOfStream(); // lets the video end
+        } else if (n * SEG < now + 24) {
+          // A browser that drops what it is given would otherwise be fed the same part forever.
+          repeats = n === asked ? repeats + 1 : 0; asked = n;
+          if (repeats > 3) throw new Error("This browser couldn't read the converted video. Use Download.");
+          const data = await part(n);
+          if (stopped) return;
+          if (buffer.buffered.length && buffer.buffered.start(0) < now - 40) await change(() => buffer.remove(0, now - 30));
+          await change(() => buffer.appendBuffer(data));
+        }
+      } catch (e) { if (!stopped) { stopped = true; say(e.message); } }
+      finally { busy = false; }
+    };
+    source.addEventListener("sourceopen", async () => {
+      try {
+        source.duration = info.duration;
+        buffer = source.addSourceBuffer(type);
+        const init = await part("init");
+        if (stopped) return;
+        await change(() => buffer.appendBuffer(init));
+        timer = setInterval(fill, 300);
+        el.addEventListener("seeking", fill);
+      } catch (e) { if (!stopped) say(e.message); }
+    }, { once: true });
+    el.src = url;
+    return () => { stopped = true; clearInterval(timer); URL.revokeObjectURL(url); };
+  }
+
+  const close = switching => {
+    if (!alive) return;
+    alive = false;
+    clearInterval(countdown);
+    save(); stopConverting();
+    if (video) { video.removeAttribute("src"); video.load(); video = null; }
+    document.removeEventListener("keydown", key); window.removeEventListener("pagehide", close); ov.remove();
+    if (closed && switching !== true) setTimeout(closed, 300); // let the position be saved first
+  };
+  const key = e => {
+    if (e.key === "Escape") { if (!document.fullscreenElement) close(); return; }
+    // A focused video or menu handles its own keys.
+    if (!video || e.ctrlKey || e.metaKey || e.altKey || (e.target instanceof Element && e.target.closest("video,select,button,input"))) return;
+    const k = e.key.toLowerCase();
+    if (k === "arrowleft") video.currentTime -= 10;
+    else if (k === "arrowright") video.currentTime += 10;
+    else if (k === " ") { if (video.paused) video.play(); else video.pause(); }
+    else if (k === "f") { if (document.fullscreenElement) document.exitFullscreen(); else if (video.requestFullscreen) video.requestFullscreen(); }
+    else return;
+    e.preventDefault();
+  };
+  document.addEventListener("keydown", key); window.addEventListener("pagehide", close);
+  q("px").onclick = () => close();
+  q("pn").onclick = playNext;
+  q("pd").onclick = () => { location.href = "/api/download?path=" + enc; };
+
+  api("/api/movies/info?path=" + enc).then(r => {
+    if (!alive) return;
+    info = r.info; convert = r.convert; next = r.next || null;
+    q("pn").hidden = !next;
+    q("pt").textContent = r.title + (r.year ? ` (${r.year})` : "");
+    const options = () => {
+      const audio = +q("pa").value || 0, direct = canDirect(audio) && !burning();
+      const list = direct ? [["direct", "Original"]] : [];
+      if (convert) {
+        list.push(["0", "Converted, full size"]);
+        for (const h of [1080, 720, 480]) if (info.height > h) list.push([String(h), "Converted, " + h + "p"]);
+      }
+      q("pq").innerHTML = list.map(o => `<option value="${o[0]}">${o[1]}</option>`).join("");
+      // Full size conversion of 4K is more than most home computers manage, so start at 1080p.
+      q("pq").value = list.some(o => o[0] === picked) ? picked : direct ? "direct" : info.height > 1080 ? "1080" : "0";
+      q("pq").hidden = list.length < 2;
+      return list.length;
+    };
+    q("pa").innerHTML = info.audio.map(a => `<option value="${esc(a.id)}">Audio: ${esc(a.label)}</option>`).join("");
+    q("pa").hidden = info.audio.length < 2 || !convert;
+    q("pc").innerHTML = `<option value="">Subtitles: off</option>` + info.subs.map(s => `<option value="${esc(s.id)}">Subtitles: ${esc(s.label)}</option>`).join("");
+    q("pc").hidden = !info.subs.length;
+    // Carry the language chosen last time to this video, for example the next episode.
+    const wantAudio = info.audio.find(a => a.lang && a.lang === pref("nn_audio")), wantSubs = info.subs.find(s => s.lang && s.lang === pref("nn_subs"));
+    if (wantAudio && convert) q("pa").value = wantAudio.id;
+    if (wantSubs) q("pc").value = wantSubs.id;
+    if (!options()) return say(playsHere(path) ? "This browser can't play this video. Use Download." : "Install ffmpeg on the NestNAS computer to play this video, or use Download.");
+    const again = () => { const at = video ? video.currentTime : 0; save(); options(); start(at); };
+    let burnt = burning();
+    q("pq").onchange = () => { picked = q("pq").value; const at = video ? video.currentTime : 0; save(); start(at); };
+    q("pa").onchange = () => { pref("nn_audio", (info.audio[+q("pa").value] || {}).lang || ""); again(); };
+    q("pc").onchange = () => {
+      pref("nn_subs", (info.subs.find(s => s.id === q("pc").value) || {}).lang || "");
+      delay = 0;
+      if (burning() === burnt) return showSubs(); // text subtitles switch without restarting
+      burnt = burning(); again();
+    };
+    q("pde").onclick = () => { delay -= .5; shift(); toast(`Subtitles ${delay > 0 ? "+" : ""}${delay}s`); };
+    q("pdn").onclick = () => { delay += .5; shift(); toast(`Subtitles ${delay > 0 ? "+" : ""}${delay}s`); };
+    start(r.position || 0);
+  }).catch(e => { if (alive) say(e.message); });
 }
 
 /* ---------------- Backup ---------------- */
@@ -1115,7 +1678,7 @@ async function tabBackup() {
 async function tabShares() {
   const m = $("main"); const d = await api("/api/shares");
   m.innerHTML = head("03", "Sharing", "Share", "links", "Anyone with a link can download that file without logging in, from your network or through Tailscale. Create links from the Files tab.") + `
-  <div class="card"><div class="tscroll"><table><thead><tr><th>File</th><th>Expires</th><th></th></tr></thead><tbody>${d.shares.map(s => `<tr><td><span class="ttl">${ico("link")}<span>${esc(s.path)}</span></span></td><td class="mute mono small">${s.expires ? new Date(s.expires * 1000).toLocaleString() : "never"}</td>
+  <div class="card"><div class="tscroll"><table class="stack"><thead><tr><th>File</th><th>Expires</th><th></th></tr></thead><tbody>${d.shares.map(s => `<tr><td><span class="ttl">${ico("link")}<span>${esc(s.path)}</span></span></td><td class="mute mono small" data-l="Expires">${s.expires ? new Date(s.expires * 1000).toLocaleString() : "never"}</td>
   <td class="actions"><button class="ghost" data-c="${s.token}">${ico("copy")} Copy link</button><button class="danger" data-d="${s.token}">Revoke</button></td></tr>`).join("") || `<tr><td colspan="3"><div class="empty" style="padding:30px 0">${NEST}<b>No active links</b><span>Share a file from the Files tab and it appears here.</span></div></td></tr>`}</tbody></table></div></div>`;
   m.querySelectorAll("[data-c]").forEach(b => b.onclick = async () => { const l = location.origin + "/s/" + b.dataset.c; try { await navigator.clipboard.writeText(l); toast("Copied"); } catch (e) { prompt("Copy:", l); } });
   m.querySelectorAll("[data-d]").forEach(b => b.onclick = guard(async () => { await api("/api/share/delete", { body: { token: b.dataset.d } }); tabShares(); }));
@@ -1205,7 +1768,7 @@ async function tabHealth() {
     const dpeak = Math.max(1e6, ...d.history.map(x => Math.max(x.dr, x.dw)));
     $("hroot").innerHTML = `
     <div class="card" style="${d.status === "ok" ? "" : "border-color:var(--bad)"}">${cardHead("pulse", `System <em>status</em>`, `<span class="pill ${pill[0]}">${pill[1]}</span>`)}
-      ${d.alerts.length ? d.alerts.map(a => `<p class="small" style="color:${a.level === "crit" ? "var(--bad)" : "#ff9a3c"}">${ico(a.level === "crit" ? "x" : "shield")} ${esc(a.text)}</p>`).join("") : `<p class="small">No problems found: the drive is connected, has space, and nothing is running hot.</p>`}
+      ${d.alerts.length ? d.alerts.map(a => `<p class="small" style="color:${a.level === "crit" ? "var(--bad)" : "var(--orange)"}">${ico(a.level === "crit" ? "x" : "shield")} ${esc(a.text)}</p>`).join("") : `<p class="small">No problems found: the drive is connected, has space, and nothing is running hot.</p>`}
     </div>
     <div class="tiles">
       ${tile("Download speed", rate(t.out_bps), `peak ${rate(t.peak_out)} · sent ${fmt(t.total_out)}`)}
@@ -1214,15 +1777,15 @@ async function tabHealth() {
       ${tile("Memory", sy.mem_pct.toFixed(0) + "%", `${fmt(sy.mem_used)} of ${fmt(sy.mem_total)}`)}
     </div>
     <div class="card">${cardHead("wifi", `Transfer <em>speed</em>`)}
-      <p class="small mute"><span style="color:var(--accent)">&#9679;</span> Download (from the NAS) &nbsp; <span style="color:#ff9a3c">&#9679;</span> Upload (to the NAS) · last two minutes · scale up to ${rate(peak)}</p>
-      ${spark(d.history, ["out", "in"], ["var(--accent)", "#ff9a3c"], peak)}
+      <p class="small mute"><span style="color:var(--accent)">&#9679;</span> Download (from the NAS) &nbsp; <span style="color:var(--orange)">&#9679;</span> Upload (to the NAS) · last two minutes · scale up to ${rate(peak)}</p>
+      ${spark(d.history, ["out", "in"], ["var(--accent)", "var(--orange)"], peak)}
     </div>
     <div class="card">${cardHead("drive", `Storage <em>drive</em>`, `<span class="pill ${dr.connected ? "ok" : "bad"}">${dr.connected ? "Connected" : "Not connected"}</span>`)}
       <div class="trow" style="border-top:0"><div><b>${esc(dr.model || dr.device || "Storage drive")}</b><span>${[dr.kind, dr.usb ? "USB" : "", dr.removable ? "removable" : "", dr.fs, dr.read_only ? "read-only" : ""].filter(Boolean).join(" · ") || esc(dr.path)}</span></div></div>
       <div class="trow"><div style="flex:1"><b>${fmt(dr.total - dr.free)} used of ${fmt(dr.total)}</b><span>${fmt(dr.free)} free</span>${gauge(usedPct, 80)}</div></div>
       <div class="trow"><div><b>Temperature</b><span>${dr.temp_c != null ? "" : esc(dr.temp_note || "Not reported")}</span></div><b>${dr.temp_c != null ? dr.temp_c.toFixed(0) + " °C" : "—"}</b></div>
       <div class="trow"><div><b>Drive activity</b><span>Reading ${rate(dr.read_bps)} · writing ${rate(dr.write_bps)} · busy ${dr.busy_pct.toFixed(0)}%</span></div></div>
-      ${spark(d.history, ["dr", "dw"], ["var(--accent)", "#ff9a3c"], dpeak)}
+      ${spark(d.history, ["dr", "dw"], ["var(--accent)", "var(--orange)"], dpeak)}
       <div class="trow"><div><b>Drive self-test (SMART)</b><span>${sm && sm.available ? (sm.passed === false ? "The drive reports that it is failing." : "The drive reports that it is healthy.") : esc(sm ? sm.reason : "Not available")}</span></div><b>${sm && sm.available ? (sm.passed === false ? "Failing" : "Passed") : "—"}</b></div>
       ${sm && sm.available ? `<div class="trow"><div><b>Details</b><span>${[sm.power_on_hours != null ? `${sm.power_on_hours} hours powered on` : "", sm.reallocated != null ? `${sm.reallocated} reallocated sectors` : "", sm.pending != null ? `${sm.pending} pending sectors` : "", sm.percent_used != null ? `${sm.percent_used}% of SSD life used` : "", sm.media_errors != null ? `${sm.media_errors} media errors` : ""].filter(Boolean).join(" · ") || "No details reported"}</span></div></div>` : ""}
     </div>
@@ -1233,9 +1796,10 @@ async function tabHealth() {
       ${sy.battery.present ? `<div class="trow"><div><b>Battery</b><span>${sy.battery.on_ac ? "Plugged in" : "On battery: the NAS goes offline if it runs out"} · ${esc(sy.battery.status)}</span></div><b>${sy.battery.percent}%</b></div>` : ""}
     </div>`;
   };
+  const run = state.healthRun = {}; // only the newest Health page keeps refreshing
   const tick = async () => {
-    if (state.tab !== "health" || !$("hroot")) return;
-    try { render(await api("/api/monitor")); } catch (e) { $("hroot").innerHTML = `<p class="mute">${esc(e.message)}</p>`; }
+    if (state.healthRun !== run || state.tab !== "health" || !$("hroot")) return;
+    try { render(await api("/api/monitor")); } catch (e) { if (state.healthRun === run && $("hroot")) $("hroot").innerHTML = `<p class="mute">${esc(e.message)}</p>`; }
     setTimeout(tick, 2000);
   };
   tick();
@@ -1367,8 +1931,8 @@ async function tabTrash() {
   const m = $("main"); const d = await api("/api/trash");
   m.innerHTML = head("04", "Storage", "", "Trash", `Deleted items are kept for ${d.days} days and then removed automatically. Items in the trash count toward your storage until it is emptied.`) + `
   <div class="card">${d.items.length ? `<div class="toolbar" style="margin:0 0 6px"><span style="flex:1"></span><button class="danger" id="empty">${ico("trash")} Empty trash</button></div>` : ""}
-  <div class="tscroll"><table><thead><tr><th>Name</th><th class="hide-sm">Was in</th><th class="hide-sm">Size</th><th>Deleted</th><th></th></tr></thead><tbody>${d.items.map(i => `<tr><td><span class="ttl"><span class="ft k-${i.dir ? "folder" : "file"}" style="width:36px;height:36px;border-radius:11px">${ico(i.dir ? "folder" : "file")}</span>${esc(i.name)}</span></td>
-  <td class="hide-sm mute mono small">${esc(i.orig.slice(0, i.orig.lastIndexOf("/")) || "/")}</td><td class="hide-sm mute mono small">${fmt(i.size)}</td><td class="mute mono small">${new Date(i.deleted * 1000).toLocaleDateString()}</td>
+  <div class="tscroll"><table class="stack"><thead><tr><th>Name</th><th class="hide-sm">Was in</th><th class="hide-sm">Size</th><th>Deleted</th><th></th></tr></thead><tbody>${d.items.map(i => `<tr><td><span class="ttl"><span class="ft k-${i.dir ? "folder" : "file"}" style="width:36px;height:36px;border-radius:11px">${ico(i.dir ? "folder" : "file")}</span>${esc(i.name)}</span></td>
+  <td class="mute mono small" data-l="Was in">${esc(i.orig.slice(0, i.orig.lastIndexOf("/")) || "/")}</td><td class="mute mono small">${fmt(i.size)}</td><td class="mute mono small" data-l="Deleted">${new Date(i.deleted * 1000).toLocaleDateString()}</td>
   <td class="actions"><button class="ghost" data-r="${esc(i.id)}">${ico("restore")} Restore</button><button class="danger" data-d="${esc(i.id)}">Delete forever</button></td></tr>`).join("") || `<tr><td colspan="5"><div class="empty" style="padding:34px 0">${NEST}<b>The trash is empty</b><span>Deleted items appear here.</span></div></td></tr>`}</tbody></table></div></div>`;
   m.querySelectorAll("[data-r]").forEach(b => b.onclick = guard(async () => { const r = await api("/api/trash/restore", { body: { id: b.dataset.r } }); toast("Restored to " + r.restored); tabTrash(); }));
   m.querySelectorAll("[data-d]").forEach(b => b.onclick = guard(async () => { if (confirm("Delete forever? This can't be undone.")) { await api("/api/trash/delete", { body: { id: b.dataset.d } }); tabTrash(); } }));
@@ -1530,7 +2094,8 @@ function modal(html) {
   ov.innerHTML = `<div class="sheet" style="padding-bottom:22px">${html}</div>`;
   document.body.appendChild(ov);
   ov.onclick = ev => { if (ev.target === ov) ov.remove(); };
-  trapDialog(ov, () => ov.remove());
+  const t = ov.querySelector(".sheet-t");
+  trapDialog(ov, () => ov.remove(), t ? t.textContent.trim() : "Dialog");
   return ov;
 }
 
@@ -1568,8 +2133,8 @@ function disableEncryption() {
 async function tabUsers() {
   const m = $("main"); const d = await api("/api/users"); let sys = {}; try { sys = await api("/api/system"); } catch (e) {}
   m.innerHTML = head("08", "Administration", "", "Users", "Each person has a private folder and a storage limit.") + (sys.allotted > sys.disk_free && sys.disk_free ? `<div class="card" style="border-color:var(--bad)"><p class="small" style="color:var(--bad)">Allowances add up to ${fmt(sys.allotted)}, but the drive has only ${fmt(sys.disk_free)} free.</p></div>` : "") + `<div class="card">
-  <div class="tscroll"><table><thead><tr><th>Person</th><th>Used</th><th>Allowance (GB)</th><th></th></tr></thead><tbody>${d.users.map(u => `<tr><td><span class="ttl"><span class="avatar">${esc(u.name.slice(0, 1))}</span>${esc(u.name)} ${u.admin ? '<span class="pill">admin</span>' : ""}</span></td><td class="mute mono small">${fmt(u.used)}</td>
-    <td><input type="number" min="1" step="1" value="${Math.round(u.quota / GB * 10) / 10}" data-q="${esc(u.name)}" style="width:100px;padding:8px 12px"></td>
+  <div class="tscroll"><table class="stack"><thead><tr><th>Person</th><th>Used</th><th>Allowance (GB)</th><th></th></tr></thead><tbody>${d.users.map(u => `<tr><td><span class="ttl"><span class="avatar">${esc(u.name.slice(0, 1))}</span>${esc(u.name)} ${u.admin ? '<span class="pill">admin</span>' : ""}</span></td><td class="mute mono small" data-l="Used">${fmt(u.used)}</td>
+    <td data-l="Allowance (GB)"><input type="number" min="1" step="1" value="${Math.round(u.quota / GB * 10) / 10}" data-q="${esc(u.name)}" style="width:100px;padding:8px 12px"></td>
     <td class="actions">${u.name === state.me.name ? "" : `<button class="danger" data-d="${esc(u.name)}">Delete</button>`}</td></tr>`).join("")}</tbody></table></div></div>
   <div class="card users-add">${cardHead("plus", `Add a <em>person</em>`)}<div class="row2"><div><label>Username</label><input id="nu"></div><div><label>Password (8+)</label><input id="np" type="password"></div>
   <div><label>Allowance (GB)</label><input id="nq" type="number" value="10" min="1"></div><div><label>&nbsp;</label><label class="ck" style="margin-top:12px!important"><input type="checkbox" id="na"> Make admin</label></div></div>
@@ -1619,14 +2184,56 @@ function showUpdate(u) {
   });
 }
 
+function getTheme() {
+  try { const t = localStorage.getItem("nestnas_theme"); return t === "light" || t === "dark" ? t : "auto"; }
+  catch (e) { return "auto"; }
+}
+function syncThemeMeta() {
+  const t = getTheme();
+  const light = t === "light" || (t === "auto" && window.matchMedia && window.matchMedia("(prefers-color-scheme: light)").matches);
+  const m = $("theme-meta"); if (m) m.content = light ? "#f5f8fc" : "#05080c";
+  const sb = $("apple-sb-meta"); if (sb) sb.content = light ? "default" : "black-translucent";
+}
+function setTheme(t) {
+  const mode = t === "light" || t === "dark" ? t : "auto";
+  try {
+    if (mode === "auto") localStorage.removeItem("nestnas_theme");
+    else localStorage.setItem("nestnas_theme", mode);
+  } catch (e) {}
+  if (mode === "auto") delete document.documentElement.dataset.theme;
+  else document.documentElement.dataset.theme = mode;
+  syncThemeMeta();
+}
+const themeMQ = window.matchMedia && window.matchMedia("(prefers-color-scheme: light)");
+if (themeMQ) {
+  if (themeMQ.addEventListener) themeMQ.addEventListener("change", syncThemeMeta);
+  else if (themeMQ.addListener) themeMQ.addListener(syncThemeMeta);
+}
+
 async function tabAccount() {
   const m = $("main");
-  m.innerHTML = head("", "", "Settings", "", state.me.admin ? "Your password, where NestNAS keeps everyone's files, and updates." : "Your password, and about NestNAS.") + `
+  const curTheme = getTheme();
+  const themeBtn = (id, label) => `<button type="button" class="${curTheme === id ? "on" : ""}" data-theme-opt="${id}" aria-pressed="${curTheme === id}">${label}</button>`;
+  m.innerHTML = head("", "", "Settings", "", state.me.admin ? "Appearance, your password, where NestNAS keeps everyone's files, and updates." : "Appearance, your password, and about NestNAS.") + `
+  <div class="card" style="max-width:640px">${cardHead("sun", "Appearance")}
+    <div class="trow" style="border-top:0">
+      <div><b>Theme</b><span>Auto follows your device's light or dark setting.</span></div>
+      <div class="seg" role="group" aria-label="Theme">${themeBtn("auto", "Auto")}${themeBtn("light", "Light")}${themeBtn("dark", "Dark")}</div>
+    </div>
+  </div>
   <div class="card" style="max-width:640px">${cardHead("key", `Change password`)}
     <label>Current password</label><input id="o" type="password" autocomplete="current-password"><label>New password (8+ characters)</label><input id="n" type="password" autocomplete="new-password">
     <div class="err" id="e"></div><button id="go">Change password</button></div>
   ${state.me.admin ? `<div class="card" style="max-width:640px" id="stc"><p class="mute">Loading…</p></div>` : ""}
   <div class="card" style="max-width:640px" id="about"><p class="mute">Loading…</p></div>`;
+  document.querySelectorAll("[data-theme-opt]").forEach(b => b.onclick = () => {
+    setTheme(b.dataset.themeOpt);
+    document.querySelectorAll("[data-theme-opt]").forEach(x => {
+      const on = x.dataset.themeOpt === b.dataset.themeOpt;
+      x.classList.toggle("on", on);
+      x.setAttribute("aria-pressed", String(on));
+    });
+  });
   aboutCard();
   $("go").onclick = async () => { try { await api("/api/password", { body: { old: $("o").value, new: $("n").value } }); toast("Password changed"); $("o").value = $("n").value = ""; $("e").textContent = ""; } catch (e) { $("e").textContent = e.message; } };
   if (state.me.admin) storageCard();

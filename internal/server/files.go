@@ -25,6 +25,21 @@ type entry struct {
 	MTime int64  `json:"mtime"`
 }
 
+const reservedNameMsg = "That name is reserved by NestNAS. Choose another one."
+
+// reserved reports whether abs would be one of NestNAS's own folders at the top of the user's
+// folder. resolve stops paths that go into them; anything that creates a name (upload, rename,
+// move) must check this too, because NestNAS trusts what it finds there.
+func reserved(root, abs string) bool {
+	return filepath.Dir(abs) == root && internalName(filepath.Base(abs))
+}
+
+// storedPath turns a path kept in one of NestNAS's records into a location inside root; ".."
+// can't climb out of it.
+func storedPath(root, rel string) string {
+	return filepath.Join(root, filepath.FromSlash(path.Clean("/"+filepath.ToSlash(rel))))
+}
+
 // resolve returns the user's root and the absolute path of rel inside it.
 func (s *Server) resolve(u config.User, rel string) (root, abs string, err error) {
 	root, err = s.userRoot(u.Name)
@@ -141,6 +156,10 @@ func (s *Server) upload(w http.ResponseWriter, r *http.Request, u config.User) {
 		return
 	}
 	dest := filepath.Join(folder, name)
+	if reserved(root, dest) {
+		jerr(w, 400, reservedNameMsg)
+		return
+	}
 	if fi, err := os.Lstat(dest); err == nil && fi.IsDir() {
 		jerr(w, 409, "A folder with that name exists")
 		return
@@ -164,7 +183,7 @@ func (s *Server) upload(w http.ResponseWriter, r *http.Request, u config.User) {
 	}
 	cw, err := s.newContentWriter(tmp)
 	if err != nil {
-		tmp.Close()
+		_ = tmp.Close()
 		os.Remove(tmp.Name())
 		contentErr(w, err)
 		return
@@ -173,7 +192,9 @@ func (s *Server) upload(w http.ResponseWriter, r *http.Request, u config.User) {
 	if cerr := cw.Close(); err == nil { // Close writes the final encrypted chunk
 		err = cerr
 	}
-	tmp.Close()
+	if cerr := tmp.Close(); err == nil {
+		err = cerr
+	}
 	if err != nil || n > remaining {
 		os.Remove(tmp.Name())
 		if err == nil {
@@ -243,6 +264,10 @@ func (s *Server) rename(w http.ResponseWriter, r *http.Request, u config.User) {
 		return
 	}
 	dest := filepath.Join(filepath.Dir(abs), d.Name)
+	if reserved(root, dest) {
+		jerr(w, 400, reservedNameMsg)
+		return
+	}
 	if _, err := os.Lstat(dest); err == nil {
 		jerr(w, 409, "That name is already taken")
 		return
@@ -251,6 +276,7 @@ func (s *Server) rename(w http.ResponseWriter, r *http.Request, u config.User) {
 		jerr(w, 500, "rename failed")
 		return
 	}
+	s.moveWatch(u.Name, d.Path, path.Join(path.Dir(path.Clean("/"+d.Path)), d.Name))
 	jsonOut(w, 200, map[string]bool{"ok": true})
 }
 

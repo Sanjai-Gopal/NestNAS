@@ -580,7 +580,7 @@ func probeSubnet(n *net.IPNet, self net.IP) {
 			// Any reply (even "refused") or none at all is fine: the attempt alone makes the
 			// system look the address up on the local network.
 			if c, err := net.DialTimeout("tcp", net.JoinHostPort(addr, "80"), 700*time.Millisecond); err == nil {
-				c.Close()
+				_ = c.Close()
 			}
 		}(target.String())
 	}

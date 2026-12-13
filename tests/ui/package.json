@@ -1,0 +1,7 @@
+{
+  "name": "nestnas-ui-checks",
+  "private": true,
+  "description": "Browser checks for the dashboard. Test tooling only: the dashboard has no build step.",
+  "scripts": { "check": "node check.js" },
+  "devDependencies": { "axe-core": "4.14.1", "playwright": "1.66.0" }
+}

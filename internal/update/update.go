@@ -152,7 +152,7 @@ func CanReplace(exe string) (bool, string) {
 		return false, "NestNAS isn't allowed to change its own program file (" + exe + "). Run the installer again, or download the new version from GitHub."
 	}
 	name := f.Name()
-	f.Close()
+	_ = f.Close()
 	os.Remove(name)
 	return true, ""
 }
@@ -223,7 +223,7 @@ func Install(ctx context.Context, r Release, exe string) error {
 	defer os.Remove(tmpName) // no-op once renamed
 	h := sha256.New()
 	if err := download(ctx, url, io.MultiWriter(tmp, h), maxBinary); err != nil {
-		tmp.Close()
+		_ = tmp.Close()
 		return err
 	}
 	if err := tmp.Close(); err != nil {

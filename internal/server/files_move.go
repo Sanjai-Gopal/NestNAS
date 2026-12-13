@@ -61,6 +61,10 @@ func (s *Server) moveItems(w http.ResponseWriter, r *http.Request, u config.User
 			continue
 		}
 		target := filepath.Join(dest, filepath.Base(abs))
+		if reserved(root, target) {
+			failed = append(failed, moveFail{p, reservedNameMsg})
+			continue
+		}
 		if _, err := os.Lstat(target); err == nil {
 			target = uniqueName(target)
 			renamed = append(renamed, filepath.Base(target))
@@ -72,6 +76,7 @@ func (s *Server) moveItems(w http.ResponseWriter, r *http.Request, u config.User
 		}
 		s.moveVersionHistory(root, oldRel, newRel, target)
 		_ = s.st.MoveSharePaths(u.Name, oldRel, newRel)
+		s.moveWatch(u.Name, oldRel, newRel)
 		moved++
 	}
 	s.invalidate(u.Name)

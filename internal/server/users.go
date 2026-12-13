@@ -66,6 +66,8 @@ func (s *Server) deleteUser(w http.ResponseWriter, r *http.Request, me config.Us
 		return
 	}
 	s.clearDavCache()
+	s.forgetWatch(d.Name)
+	s.stopStreams(func(viewer string, _ *stream) bool { return strings.HasPrefix(viewer, d.Name+"|") })
 	s.mu.Lock()
 	for k, v := range s.sessions {
 		if v.user == d.Name {

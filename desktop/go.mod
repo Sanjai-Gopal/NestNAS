@@ -1,6 +1,6 @@
 module github.com/Saransh-Jainbu/nestnas/desktop
 
-go 1.27
+go 1.27.5
 
 require (
 	github.com/Saransh-Jainbu/nestnas v0.0.0

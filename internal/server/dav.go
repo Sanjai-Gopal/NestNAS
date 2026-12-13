@@ -229,7 +229,7 @@ func contentType(name string) string {
 }
 
 func (s *Server) davPropfind(w http.ResponseWriter, r *http.Request, u config.User, root, rel string) {
-	io.Copy(io.Discard, io.LimitReader(r.Body, 1<<20)) // we always answer with the standard property set
+	_, _ = io.Copy(io.Discard, io.LimitReader(r.Body, 1<<20)) // we always answer with the standard property set
 	abs, ok := davPath(root, rel)
 	if !ok {
 		http.NotFound(w, r)
@@ -267,7 +267,7 @@ func (s *Server) davPropfind(w http.ResponseWriter, r *http.Request, u config.Us
 }
 
 func (s *Server) davProppatch(w http.ResponseWriter, r *http.Request, u config.User, root, rel string) {
-	io.Copy(io.Discard, io.LimitReader(r.Body, 1<<20))
+	_, _ = io.Copy(io.Discard, io.LimitReader(r.Body, 1<<20))
 	w.Header().Set("Content-Type", `application/xml; charset="utf-8"`)
 	w.WriteHeader(http.StatusMultiStatus)
 	fmt.Fprintf(w, `<?xml version="1.0" encoding="utf-8"?><D:multistatus xmlns:D="DAV:"><D:response><D:href>%s</D:href><D:propstat><D:prop/><D:status>HTTP/1.1 200 OK</D:status></D:propstat></D:response></D:multistatus>`, xmlText(hrefFor(rel, false)))
@@ -317,7 +317,7 @@ func (s *Server) davPut(w http.ResponseWriter, r *http.Request, u config.User, r
 	}
 	cw, err := s.newContentWriter(tmp)
 	if err != nil {
-		tmp.Close()
+		_ = tmp.Close()
 		os.Remove(tmp.Name())
 		http.Error(w, lockedMsg, http.StatusLocked)
 		return
@@ -326,7 +326,9 @@ func (s *Server) davPut(w http.ResponseWriter, r *http.Request, u config.User, r
 	if cerr := cw.Close(); err == nil {
 		err = cerr
 	}
-	tmp.Close()
+	if cerr := tmp.Close(); err == nil {
+		err = cerr
+	}
 	if err != nil || n > remaining {
 		os.Remove(tmp.Name())
 		if err == nil {
@@ -409,7 +411,7 @@ func davDest(r *http.Request) (string, bool) {
 
 // davTarget validates a MOVE/COPY and clears the way for the destination.
 // Returns src, dst absolute paths and whether the destination already existed.
-func (s *Server) davTarget(w http.ResponseWriter, r *http.Request, u config.User, root, rel string) (src, dst string, existed, ok bool) {
+func (s *Server) davTarget(w http.ResponseWriter, r *http.Request, root, rel string) (src, dst string, existed, ok bool) {
 	srcAbs, ok1 := davPath(root, rel)
 	drel, ok2 := davDest(r)
 	if !ok1 || !ok2 {
@@ -456,7 +458,7 @@ func davDone(w http.ResponseWriter, existed bool) {
 }
 
 func (s *Server) davMove(w http.ResponseWriter, r *http.Request, u config.User, root, rel string) {
-	src, dst, existed, ok := s.davTarget(w, r, u, root, rel)
+	src, dst, existed, ok := s.davTarget(w, r, root, rel)
 	if !ok {
 		return
 	}
@@ -484,7 +486,7 @@ func (s *Server) davCopy(w http.ResponseWriter, r *http.Request, u config.User, 
 			return
 		}
 	}
-	src, dst, existed, ok := s.davTarget(w, r, u, root, rel)
+	src, dst, existed, ok := s.davTarget(w, r, root, rel)
 	if !ok {
 		return
 	}
@@ -516,13 +518,13 @@ func copyTree(src, dst string) error {
 		if err != nil {
 			return err
 		}
-		defer in.Close()
+		defer func() { _ = in.Close() }()
 		out, err := os.OpenFile(target, os.O_CREATE|os.O_TRUNC|os.O_WRONLY, 0o644)
 		if err != nil {
 			return err
 		}
 		if _, err := io.Copy(out, in); err != nil {
-			out.Close()
+			_ = out.Close()
 			return err
 		}
 		return out.Close()
@@ -532,7 +534,7 @@ func copyTree(src, dst string) error {
 // ---------- LOCK / UNLOCK (minimal, not enforced) ----------
 
 func (s *Server) davLock(w http.ResponseWriter, r *http.Request, u config.User, root, rel string) {
-	io.Copy(io.Discard, io.LimitReader(r.Body, 1<<20))
+	_, _ = io.Copy(io.Discard, io.LimitReader(r.Body, 1<<20))
 	tok := "opaquelocktoken:" + auth.Token(8)
 	w.Header().Set("Content-Type", `application/xml; charset="utf-8"`)
 	w.Header().Set("Lock-Token", "<"+tok+">")

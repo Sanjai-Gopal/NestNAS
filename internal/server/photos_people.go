@@ -200,7 +200,7 @@ func (s *Server) writeFaceSegment(root string, photos []*facePhoto) error {
 	}
 	cw, err := s.newContentWriter(tmp)
 	if err != nil {
-		tmp.Close()
+		_ = tmp.Close()
 		os.Remove(tmp.Name())
 		return err
 	}
@@ -226,7 +226,9 @@ func (s *Server) writeFaceSegment(root string, photos []*facePhoto) error {
 	if cerr := cw.Close(); err == nil {
 		err = cerr
 	}
-	tmp.Close()
+	if cerr := tmp.Close(); err == nil {
+		err = cerr
+	}
 	if err == nil {
 		err = os.Rename(tmp.Name(), filepath.Join(dir, "face-"+newID()+".bin"))
 	}
@@ -271,7 +273,7 @@ func (s *Server) savePeople(root string, fx *faceIndex) error {
 	}
 	cw, err := s.newContentWriter(tmp)
 	if err != nil {
-		tmp.Close()
+		_ = tmp.Close()
 		os.Remove(tmp.Name())
 		return err
 	}
@@ -279,7 +281,9 @@ func (s *Server) savePeople(root string, fx *faceIndex) error {
 	if cerr := cw.Close(); err == nil {
 		err = cerr
 	}
-	tmp.Close()
+	if cerr := tmp.Close(); err == nil {
+		err = cerr
+	}
 	if err == nil {
 		err = os.Rename(tmp.Name(), filepath.Join(dir, "people.json"))
 	}
@@ -523,7 +527,7 @@ func (s *Server) peoplePhotos(w http.ResponseWriter, r *http.Request, u config.U
 	for path, ph := range fx.photos {
 		for _, f := range ph.Faces {
 			if fx.pd.Assign[f.Key] == id {
-				if _, err := os.Lstat(filepath.Join(root, filepath.FromSlash(strings.TrimPrefix(path, "/")))); err == nil {
+				if _, err := os.Lstat(storedPath(root, path)); err == nil {
 					items = append(items, item{path, filepath.Base(path), f.Key, ph.MTime / 1e9})
 				}
 				break

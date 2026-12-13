@@ -72,7 +72,11 @@ func pad32(n *big.Int) []byte {
 
 // JWK returns the account key as a JSON Web Key, with members in the order RFC 7638 needs.
 func JWK(k *ecdsa.PublicKey) string {
-	return `{"crv":"P-256","kty":"EC","x":"` + b64(pad32(k.X)) + `","y":"` + b64(pad32(k.Y)) + `"}`
+	p, err := k.Bytes() // 0x04, then X and Y as 32 bytes each
+	if err != nil || len(p) != 65 {
+		return ""
+	}
+	return `{"crv":"P-256","kty":"EC","x":"` + b64(p[1:33]) + `","y":"` + b64(p[33:]) + `"}`
 }
 
 // Thumbprint is the RFC 7638 SHA-256 thumbprint of the account key.
@@ -315,7 +319,7 @@ func (c *Client) authorize(ctx context.Context, url string, s Solver) error {
 	if err := s.Present(ctx, fqdn, TXTValue(ch.Token, &c.Key.PublicKey)); err != nil {
 		return err
 	}
-	defer s.CleanUp(context.Background(), fqdn)
+	defer func() { _ = s.CleanUp(context.Background(), fqdn) }()
 	if _, _, err := c.post(ctx, ch.URL, struct{}{}, nil); err != nil {
 		return err
 	}

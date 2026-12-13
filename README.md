@@ -21,6 +21,7 @@ NestNAS turns a laptop, an old PC or a Raspberry Pi into a home NAS. Your files 
 
 - **Files, everywhere:** a web file manager that works on any phone or computer, plus a network drive for Finder, Explorer and Linux.
 - **Image and video backup:** back up images and videos from any device over Wi-Fi. It skips what's already there and never overwrites.
+- **Movies:** videos in your `Movies` folder with posters, TV shows grouped by season, subtitles, audio tracks and resume. With [ffmpeg](https://ffmpeg.org) installed, MKV, AVI and others play too.
 - **Photo search and people:** find photos by what's in them ("beach at sunset") and group them by face. All of it runs on your computer.
 - **Phones in seconds:** scan a QR code on the screen to connect a phone.
 - **Android app:** open NestNAS like any other app. Scan one QR code to pair, with no certificate to install.
@@ -57,7 +58,7 @@ Prefer a download? Get the file for your device from the [latest release](https:
 
 ## FAQ
 
-**What do I need?** Any laptop, PC or Raspberry Pi, running Windows, macOS or Linux. NestNAS is a single program that installs with one line. It's tested on Ubuntu Linux and Windows 11; the macOS and Raspberry Pi builds haven't been tried on real machines yet.
+**What do I need?** Any laptop, PC or Raspberry Pi, running Windows, macOS or Linux. NestNAS is a single program that installs with one line. It's tested on Ubuntu Linux and Windows 11. The automated tests also pass on macOS, but everyday use on a Mac hasn't been checked yet, and the Raspberry Pi builds haven't been tried on real hardware.
 
 **Do my photos leave my house?** No. Photo search and face recognition run on your computer. The only download is the optional AI model, once.
 
@@ -73,7 +74,7 @@ New contributors are welcome, including first-timers and people taking part in W
 2. Pick an issue labelled [`wocs`](https://github.com/Saransh-Jainbu/NestNAS/issues?q=is%3Aissue+is%3Aopen+label%3Awocs), [`woc-2027`](https://github.com/Saransh-Jainbu/NestNAS/issues?q=is%3Aissue+is%3Aopen+label%3Awoc-2027) or [`good first issue`](https://github.com/Saransh-Jainbu/NestNAS/issues?q=is%3Aissue+is%3Aopen+label%3A%22good+first+issue%22). Each has a `level 1`, `level 2` or `level 3` label.
 3. Comment on it to be assigned, then open a pull request.
 
-Have a Mac? The [`macos`](https://github.com/Saransh-Jainbu/NestNAS/issues?q=is%3Aissue+is%3Aopen+label%3Amacos) issues need someone to test NestNAS on a real Mac. No coding needed for most of them.
+Have a Mac? The [`macos`](https://github.com/Saransh-Jainbu/NestNAS/issues?q=is%3Aissue+is%3Aopen+label%3Amacos) issues need someone to try NestNAS in everyday use on a Mac. No coding needed for most of them.
 
 ## Learn more
 

@@ -17,6 +17,7 @@ export function Footer() {
           <Link href="/features">Features</Link>
           <Link href="/security">Security</Link>
           <Link href="/download">Download</Link>
+          <Link href="/faq">FAQ</Link>
         </div>
         <div>
           <h4>Resources</h4>
